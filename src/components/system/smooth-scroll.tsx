@@ -23,40 +23,72 @@ import { useEffect } from "react";
 let current: Lenis | null = null;
 export const getLenis = () => current;
 
+/** The input that can scroll the page before Lenis has started: any of it starts Lenis at once. */
+const FIRST_INPUT = ["wheel", "keydown", "pointerdown", "touchstart"] as const;
+
 export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
 
-    // Slower and heavier than Lenis's defaults (the developer found 0.1 and 1.0 "way too fast" and no different from
-    // the browser's own scrolling): each wheel step travels 65% as far and glides to rest over about a second.
-    const lenis = new Lenis({
-      lerp: 0.065,
-      wheelMultiplier: 0.65,
-      smoothWheel: true,
-      syncTouch: false,
-      anchors: true,
-      autoRaf: true,
-      stopInertiaOnNavigate: true,
-    });
-
-    current = lenis;
-
-    const sync = () => {
-      const held = document.documentElement.style.overflow === "hidden" || document.body.classList.contains("overflow-hidden");
-      if (held) lenis.stop();
-      else lenis.start();
+    /*
+      Page speed (2026-12-03): Lenis starts once the page has settled (the browser's first idle moment, at most 1.5 s
+      after the page is up) or at the visitor's first wheel, key, pointer or touch, whichever comes first, so it no
+      longer measures the whole page while the page is still starting. Nothing can scroll the page before either.
+    */
+    let stop: (() => void) | null = null;
+    const start = () => {
+      if (stop) return;
+      cancel();
+      stop = run();
     };
-    const watcher = new MutationObserver(sync);
-    watcher.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
-    watcher.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-    sync();
-
+    const opts = { capture: true, passive: true } as const;
+    FIRST_INPUT.forEach((type) => window.addEventListener(type, start, opts));
+    // Where the browser has no requestIdleCallback (older Safari), a short timer stands in for it.
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    const idle = hasIdle ? window.requestIdleCallback(start, { timeout: 1500 }) : window.setTimeout(start, 200);
+    function cancel() {
+      FIRST_INPUT.forEach((type) => window.removeEventListener(type, start, opts));
+      if (hasIdle) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    }
     return () => {
-      watcher.disconnect();
-      if (current === lenis) current = null;
-      lenis.destroy();
+      cancel();
+      stop?.();
     };
   }, []);
 
   return null;
+}
+
+/** Starts Lenis on the page; returns the function that stops it again. */
+function run() {
+  // Slower and heavier than Lenis's defaults (the developer found 0.1 and 1.0 "way too fast" and no different from
+  // the browser's own scrolling): each wheel step travels 65% as far and glides to rest over about a second.
+  const lenis = new Lenis({
+    lerp: 0.065,
+    wheelMultiplier: 0.65,
+    smoothWheel: true,
+    syncTouch: false,
+    anchors: true,
+    autoRaf: true,
+    stopInertiaOnNavigate: true,
+  });
+
+  current = lenis;
+
+  const sync = () => {
+    const held = document.documentElement.style.overflow === "hidden" || document.body.classList.contains("overflow-hidden");
+    if (held) lenis.stop();
+    else lenis.start();
+  };
+  const watcher = new MutationObserver(sync);
+  watcher.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
+  watcher.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  sync();
+
+  return () => {
+    watcher.disconnect();
+    if (current === lenis) current = null;
+    lenis.destroy();
+  };
 }
