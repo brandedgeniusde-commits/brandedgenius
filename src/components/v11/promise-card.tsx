@@ -127,11 +127,12 @@ export function PromiseCard({
       const pad = getComputedStyle(box);
       const room = box.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
       if (room <= 0) return;
-      for (const value of values) {
-        const size = parseFloat(getComputedStyle(value).fontSize) || VALUE_PX;
-        const em = value.offsetWidth / size;
-        if (em > 0) value.style.fontSize = `${Math.min(VALUE_PX, Math.floor((room / em) * 10) / 10)}px`;
-      }
+      // Page speed (2026-12-03): every value is measured first, then all are sized, so the page is laid out once
+      // instead of once per value (each value's width is its own, so the sizes come out the same).
+      const ems = values.map((value) => value.offsetWidth / (parseFloat(getComputedStyle(value).fontSize) || VALUE_PX));
+      values.forEach((value, i) => {
+        if (ems[i] > 0) value.style.fontSize = `${Math.min(VALUE_PX, Math.floor((room / ems[i]) * 10) / 10)}px`;
+      });
     };
     fit();
     const observer = new ResizeObserver(fit);

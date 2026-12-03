@@ -180,9 +180,16 @@ function Ways({ layout }: { layout: Layout }) {
   // Each point's share of the way (measured on the drawn path; until then, from its position).
   const [shares, setShares] = useState<number[]>(() => layout.nodes.map(([x, y]) => (layout.along === "x" ? x / layout.end[0] : y / layout.end[1])));
 
-  useEffect(() => {
+  /*
+    Page speed (2026-12-03): the points' shares are measured when the drawing first comes into view, just before it
+    draws (the only moment they are used), not while the page loads: some 240 path probes for the two drawings, one
+    of them hidden, made up a good part of the page's longest task on a slow phone.
+  */
+  const measured = useRef(false);
+  const measureShares = () => {
     const path = measure.current;
-    if (!path) return;
+    if (!path || measured.current) return;
+    measured.current = true;
     const total = path.getTotalLength();
     const at = (target: number) => {
       let lo = 0;
@@ -196,7 +203,7 @@ function Ways({ layout }: { layout: Layout }) {
       return hi / total;
     };
     setShares(layout.nodes.map(([x, y]) => at(layout.along === "x" ? x : y)));
-  }, [layout]);
+  };
 
   // Drawn once when it comes into view; the lights run while it stays on screen.
   useEffect(() => {
@@ -205,12 +212,17 @@ function Ways({ layout }: { layout: Layout }) {
     const io = new IntersectionObserver(
       ([entry]) => {
         setLive(entry.isIntersecting);
-        if (entry.isIntersecting) setDrawn(true);
+        if (entry.isIntersecting) {
+          measureShares();
+          setDrawn(true);
+        }
       },
       { threshold: 0.3 }
     );
     io.observe(el);
     return () => io.disconnect();
+    // measureShares reads only refs and the fixed layout.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (!drawn || reduced) return undefined;

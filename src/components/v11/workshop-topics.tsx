@@ -97,7 +97,8 @@ export function WorkshopTopics() {
       const total = lengths[lengths.length - 1] || 1;
       setGeo({ w: base.width, h: base.height, d: segs.join(" "), stops: lengths.map((l) => l / total) });
     };
-    measure();
+    // Page speed (2026-12-03): no measuring at once here; the ResizeObserver's first call measures right after the
+    // page's next layout, so loading the page no longer forces an extra layout for it.
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     let alive = true;
