@@ -169,12 +169,17 @@ export function HeroIntoProblem() {
             transition={{ duration: 1.6, delay: 0.1, ease: EASE }}
             className="v11-film-phone relative z-[2] mt-[72px] min-h-[96px] flex-1 lg:absolute lg:inset-x-0 lg:top-[72px] lg:bottom-0 lg:mt-0 lg:min-h-0 lg:[mask-image:linear-gradient(to_bottom,transparent_0,#000_28px)]"
           >
-            {/* The film's first frame, loaded with priority and painted with the page. */}
+            {/*
+              The film's first frame, loaded with priority and painted with the page (the page's largest paint).
+              Page speed (2026-12-03): Next 16 no longer acts on `priority` (deprecated, it only kept the image from
+              lazy loading), so the browser fetched this at low priority; it now asks for it at high priority.
+            */}
             <Image
               src={MEDIA.heroPoster}
               alt=""
               fill
-              priority
+              loading="eager"
+              fetchPriority="high"
               unoptimized
               className="object-cover object-[50%_28%] motion-reduce:hidden lg:object-[50%_0%]"
             />

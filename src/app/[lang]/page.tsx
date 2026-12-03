@@ -2,20 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SiteShell } from "@/components/site/site-shell";
 import { CtaSection } from "@/components/sections/cta";
-import { CasesSection } from "@/components/v11/cases";
-import { CompareSection } from "@/components/v11/compare";
+import { Deferred } from "@/components/v11/deferred";
 import { HeroIntoProblem } from "@/components/v11/hero";
-import { ImpactSection } from "@/components/v11/impact";
 import { PartnersSection } from "@/components/v11/partners";
-import { ProcessSection } from "@/components/v11/process";
-import { PromiseSection } from "@/components/v11/promise";
-import { ReasonsSection } from "@/components/v11/reasons";
-import { ServicesSection } from "@/components/v11/services";
-import { SolutionSection } from "@/components/v11/solution";
-import { SystemSection } from "@/components/v11/system-hub";
-import { VoicesSection } from "@/components/v11/voices";
-import { WhySection } from "@/components/v11/why";
-import { WorkshopSection } from "@/components/v11/workshop";
 import { getLocale } from "@/i18n/server";
 import { pageMetadata } from "@/lib/seo";
 
@@ -49,25 +38,27 @@ export async function generateMetadata(): Promise<Metadata> {
   Page speed (2026-12-03): every section under the hero stands in its own Suspense boundary. The server sends the very
   same HTML, so nothing looks different; React then wakes the hero first and the sections below one by one, in short
   slices the browser can interrupt, instead of the whole page in one long task (on a slow phone that one task was
-  about 0.4 s, most of the page's blocking time).
+  about 0.4 s, most of the page's blocking time). Since the second round the client sections also wake only when
+  they come near the window (Deferred, components/v11/deferred.tsx); Partners and the closing CTA are server
+  components and need nothing in the browser.
 */
 export default function HomePage() {
   return (
     <SiteShell>
       <HeroIntoProblem />
-      <Suspense><ReasonsSection /></Suspense>
-      <Suspense><CompareSection /></Suspense>
-      <Suspense><PromiseSection /></Suspense>
-      <Suspense><SolutionSection /></Suspense>
-      <Suspense><SystemSection /></Suspense>
-      <Suspense><ServicesSection /></Suspense>
-      <Suspense><CasesSection /></Suspense>
-      <Suspense><ProcessSection /></Suspense>
-      <Suspense><WhySection /></Suspense>
-      <Suspense><ImpactSection /></Suspense>
-      <Suspense><WorkshopSection /></Suspense>
+      <Suspense><Deferred id="realitaet" /></Suspense>
+      <Suspense><Deferred id="unterschied" /></Suspense>
+      <Suspense><Deferred id="mehrwert" /></Suspense>
+      <Suspense><Deferred id="loesung" /></Suspense>
+      <Suspense><Deferred id="system" /></Suspense>
+      <Suspense><Deferred id="leistungen" /></Suspense>
+      <Suspense><Deferred id="use-cases" /></Suspense>
+      <Suspense><Deferred id="prozess" /></Suspense>
+      <Suspense><Deferred id="ueber-uns" /></Suspense>
+      <Suspense><Deferred id="impact" /></Suspense>
+      <Suspense><Deferred id="ki-workshop" /></Suspense>
       <Suspense><PartnersSection /></Suspense>
-      <Suspense><VoicesSection /></Suspense>
+      <Suspense><Deferred id="kundenstimmen" /></Suspense>
       <Suspense><CtaSection /></Suspense>
     </SiteShell>
   );
