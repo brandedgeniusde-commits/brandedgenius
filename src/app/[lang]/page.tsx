@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { SiteShell } from "@/components/site/site-shell";
 import { CtaSection } from "@/components/sections/cta";
 import { CasesSection } from "@/components/v11/cases";
@@ -44,25 +45,30 @@ export async function generateMetadata(): Promise<Metadata> {
   The homepage: v11 "Feedback Plus", approved by the client on 2026-11-16 and now the only version (the ten earlier
   ones live on in the git tag versions-archive-2026-11-16; their old addresses redirect here). v1's page with the
   client's changes from his Loom rounds, on one fixed navy background, no section sliding over another.
+
+  Page speed (2026-12-03): every section under the hero stands in its own Suspense boundary. The server sends the very
+  same HTML, so nothing looks different; React then wakes the hero first and the sections below one by one, in short
+  slices the browser can interrupt, instead of the whole page in one long task (on a slow phone that one task was
+  about 0.4 s, most of the page's blocking time).
 */
 export default function HomePage() {
   return (
     <SiteShell>
       <HeroIntoProblem />
-      <ReasonsSection />
-      <CompareSection />
-      <PromiseSection />
-      <SolutionSection />
-      <SystemSection />
-      <ServicesSection />
-      <CasesSection />
-      <ProcessSection />
-      <WhySection />
-      <ImpactSection />
-      <WorkshopSection />
-      <PartnersSection />
-      <VoicesSection />
-      <CtaSection />
+      <Suspense><ReasonsSection /></Suspense>
+      <Suspense><CompareSection /></Suspense>
+      <Suspense><PromiseSection /></Suspense>
+      <Suspense><SolutionSection /></Suspense>
+      <Suspense><SystemSection /></Suspense>
+      <Suspense><ServicesSection /></Suspense>
+      <Suspense><CasesSection /></Suspense>
+      <Suspense><ProcessSection /></Suspense>
+      <Suspense><WhySection /></Suspense>
+      <Suspense><ImpactSection /></Suspense>
+      <Suspense><WorkshopSection /></Suspense>
+      <Suspense><PartnersSection /></Suspense>
+      <Suspense><VoicesSection /></Suspense>
+      <Suspense><CtaSection /></Suspense>
     </SiteShell>
   );
 }
