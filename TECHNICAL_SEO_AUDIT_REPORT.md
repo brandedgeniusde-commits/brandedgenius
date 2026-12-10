@@ -3,6 +3,7 @@
 **Date:** 2026-12-10
 **Branch:** `feature/technical-seo-indexing-fixes` (from `main` at `0ddd25b`)
 **Fix commit:** `b5eaf50` (`fix: resolve technical SEO and Google indexing issues`)
+**Follow-up:** 2026-12-11, section 17 (old posts redirected to the blog list: relevant successor or 410)
 **Scope:** the Next.js 16 site in this repository, which has served brandedgenius.de (on Vercel) since the move from WordPress on 2026-11-24.
 
 ---
@@ -218,7 +219,7 @@ All tests ran on this branch against a local production build (`next build` and 
 ## 12. Remaining recommendations
 
 1. **Vercel firewall:** see 9.2.
-2. **Proposal that needs approval: 113 "no successor" redirects.** Old Framer posts with no equivalent on the new site redirect to `/blog/`, and four go to `/wikipedia/`. Google usually treats an article redirected to a list page as a soft 404. Answering **410 Gone** for them is more honest and drops them from the index faster. This changes major redirect behaviour, so it was **not** implemented.
+2. ~~**Proposal that needs approval: 113 "no successor" redirects.**~~ **Done in the follow-up, in a refined form (section 17).** Checking the archived titles showed that most of these posts *do* have a relevant successor. They now redirect there, and only the 26 addresses with none answer 410.
 3. **Two-hop chains for slashless old addresses** (e.g. `/about`). Google follows chains this short without loss. Collapsing them needs either `vercel.json` redirects, which Vercel applies before Next.js, or `skipTrailingSlashRedirect` plus custom trailing-slash handling. Both are bigger routing changes than the benefit justifies right now. Revisit only if Search Console flags chains.
 4. **Titles:** 142 of 155 titles exceed 60 characters because of the old tagline. Once rankings have settled after the move, replacing "– KI-Automatisierung und digitale Transformation" with " | Branded Genius" via `fullTitle()` would give shorter, branded titles.
 5. **Content:** see 9.1.
@@ -264,3 +265,161 @@ git push -u origin feature/technical-seo-indexing-fixes
 ```
 
 Then open a pull request into `main`. Do not merge before review.
+
+---
+
+## 17. Follow-up audit (2026-12-11)
+
+**Search Console now:** 187 indexed, 224 not indexed, across 10 reasons. Only the totals were available. No export, per-reason table or example URLs were provided, so every per-reason finding below still needs to be confirmed in Search Console.
+
+### 17.1 What was rechecked
+
+- **Production, live (12 requests, paced at one per second):** all six pages in German and English. Each answers 200 with no `X-Robots-Tag`, `index, follow`, a self-referencing canonical, one H1, three hreflang links (de, en, x-default), and its full text in the server HTML (144–2,256 words). `robots.txt` and `sitemap.xml` answer 200. The Vercel firewall challenge from the first audit has cleared.
+- **Sitemap and hreflang:** every `<loc>` and every `hreflang` link uses the canonical trailing-slash form, and both match the canonical tags in the pages.
+- **Service, course and local pages:**
+  - The service page (`/leistungen/`, `/en/services/`) and the course page (`/ki-workshop/`, `/en/ai-workshop/`) are healthy and in the sitemap. Each is linked from every page through the navigation.
+  - **The site has no local or city landing pages**, so there are no city-swap pages to flag.
+- **Old URLs from the migration:** the 119 legacy redirect entries (117 distinct addresses, plus 2 alternative spellings of an encoded one) that sent old Framer posts to the blog or glossary *list* were re-examined against the posts' archived titles (Internet Archive snapshots).
+
+### 17.2 Confirmed issue and fix
+
+| Issue | Affected URL group | Examples | Files changed | Verification |
+|---|---|---|---|---|
+| Old posts redirected to a list page (soft 404 for Google), although most had a relevant successor | 59 old Framer posts (117 addresses) under `/blog/`, `/en/blog/`, `/wikipedia/` and `/en/wikipedia/` | `/blog/dental-seo-strategien/` went to `/blog/`. It is the same article as `/uncategorized/seo-fur-zahnarzte-der-ultimative-leitfaden-fur-dental-seo/` (identical title). | `src/content/wp/redirects.json`, `next.config.ts`, `src/proxy.ts` (new) | ✅ Local production build: 91 addresses now take one 308 hop to a relevant 200 page, and 26 answer 410 with `noindex`. All 656 archived URLs were re-tested: exactly these 117 outcomes changed and nothing else did. |
+
+**How each old post was decided** (full list in 17.5):
+
+| Basis | Posts (redirect entries: German, English and encoded spellings) | Now |
+|---|---:|---|
+| Same article (identical title on the old and the new site) | 2 (4) | 308 to that article |
+| Same topic covered by a current post | 16 (33) | 308 to that post |
+| AI course or training post | 7 (14) | 308 to `/ki-workshop/` |
+| AI agency, consulting or expert service post | 21 (42) | 308 to `/leistungen/` |
+| No relevant successor | 13 (26) | **410 Gone** |
+
+**How it works:**
+
+- `redirects.json` stays the one list. A removed post has `gone: true` and no destination.
+- `next.config.ts` skips gone entries and the three folder catch-alls (`/blog/:slug/`, `/en/blog/:slug/`, `/en/wikipedia/:slug/`). Its redirects run before the proxy, so a catch-all there would have redirected the removed posts before the proxy ever saw them.
+- `src/proxy.ts` (Next.js 16 Proxy, formerly Middleware) answers the gone addresses with 410, `X-Robots-Tag: noindex` and a short page with links to the blog and the homepage.
+- It also applies the folder catch-alls exactly as before: any other unknown old post address still goes to its list.
+- Its matcher covers only the old Framer folders, which hold no live page, plus the one removed glossary address. No live page runs through it.
+
+> **Review note:** the "same topic", "course" and "service" mappings are editorial judgements based on titles. They are listed in full in 17.5 so the team can change any of them before merging. To change one, edit its `destination` in `redirects.json`, or set `gone: true` and remove `destination`. A gone address under `/wikipedia/` must also be added to the matcher in `src/proxy.ts`.
+
+### 17.3 Verification (local production build of this branch)
+
+| Check | Result |
+|---|---|
+| `tsc --noEmit` | ✅ No errors |
+| `npm run lint` | ✅ No new findings (the same 2 pre-existing ones in untouched files) |
+| `npm run build` | ✅ Succeeds; the Proxy is listed in the build output |
+| Sitemap: 155 URLs | ✅ All 200, self-canonical, indexable, one H1 |
+| Internal links | ✅ 155 pages crawled, 0 broken or redirecting links, 0 orphans |
+| 656 archived URLs | ✅ Exactly 117 outcomes changed, all as intended. Now 491 end in 200, 139 in 404 (junk, unchanged) and 26 in 410. At most 2 redirects per URL, 0 temporary redirects. |
+| Removed posts | ✅ 410 + `noindex`, German and English, slashless (308 → 410) and URL-encoded forms |
+| Unknown old post addresses | ✅ Still 308 to `/blog/` or `/wikipedia/`, as before |
+| Live pages | ✅ Unaffected (posts, glossary, blog list, homepage, workshop: 200) |
+| Live behaviour of this branch | ⚠️ Not deployed. Check on the Vercel preview before merging. |
+
+### 17.4 Search Console reasons that still need data
+
+| Reason | What is needed |
+|---|---|
+| Crawled – currently not indexed | The URL list. Technically every sitemap page is sound, so this is content quality (9.1 and the content cleanup proposal). The old list-page redirects fixed here may also have been counted here as soft 404s. |
+| Duplicate – Google chose different canonical | The URL list. The 3 duplicate pairs are fixed; the rest cannot be identified without it. |
+| Not found (404) | The examples. Expected: junk only. Confirm none is a real old page. |
+| Access forbidden (403), Other 4xx | The URLs, to check against the Vercel firewall log (9.2). |
+| Excluded by noindex | The URLs. Expected: the 404 page and the `vercel.app` preview only. |
+| Blocked by robots.txt, Alternate page with proper canonical, Discovered – currently not indexed | The URLs. Expected to be old or variant addresses. |
+| Page with redirect | None needed. This is expected and shrinks over time. |
+
+### 17.5 Old post addresses and their outcome
+
+| Old address (and its `/en/` twin) | Archived title | Now | Basis |
+|---|---|---|---|
+| `/blog/dental-seo-strategien/` | SEO für Zahnärzte: Der ultimative Leitfaden für Dental-SEO | `/uncategorized/seo-fur-zahnarzte-der-ultimative-leitfaden-fur-dental-seo/` | same article |
+| `/blog/ki-lead-generierung-schnellster-weg/` | Lead-Generierung mit KI: Der schnellste Weg zu neuen Kunden | `/uncategorized/lead-generierung-mit-ki-der-schnellste-weg-zu-neuen-kunden/` | same article |
+| `/blog/5-alltaegliche-geschaeftsaufgaben-mit-ki-automatisieren/` | 5 Alltägliche Geschäftsaufgaben, die Sie mit KI automatisieren können | `/uncategorized/von-manuell-zu-magisch-arbeitsablaufe-mit-ki-automatisierung-transformieren/` | same topic |
+| `/blog/ki-branding-automatisierung-für-kleine-unternehmen/` | KI-Branding & Automatisierung für kleine Unternehmen | `/uncategorized/ki-automatisierung-kleine-unternehmen-effizient-wachsen/` | same topic |
+| `/blog/ki-content-konstanz-geheimnis/` | Das Geheimnis für konstante Inhalte? KI übernimmt die Arbeit | `/uncategorized/ki-content-erstellung-effizienz-kreativitaet/` | same topic |
+| `/blog/ki-im-marketing-vs-traditionell-was-bringt-mehr-roi/` | KI im Marketing vs Traditionell – Was bringt mehr ROI? | `/uncategorized/ki-marketing-vs-traditionelles-marketing-2025/` | same topic |
+| `/blog/ki-im-marketing/` | KI im Marketing: Die Revolution der modernen Marketingstrategien | `/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/` | same topic |
+| `/blog/ki-marketing-revolution/` | Entdecke die Zukunft des Marketings mit KI | `/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/` | same topic |
+| `/blog/ki-marketing-strategie-richtig-planen/` | KI Marketing Strategie richtig planen | `/uncategorized/ki-marketingstrategie-die-funktioniert/` | same topic |
+| `/blog/ki-marketing-zukunft-verstaendlich-machen/` | 10 überraschende Wege, wie KI Dein Marketing verändert | `/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/` | same topic |
+| `/blog/kunstliche-intelligenz-marketing-die-zukunft-des-digitalen-marketings/` | Künstliche Intelligenz Marketing: Die Zukunft des digitalen Marketings | `/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/` | same topic |
+| `/blog/kunstliche-intelligenz-marketing/` | Künstliche Intelligenz im Marketing: Die Zukunft der digitalen Werbung | `/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/` | same topic |
+| `/blog/maximierung-der-kraft-von-ki-strategien-im-modernen-marketing/` | Maximizing the power of AI strategies in modern marketing | `/uncategorized/ki-im-modernen-marketing-game-changer-fur-marken/` | same topic |
+| `/blog/mit-ki-die-zielgruppe-gezielt-ansprechen-und-gewinnen/` | Target and win your audience with AI | `/uncategorized/ki-marketing-kundenansprache/` | same topic |
+| `/blog/revolutioniere-dein-marketing-mit-ki/` | Revolutioniere Dein Marketing mit KI – Die Zukunft beginnt jetzt! | `/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/` | same topic |
+| `/blog/warum-ki-der-gamechanger-fuer-deine-marketingstrategie/` | Warum KI der Gamechanger für Deine Marketingstrategie ist | `/uncategorized/ki-im-modernen-marketing-game-changer-fur-marken/` | same topic |
+| `/en/blog/ki-content-creation-efficiency-creativity/` | AI content creation for maximum efficiency & creativity | `/uncategorized/ki-content-erstellung-effizienz-kreativitaet/` | same topic |
+| `/wikipedia/alignment-ki-menschliche-werte/` | (archive shows only the site title) | `/wikipedia/alignment-wie-ki-systeme-mit-menschlichen-werten-synchronisiert-werden/` | same topic |
+| `/blog/ki-consulting-beratung-fuer-unternehmen/` | KI Fortbildung: Die Zukunft der Weiterbildung mit Branded Genius | `/ki-workshop/` | course topic |
+| `/blog/ki-fortbildung-die-beste-weiterbildung-fur-kunstliche-intelligenz/` | KI-Fortbildung: Die beste Weiterbildung für künstliche Intelligenz | `/ki-workshop/` | course topic |
+| `/blog/ki-kurse-ihr-einstieg-in-die-welt-der-kunstlichen-intelligenz/` | KI-Kurse: Ihr Einstieg in die Welt der Künstlichen Intelligenz | `/ki-workshop/` | course topic |
+| `/blog/ki-kurse-online-weiterbildung-in-kunstlicher-intelligenz/` | KI Kurse Online Weiterbildung in Künstlicher Intelligenz | `/ki-workshop/` | course topic |
+| `/blog/ki-schulung-fuer-unternehmen/` | KI Schulung für Unternehmen | `/ki-workshop/` | course topic |
+| `/blog/steigern-sie-ihre-karrierechancen-mit-ki-weiterbildung/` | Steigern Sie Ihre Karrierechancen mit KI-Weiterbildung | `/ki-workshop/` | course topic |
+| `/blog/top-ai-kurse-in-deutschland-erweitern-sie-ihre-fahigkeiten/` | Top AI-Kurse in Deutschland: Erweitern Sie Ihre Fähigkeiten | `/ki-workshop/` | course topic |
+| `/blog/ai-agency-wie-ki-agenturen-ihr-unternehmen-transformieren/` | AI Agency – Wie KI-Agenturen Ihr Unternehmen transformieren | `/leistungen/` | service topic |
+| `/blog/ki-agentur-deutschland-automatisierung/` | KI-Agenturen: Zukunft der Automatisierung | `/leistungen/` | service topic |
+| `/blog/ki-agentur-erfolgreiche-ki-implementierung/` | KI Agentur: Ihre Lösung für erfolgreiche KI-Implementierung | `/leistungen/` | service topic |
+| `/blog/ki-agentur-intelligente-digitale-strategien/` | KI-Agentur: Intelligente digitale Strategien | `/leistungen/` | service topic |
+| `/blog/ki-berater-ihr-partner-fur-mabgeschneiderte-ki-losunge/` | KI-Berater: Ihr Partner für maßgeschneiderte KI-Lösungen | `/leistungen/` | service topic |
+| `/blog/ki-berater-kuenstliche-intelligenz/` | KI Berater: Ihr Experte für Künstliche Intelligenz | `/leistungen/` | service topic |
+| `/blog/ki-beratung-unternehmen-transformieren/` | KI Beratung: Wie KI Ihr Unternehmen transformiert | `/leistungen/` | service topic |
+| `/blog/ki-beratungsdienste-fur-business-branded-genius/` | KI-Beratungsdienste für Business Branded Genius | `/leistungen/` | service topic |
+| `/blog/ki-experte-deutschland/` | KI--Experte Deutschland: Die Zukunft der Künstlichen Intelligenz für Unternehmen | `/leistungen/` | service topic |
+| `/blog/ki-experte-zukunft-gestalten/` | KI Experte: Wie ein Fachmann die Zukunft gestaltet | `/leistungen/` | service topic |
+| `/blog/ki-experten-mabgeschneiderte-ki-losungen-fur-ihr-unternehmen/` | KI-Experten:Maßgeschneiderte KI-Lösungen für Ihr Unternehmen | `/leistungen/` | service topic |
+| `/blog/ki-experten-unternehmen-revolutionieren/` | Wie KI Experten Unternehmen revolutionieren – Branded Genius | `/leistungen/` | service topic |
+| `/blog/ki-fuer-unternehmen-marketing-transformation/` | KI für Unternehmen: Marketing-Transformation mit Branded Genius | `/leistungen/` | service topic |
+| `/blog/ki-marketing-agentur-die-zukunft-des-digitalen-marketings/` | KI Marketing Agentur: Die Zukunft Des Digitalen Marketings | `/leistungen/` | service topic |
+| `/blog/ki-marketing-branded-genius-zukunft/` | KI-Marketing: So gewinnen Sie mit Branded Genius die Zukunft | `/leistungen/` | service topic |
+| `/blog/ki-spezialist-experte-ai/` | KI Spezialist: Der Experte für Künstliche Intelligenz | `/leistungen/` | service topic |
+| `/blog/ki-strategie-beratung-mabgeschneiderte-ki-losungen/` | KI-Strategie-Beratung: Maßgeschneiderte KI-Lösungen | `/leistungen/` | service topic |
+| `/blog/kuenstliche-intelligenz-agentur/` | Künstliche Intelligenz Agentur: Ihre Partner für KI-Lösungen | `/leistungen/` | service topic |
+| `/blog/marketing-automation-branded-genius/` | Marketing Automation: Wie Branded Genius Ihr Unternehmen revolutioniert | `/leistungen/` | service topic |
+| `/blog/maschinelles-lernen-beratung-automatisierte-marketingloesungen-ki-agentur-muenchen/` | Maschinelles Lernen Beratung: Ihr Weg zu automatisierten Marketinglösungen und KI-gestützter Datenanalyse | `/leistungen/` | service topic |
+| `/blog/wie-eine-ki-marketing-agentur-ihren-umsatz-steigert/` | Wie eine KI Marketing Agentur Ihren Umsatz steigert | `/leistungen/` | service topic |
+| `/blog/branding-fehler-vermeiden-tipps/` | Branding Fehler Erkennen und Vermeiden: Die Top 10 Tipps | **410 Gone** | removed |
+| `/blog/ki-marketing-2025-intelligentes-branding/` | KI-Marketing 2025: Intelligentes Branding | **410 Gone** | removed |
+| `/blog/ki-strategien/` | KI Strategien: Wie Unternehmen Künstliche Intelligenz effektiv nutzen | **410 Gone** | removed |
+| `/blog/ki-und-beschaeftigung-wie-kuenstliche-intelligenz-arbeitsplaetze-veraendert/` | KI und Beschäftigung: Wie Künstliche Intelligenz Arbeitsplätze positiv und negativ verändert | **410 Gone** | removed |
+| `/blog/kreativitaet-trifft-ki-neue-aera-des-marketings/` | Kreativität trifft KI: Die neue Ära des Marketings | **410 Gone** | removed |
+| `/blog/magie-von-ki-im-branding/` | Die Magie von KI im Branding: Dein Schlüssel zum Erfolg! | **410 Gone** | removed |
+| `/blog/marketing-automation-die-zukunft-des-digitalen-marketings/` | (archive unavailable) | **410 Gone** | removed |
+| `/blog/marketing-automatisierung-mythen-wachstum/` | MARKETING-AUTOMATISIERUNG: MYTHEN ENTKRÄFTEN UND WACHSTUM FÖRDERN | **410 Gone** | removed |
+| `/blog/verborgene-ki-tipps-die-deine-marke-auf-das-naechste-level-heben/` | Verborgene KI-Tipps, die Deine Marke auf das nächste Level heben | **410 Gone** | removed |
+| `/blog/warum-jedes-unternehmen-2025-eine-ki-strategie-braucht/` | Warum jedes Unternehmen im Jahr 2025 eine KI-Strategie braucht! | **410 Gone** | removed |
+| `/blog/warum-ki-im-marketing-ihr-unternehmen-voranbringt/` | Why your company needs AI in marketing today to stay ahead of the competition. | **410 Gone** | removed |
+| `/blog/warum-starke-marken-heute-wichtiger-denn-je-sind/` | Warum starke Marken heute wichtiger denn je sind | **410 Gone** | removed |
+| `/wikipedia/uberwachtes-lernen-die-basis-moderner-ki-anwendungen/` | (archive shows only the site title) | **410 Gone** | removed |
+
+### 17.6 After deployment: Search Console steps
+
+1. **URL Inspection → Test live URL** on these, and check the result each should give:
+   - `https://brandedgenius.de/blog/branding-fehler-vermeiden-tipps/`: 410, so "Not found (404)" / not indexable. Expected.
+   - `https://brandedgenius.de/blog/dental-seo-strategien/`: redirect to the dentist SEO article.
+   - `https://brandedgenius.de/blog/ki-kurse-online-weiterbildung-in-kunstlicher-intelligenz/`: redirect to `/ki-workshop/`.
+   - `https://brandedgenius.de/leistungen/` and `https://brandedgenius.de/ki-workshop/`: indexable, canonical = itself.
+2. **Sitemaps → resubmit `sitemap.xml`** (155 URLs).
+3. **Request indexing** for the priority pages:
+   - `https://brandedgenius.de/`
+   - `https://brandedgenius.de/leistungen/`
+   - `https://brandedgenius.de/ki-workshop/`
+   - `https://brandedgenius.de/use-cases/`
+   - `https://brandedgenius.de/uber-uns/`
+   - `https://brandedgenius.de/kontakt/`
+   - `https://brandedgenius.de/en/services/`
+   - `https://brandedgenius.de/en/ai-workshop/`
+   - `https://brandedgenius.de/uncategorized/seo-fur-zahnarzte-der-ultimative-leitfaden-fur-dental-seo/`
+   - `https://brandedgenius.de/uncategorized/lead-generierung-mit-ki-der-schnellste-weg-zu-neuen-kunden/`
+4. **Pages report → Validate fix** on these groups:
+   - "Duplicate, Google chose different canonical"
+   - "Not found (404)", after checking its examples
+   - "Crawled – currently not indexed", only after the content work is done
+5. **No action** for "Page with redirect". The 410 addresses will show under "Not found (404)" and drop out over the following weeks.
+6. **Recheck in 2–4 weeks.** Indexing status stays *pending* until Search Console confirms it. Nothing in this report claims it has changed.

@@ -15,9 +15,14 @@ const EN_SLUGS: Record<string, string> = { services: "leistungen", "ai-workshop"
   pages and its sitemaps, and the earlier Framer site's posts (to the same article where WordPress kept it) and pages
   (to the closest page by topic).
 */
-const OLD_ADDRESSES: { source: string; destination: string; permanent: boolean }[] = JSON.parse(
-  fs.readFileSync(path.join(process.cwd(), "src/content/wp/redirects.json"), "utf8")
-).map(({ source, destination, permanent }: { source: string; destination: string; permanent: boolean }) => ({ source, destination, permanent }));
+//
+// Technical SEO (2026-12-11): an old post with no successor (gone: true) is answered with 410 by src/proxy.ts, which
+// also carries the old folders' catch-alls, so that a removed post is not caught by one before the proxy sees it
+// (these redirects run first).
+type OldAddress = { source: string; destination?: string; permanent?: boolean; why?: string; gone?: boolean };
+const OLD_ADDRESSES = (JSON.parse(fs.readFileSync(path.join(process.cwd(), "src/content/wp/redirects.json"), "utf8")) as OldAddress[])
+  .filter((r) => !r.gone && r.why !== "Framer post, catch-all")
+  .map(({ source, destination, permanent }) => ({ source, destination: destination as string, permanent: permanent ?? true }));
 
 const nextConfig: NextConfig = {
   /* config options here */
