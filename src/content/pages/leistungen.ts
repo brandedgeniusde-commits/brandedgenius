@@ -54,7 +54,7 @@ export const AGENTS = {
   text: "Wir entwickeln KI-Agenten, die Informationen verstehen, Entscheidungen unterstützen, Aktionen auslösen und mit bestehenden Systemen interagieren.",
   usesLabel: "Mögliche Einsatzbereiche",
   uses: ["Lead-Qualifizierung und Weiterleitung", "Interne Wissensassistenten", "CRM-Aktualisierungen und Aufgabenerstellung", "Kundenservice-Workflows"],
-  cta: "KI-Agenten entdecken",
+  cta: "KI-Agenten anfragen",
   // His agent console and the states his own script shows. Round 9 (the developer, 2026-11-26: "You have skipped this
   // from loom"; Roman's cursor was on this console too while he said "text, text, text"): only his status line and
   // his five step titles stay. The line under each step, the "Erledigt" labels, the replay button and the three facts
@@ -89,7 +89,7 @@ export const CHATBOTS = {
     "FAQ-Automatisierung",
     "Automatische Übergabe an echte Mitarbeiter",
   ],
-  cta: "KI-Chatbot entwickeln",
+  cta: "KI-Chatbot anfragen",
   // His chatbot demo: the channel tabs, the bot's own lines and the three quick replies.
   phone: {
     channels: ["WhatsApp", "Telegram"],
@@ -117,7 +117,7 @@ export const CALLBOTS = {
   title: "Telefongespräche wie mit einem echten Mitarbeiter",
   accent: "natürlich, intelligent und rund um die Uhr",
   text: "Unsere KI-Callbots sprechen mit natürlicher Stimme, verstehen den Gesprächskontext und reagieren individuell. Sie bearbeiten eingehende und ausgehende Anrufe, erfassen Informationen, qualifizieren Interessenten, vereinbaren Termine und leiten komplexe Anliegen bei Bedarf an echte Mitarbeiter weiter.",
-  cta: "KI-Callbots entdecken",
+  cta: "KI-Callbots anfragen",
   // His "Branded Genius Voice Engine" and the states, buttons and transcript of his own demo.
   engine: {
     name: "Branded Genius Voice Engine",
@@ -154,7 +154,7 @@ export const MARKETING = {
   title: "Automatisieren Sie",
   accent: "Ihre Customer Journey",
   text: "Wir verbinden Marketing, Vertrieb, CRM und natürlich kommunizierende KI-Systeme zu intelligenten Workflows, die Interessenten von der ersten Interaktion bis zur Conversion begleiten. Informationen und Aktionen fließen dabei automatisch zwischen Plattformen und Teams.",
-  cta: "Wachstum automatisieren",
+  cta: "Marketing-Automation anfragen",
   pipelineLabel: "End-to-End Pipeline",
   replay: "Replay",
   steps: [
@@ -214,11 +214,11 @@ export const VORGEHEN = {
   accent: "funktionierenden KI-System",
   text: "Wir implementieren KI praxisnah und stimmen jede Lösung auf Ihre Prozesse, Zielgruppen und gewünschte Kommunikationstonalität ab.",
   phases: [
-    { num: "01", title: "Prozessanalyse", text: "Wir identifizieren repetitive Aufgaben, Engpässe und relevante Automatisierungspotenziale." },
-    { num: "02", title: "Use-Case-Bewertung", text: "Wir bestimmen, wo KI einen messbaren Mehrwert für Ihr Unternehmen schaffen kann." },
-    { num: "03", title: "Lösungsdesign", text: "Wir definieren Workflows, Integrationen, KI-Komponenten, Gesprächslogik und die technische Systemarchitektur." },
-    { num: "04", title: "Implementierung", text: "Wir entwickeln, integrieren und testen die Lösung auf Funktionalität sowie eine natürliche, menschenähnliche Kommunikation." },
-    { num: "05", title: "Optimierung", text: "Wir überwachen die Performance und entwickeln das System sowie seine Gesprächsqualität kontinuierlich weiter." },
+    { num: "1", title: "Prozessanalyse", text: "Wir identifizieren repetitive Aufgaben, Engpässe und relevante Automatisierungspotenziale." },
+    { num: "2", title: "Use-Case-Bewertung", text: "Wir bestimmen, wo KI einen messbaren Mehrwert für Ihr Unternehmen schaffen kann." },
+    { num: "3", title: "Lösungsdesign", text: "Wir definieren Workflows, Integrationen, KI-Komponenten, Gesprächslogik und die technische Systemarchitektur." },
+    { num: "4", title: "Implementierung", text: "Wir entwickeln, integrieren und testen die Lösung auf Funktionalität sowie eine natürliche, menschenähnliche Kommunikation." },
+    { num: "5", title: "Optimierung", text: "Wir überwachen die Performance und entwickeln das System sowie seine Gesprächsqualität kontinuierlich weiter." },
   ],
 };
 
@@ -227,5 +227,7 @@ export const CLOSING = {
   accent: "den größten Mehrwert schaffen?",
   text: "Wir starten mit Ihren bestehenden Prozessen, identifizieren die größten Potenziale und entwickeln eine passende Lösung, die natürlich mit Ihren Kunden kommuniziert.",
   primary: "KI-Beratung vereinbaren",
-  secondary: "Use Case besprechen",
+  // 2026-12-10 (client feedback): the second button opens the contact form, so the label says what happens there:
+  // the use case is sent in writing, not besprochen.
+  secondary: "Use Case schildern",
 };

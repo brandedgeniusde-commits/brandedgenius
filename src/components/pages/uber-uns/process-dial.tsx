@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
   Round 5 (DE/EN): copy by language; the steps (and their count, which shapes the dial) come from the page's copy.
 */
 
-const pad = (i: number) => String(i + 1).padStart(2, "0");
+const pad = (i: number) => String(i + 1);
 // Keep in step with uber-uns.css (.uu-proc). As the homepage's held stages, without the held stage for reduced motion.
 const PIN =
   "(prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 720px), (prefers-reduced-motion: no-preference) and (max-width: 1023px) and (min-height: 600px)";

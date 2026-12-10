@@ -48,7 +48,7 @@ export const AGENTS: Shape<typeof DE.AGENTS> = {
   text: "We build AI agents that understand information, support decisions, trigger actions and work with your existing systems.",
   usesLabel: "Possible applications",
   uses: ["Lead qualification and routing", "Internal knowledge assistants", "CRM updates and task creation", "Customer service workflows"],
-  cta: "Explore AI agents",
+  cta: "Request AI agents",
   console: {
     ready: "Autonomous process ready",
     active: "Workflow active",
@@ -78,7 +78,7 @@ export const CHATBOTS: Shape<typeof DE.CHATBOTS> = {
     "FAQ automation",
     "Automatic handover to real staff",
   ],
-  cta: "Build an AI chatbot",
+  cta: "Request an AI chatbot",
   phone: {
     channels: ["WhatsApp", "Telegram"],
     name: "Branded Genius",
@@ -101,7 +101,7 @@ export const CALLBOTS: Shape<typeof DE.CALLBOTS> = {
   title: "Phone calls that feel like talking to a real employee",
   accent: "natural, smart and around the clock",
   text: "Our AI callbots speak with a natural voice, understand the context of the call and respond to each caller individually. They handle inbound and outbound calls, capture information, qualify prospects, book appointments and pass complex requests to real staff when needed.",
-  cta: "Explore AI callbots",
+  cta: "Request AI callbots",
   engine: {
     name: "Branded Genius Voice Engine",
     ready: "Ready for voice demo",
@@ -135,7 +135,7 @@ export const MARKETING: Shape<typeof DE.MARKETING> = {
   title: "Automate every step",
   accent: "from lead to customer",
   text: "We build smart workflows that connect marketing, sales, your CRM and AI systems that communicate naturally. They guide prospects from the first contact to the conversion. Information and actions move between platforms and teams automatically.",
-  cta: "Automate your growth",
+  cta: "Request marketing automation",
   pipelineLabel: "End-to-end pipeline",
   replay: "Replay",
   steps: [
@@ -191,11 +191,11 @@ export const VORGEHEN: Shape<typeof DE.VORGEHEN> = {
   accent: "a working AI system",
   text: "We implement AI in a practical way and tailor each solution to your processes, your audiences and the tone you want.",
   phases: [
-    { num: "01", title: "Process analysis", text: "We identify repetitive tasks, bottlenecks and relevant potential for automation." },
-    { num: "02", title: "Use case assessment", text: "We determine where AI can create measurable value for your business." },
-    { num: "03", title: "Solution design", text: "We define workflows, integrations, AI components, conversation logic and the technical system architecture." },
-    { num: "04", title: "Implementation", text: "We build, integrate and test the solution for function and for natural, human-like communication." },
-    { num: "05", title: "Optimization", text: "We monitor performance and keep improving the system and the quality of its conversations." },
+    { num: "1", title: "Process analysis", text: "We identify repetitive tasks, bottlenecks and relevant potential for automation." },
+    { num: "2", title: "Use case assessment", text: "We determine where AI can create measurable value for your business." },
+    { num: "3", title: "Solution design", text: "We define workflows, integrations, AI components, conversation logic and the technical system architecture." },
+    { num: "4", title: "Implementation", text: "We build, integrate and test the solution for function and for natural, human-like communication." },
+    { num: "5", title: "Optimization", text: "We monitor performance and keep improving the system and the quality of its conversations." },
   ],
 };
 
@@ -205,5 +205,5 @@ export const CLOSING: Shape<typeof DE.CLOSING> = {
   accent: "the most value in your business",
   text: "We start with your current processes, find the biggest opportunities and build a fitting solution that communicates naturally with your customers.",
   primary: "Book an AI consultation",
-  secondary: "Discuss your use case",
+  secondary: "Tell us about your use case",
 };

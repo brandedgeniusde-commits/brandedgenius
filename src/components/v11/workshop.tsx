@@ -45,8 +45,6 @@ const FOCUS = ["43% 50%", "14% 50%", "28% 50%", "88% 50%"];
 const PANEL_SIZES = "(min-width: 1280px) 520px, 44vw";
 const CARD_SIZES = "(min-width: 768px) calc(50vw - 44px), (min-width: 640px) calc(50vw - 32px), calc(100vw - 40px)";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
 /** Keeps a hyphenated word (Vor-Ort) on one line in the narrow collapsed panels. */
 function Title({ text }: { text: string }) {
   return text.split(/(\s+)/).map((part, i) =>
@@ -177,9 +175,8 @@ export function WorkshopSection() {
                       onPointerLeave={cancelHover}
                       className="flex w-full cursor-pointer items-baseline text-left after:absolute after:inset-0 after:rounded-panel focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-sky"
                     >
-                      <span aria-hidden className="num w-8 shrink-0 text-silver">
-                        {pad(i + 1)}
-                      </span>
+                      {/* 2026-12-10: the "01" prefix came off (client feedback: too robotic); the open panel's text
+                          colour already marks the current row. */}
                       {/* hyphens-auto only acts if a word is wider than the narrowest collapsed panel (lang="de"). */}
                       <span className={cn("min-w-0 hyphens-auto transition-colors duration-200", on ? "text-white" : "text-white/70")}>
                         <Title text={format.title} />
@@ -193,7 +190,7 @@ export function WorkshopSection() {
                       on ? "visible opacity-100 delay-150 duration-500" : "invisible opacity-0 duration-200"
                     )}
                   >
-                    <p className="t-small mt-2 w-[300px] pl-8 xl:w-[380px]">{format.text}</p>
+                    <p className="t-small mt-2 w-[300px] xl:w-[380px]">{format.text}</p>
                   </div>
                 </li>
               );
@@ -215,12 +212,8 @@ export function WorkshopSection() {
                     className="object-cover"
                   />
                 </div>
-                <h3 className="mt-5 flex items-baseline text-[20px] leading-[1.3] font-medium tracking-[-0.01em] text-white">
-                  <span aria-hidden className="num w-8 shrink-0 text-silver">
-                    {pad(i + 1)}
-                  </span>
-                  <span className="min-w-0">{format.title}</span>
-                </h3>
+                {/* 2026-12-10: the "01" prefix came off (client feedback: too robotic); the title stands alone. */}
+                <h3 className="mt-5 text-[20px] leading-[1.3] font-medium tracking-[-0.01em] text-white">{format.title}</h3>
                 <p className="t-body mt-2">{format.text}</p>
               </li>
             ))}

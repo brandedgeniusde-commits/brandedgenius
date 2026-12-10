@@ -18,8 +18,10 @@ import { getCopy } from "@/i18n/server";
 
 export async function CtaSection() {
   const { CTA, LINKS } = (await getCopy()).site;
+  // 2026-12-10: each row now opens what its label says (client feedback): the analysis label opens the hosted
+  // analysis survey, the call label opens the booking widget.
   const ACTIONS = [
-    { href: LINKS.contact, label: CTA.primary },
+    { href: LINKS.analysis, label: CTA.primary },
     { href: LINKS.booking, label: CTA.secondary },
   ];
   return (

@@ -31,6 +31,20 @@ export const KONTAKT_HERO: Shape<typeof DE.KONTAKT_HERO> = {
   formText: "Share the key details with us. We review your inquiry and work out the right next steps together with you.",
 };
 
+/* The public contact details from the Impressum (2026-12-10); name, address and numbers stay as they stand there. */
+export const KONTAKT_DETAILS: Shape<typeof DE.KONTAKT_DETAILS> = {
+  title: "Direct contact",
+  company: "Branded Genius",
+  person: "Roman Tränkle",
+  street: "Luisenstr. 65",
+  city: "75172 Pforzheim",
+  country: "Germany",
+  phoneLabel: "Phone",
+  emailLabel: "Email",
+  mapCta: "Open on Google Maps",
+  mapHref: "https://www.google.com/maps/search/?api=1&query=Luisenstr.%2065%2C%2075172%20Pforzheim",
+};
+
 /** His hosted contact form (LeadConnector), the same form in both languages; the id is the one in LINKS.contact. */
 export const KONTAKT_FORM: Shape<typeof DE.KONTAKT_FORM> = {
   id: "JemoFrrJQ5D665FZaVM0",

@@ -86,7 +86,10 @@ export function ImpactSection() {
             <Image src="/media/v11/impact/r8-leads.webp" alt="" fill sizes="(min-width: 1024px) 760px, 100vw" className="object-cover opacity-60" />
             <span aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,rgb(7_22_52/0.94)_0%,rgb(7_22_52/0.72)_55%,rgb(7_22_52/0.35)_100%),linear-gradient(0deg,rgb(7_22_52/0.85)_0%,rgb(7_22_52/0)_55%)]" />
             <div className="relative">
-              <h3 className="t-h3">{IMPACT.live.title}</h3>
+              {/* 2026-12-10 (client feedback): the card's figure is a worked example, and the label above the title
+                  now says so on the card itself ("Beispiel-Szenario" / "Example scenario", site.ts). */}
+              <p className="text-[13px] font-medium tracking-[0.08em] text-sky/90 uppercase">{IMPACT.live.label}</p>
+              <h3 className="t-h3 mt-2">{IMPACT.live.title}</h3>
               <p className="mt-3 max-w-[420px] text-[16px] leading-relaxed text-white/70">{IMPACT.live.text}</p>
             </div>
             <div ref={metric} className="relative">

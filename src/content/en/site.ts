@@ -18,6 +18,8 @@ export const NAV: Shape<typeof DE.NAV> = [
   { label: "Use Cases", href: "/en/use-cases/" },
   { label: "AI Workshop", href: "/en/ai-workshop/" },
   { label: "About", href: "/en/about/" },
+  // The blog exists in German only (its articles are the client's German posts), so the link leads there.
+  { label: "Blog", href: "/blog/" },
   { label: "Contact", href: "/en/contact/" },
 ];
 
@@ -98,6 +100,7 @@ export const PROMISE: Shape<typeof DE.PROMISE> = {
     { value: "100%", label: "of your teams up to speed" },
     { value: "Lasting", label: "processes that stay and scale" },
   ],
+  note: "How these figures come about: your pilot goes live within weeks; over the first 3 to 6 months it is measured in daily work, refined and extended to further processes - that is where the first reliable results come from.",
 };
 
 export const SOLUTION: Shape<typeof DE.SOLUTION> = {
@@ -182,9 +185,10 @@ export const SERVICES: Shape<typeof DE.SERVICES> = {
 export { CONTACT, MEDIA } from "../site";
 
 export const CASES: Shape<typeof DE.CASES> = {
-  title: "Real cases. Real results.",
+  title: "Example cases. Measurable results.",
   accent: "AI that works in your business.",
   text: "See how custom AI automation moves companies forward, with results you can measure.",
+  note: "Note: the figures below are example and target values from typical project scenarios, not verified client results. In every project the KPIs are defined up front and measured over the first 90 days.",
   doneLabel: "What we built",
   toolsLabel: "Tools used",
   items: [
@@ -318,7 +322,7 @@ export const WHY: Shape<typeof DE.WHY> = {
     { id: "erfahrung", title: "Marketing & sales experience", text: "Solid hands-on knowledge for customer-focused sales and marketing processes." },
     { id: "business-use", title: "AI automation with real business use", text: "We focus on profitable processes that save noticeable working time and lift revenue." },
     { id: "aus-einer-hand", title: "Consulting & implementation from one team", text: "Strategy, technology and delivery, bundled in one place." },
-    { id: "pilotprojekte", title: "Fast pilot projects", text: "From concept to a working pilot with measurable results in a few weeks." },
+    { id: "pilotprojekte", title: "Fast pilot projects", text: "From concept to a working pilot in a few weeks - the first reliable results then typically build up over 3 to 6 months of live use." },
     { id: "workshops", title: "Team workshops included", text: "Practical training that anchors AI in your team, safely and for the long term." },
   ],
 };
@@ -333,7 +337,7 @@ export const IMPACT: Shape<typeof DE.IMPACT> = {
     { title: "Measurable", text: "Results you can see" },
   ],
   live: {
-    label: "Live performance",
+    label: "Example scenario",
     title: "AI workflow: lead qualification",
     text: "Automated replies and direct sync to the CRM.",
     metricLabel: "Process cycle time",
@@ -382,7 +386,7 @@ export const WORKSHOP: Shape<typeof DE.WORKSHOP> = {
 };
 
 export const PARTNERS: Shape<typeof DE.PARTNERS> = {
-  title: "Our partners",
+  title: "Technologies we work with",
   names: ["Zapier", "ElevenLabs", "Google", "Runway", "OpenAI", "HighLevel"],
 };
 

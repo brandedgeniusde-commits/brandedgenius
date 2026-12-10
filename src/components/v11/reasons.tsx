@@ -3,6 +3,7 @@
 import { motion, useMotionValueEvent, useSpring, useTransform, type MotionValue } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useAutoAdvance } from "@/components/system/auto-advance";
 import { Container, Heading } from "@/components/system/primitives";
 import { useSectionProgress } from "@/components/system/use-section-progress";
 import { useCopy, useWords } from "@/i18n/client";
@@ -32,7 +33,6 @@ import { cn } from "@/lib/utils";
 */
 
 const DWELL = 5200;
-const pad = (i: number) => String(i + 1).padStart(2, "0");
 // Keep in step with v11.css (.v11-reasons) and the Versprechen's PIN.
 // Round 5 (2026-11-22): held from 600px of window height on every screen (desktop laptops at 600 to 719px showed a
 // static strip that changed on a timer). Keep in step with v11.css (.v11-reasons).
@@ -106,6 +106,10 @@ export function ReasonsSection() {
     setWasPinned(pinned);
     if (pinned) setStep(stepAt(smooth.get(), STATES));
   }
+
+  // Slow trackpads and key presses can stall a pinned story between steps: after a quiet moment the page glides to
+  // the next reason on its own, so the section never feels stuck or gets left incomplete (auto-advance.ts).
+  useAutoAdvance({ runway: root, progress, step, steps: STATES, on: pinned && !reduced });
 
   const pick = (i: number) => {
     const el = root.current;
@@ -199,8 +203,9 @@ export function ReasonsSection() {
                 </div>
                 {REASONS.map((r, i) => (
                   <div key={r.title} data-on={step === i + 1 || undefined}>
-                    <p className="num text-[15px] text-sky">{pad(i)}</p>
-                    <p className="mt-2 max-w-[460px] text-[16px] leading-[1.6] text-white/75 md:text-[18px]">{r.text}</p>
+                    {/* 2026-12-10: the "01" prefix came off (client feedback: too robotic); a quiet rule stands in. */}
+                    <p aria-hidden className="h-[2px] w-8 rounded-full bg-sky/80" />
+                    <p className="mt-3 max-w-[460px] text-[16px] leading-[1.6] text-white/75 md:text-[18px]">{r.text}</p>
                   </div>
                 ))}
               </div>

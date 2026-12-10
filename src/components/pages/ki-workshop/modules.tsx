@@ -17,7 +17,6 @@ import { useCopy } from "@/i18n/client";
   screen), and under them his "Modul für Workshop wählbar" once, beside his button.
 */
 
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /** The e-mail link for a choice: the subject and the module names, one per line, encoded for a mailto address. */
 function mailto({ to, subject }: { to: string; subject: string }, names: string[]) {
@@ -60,9 +59,7 @@ export function KwModules() {
                 >
                   <span className="flex items-start justify-between gap-4">
                     <span className="flex min-w-0 items-baseline gap-3 pt-1">
-                      <span aria-hidden className="kw-module-num num shrink-0 text-[14px] text-white/45 transition-colors duration-300">
-                        {pad(i + 1)}
-                      </span>
+                      {/* 2026-12-10: the "01" prefix came off (client feedback: too robotic). */}
                       <span id={`${baseId}-t${i}`} className="block text-[19px] leading-[1.22] font-medium tracking-[-0.015em] text-white lg:text-[20px]">
                         {item.title}
                       </span>
