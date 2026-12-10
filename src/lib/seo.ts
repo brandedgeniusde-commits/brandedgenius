@@ -164,5 +164,18 @@ export function postGraph(post: { path: string; title: string; description: stri
   };
 }
 
+/**
+  Technical SEO (2026-12-10): the trail of a page that shows one (the blog list, the glossary, the legal pages), as
+  structured data, item for item what the visible "Brotkrumen" show (posts carry theirs in postGraph). The last item is
+  the page itself.
+*/
+export function breadcrumbGraph(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({ "@type": "ListItem", position: i + 1, name: item.name, item: absolute(item.path) })),
+  };
+}
+
 /** The JSON for a <script type="application/ld+json">, with "<" escaped so no text can close the tag. */
 export const ldJson = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");

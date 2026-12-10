@@ -52,16 +52,21 @@ const nextConfig: NextConfig = {
   // 2026-11-16: v11 became the only version (the homepage). Every earlier version address, and the old layout-concept
   // addresses, lead to it, so no link the client saved breaks. The versions themselves live on in the git tag
   // versions-archive-2026-11-16. (With the trailing slash, every source ends in one.)
+  //
+  // Technical SEO (2026-12-10): all of these are permanent (308) now. They were temporary (307), which tells Google the
+  // old address may come back, so it keeps the redirecting address on record instead of handing its signals to the
+  // target. Every one of them is final: the versions and concepts are retired for good, and /de/... and the English
+  // pages under their German folder names are duplicate addresses of one page, never to be served themselves.
   async redirects() {
     return [
-      ...Array.from({ length: 11 }, (_, i) => ({ source: `/v${i + 1}/`, destination: "/", permanent: false })),
-      ...[1, 2, 3, 4, 5, 6].map((n) => ({ source: `/konzept-${n}/`, destination: "/", permanent: false })),
+      ...Array.from({ length: 11 }, (_, i) => ({ source: `/v${i + 1}/`, destination: "/", permanent: true })),
+      ...[1, 2, 3, 4, 5, 6].map((n) => ({ source: `/konzept-${n}/`, destination: "/", permanent: true })),
       // Round 5 (DE/EN): German has no prefix, so /de/... leads to the plain address; an English page under its
       // German folder name leads to its English address. One address per page and language.
-      { source: "/de/", destination: "/", permanent: false },
-      { source: `/de/:page(${GERMAN})/`, destination: "/:page/", permanent: false },
-      { source: "/de/:cat(uncategorized|wikipedia)/:slug/", destination: "/:cat/:slug/", permanent: false },
-      ...Object.entries(EN_SLUGS).map(([en, folder]) => ({ source: `/en/${folder}/`, destination: `/en/${en}/`, permanent: false })),
+      { source: "/de/", destination: "/", permanent: true },
+      { source: `/de/:page(${GERMAN})/`, destination: "/:page/", permanent: true },
+      { source: "/de/:cat(uncategorized|wikipedia)/:slug/", destination: "/:cat/:slug/", permanent: true },
+      ...Object.entries(EN_SLUGS).map(([en, folder]) => ({ source: `/en/${folder}/`, destination: `/en/${en}/`, permanent: true })),
       ...OLD_ADDRESSES,
     ];
   },

@@ -1831,7 +1831,7 @@
  },
  {
   "source": "/en/wikipedia/ai-verlustfunktion/",
-  "destination": "/wikipedia/ai-verlustfunktion/",
+  "destination": "/wikipedia/verlustfunktion-warum-sie-essentiell-fur-das-modelltraining-ist/",
   "permanent": true,
   "why": "Framer post, slug"
  },
@@ -2041,7 +2041,7 @@
  },
  {
   "source": "/en/wikipedia/ki-modelliert-bestimmte-aufgaben/",
-  "destination": "/wikipedia/ki-modelliert-bestimmte-aufgaben/",
+  "destination": "/wikipedia/optimierung-von-ki-modellen/",
   "permanent": true,
   "why": "Framer post, slug"
  },
@@ -2341,7 +2341,7 @@
  },
  {
   "source": "/en/wikipedia/verantwortung-und-herausforderungen-in-der-kunstlichen-intelligenz/",
-  "destination": "/wikipedia/verantwortung-und-herausforderungen-in-der-kunstlichen-intelligenz/",
+  "destination": "/wikipedia/verantwortung-und-herausforderungen-der-ki-ethik/",
   "permanent": true,
   "why": "Framer post, slug"
  },
@@ -2812,5 +2812,23 @@
   "destination": "/sitemap.xml",
   "permanent": true,
   "why": "old sitemap"
+ },
+ {
+  "source": "/wikipedia/verantwortung-und-herausforderungen-in-der-kunstlichen-intelligenz/",
+  "destination": "/wikipedia/verantwortung-und-herausforderungen-der-ki-ethik/",
+  "permanent": true,
+  "why": "duplicate post"
+ },
+ {
+  "source": "/wikipedia/ki-modelliert-bestimmte-aufgaben/",
+  "destination": "/wikipedia/optimierung-von-ki-modellen/",
+  "permanent": true,
+  "why": "duplicate post"
+ },
+ {
+  "source": "/wikipedia/ai-verlustfunktion/",
+  "destination": "/wikipedia/verlustfunktion-warum-sie-essentiell-fur-das-modelltraining-ist/",
+  "permanent": true,
+  "why": "duplicate post"
  }
 ]

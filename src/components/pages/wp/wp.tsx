@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Container } from "@/components/system/primitives";
 import { BLOG, LISTS, WIKI, germanDate, related, type WpLegal, type WpPost } from "@/content/wp";
-import { ldJson, postGraph } from "@/lib/seo";
+import { breadcrumbGraph, ldJson, postGraph } from "@/lib/seo";
 import "./wp.css";
 
 /*
@@ -16,16 +16,28 @@ const LIST_OF = {
   wikipedia: { name: "KI Wikipedia", path: "/wikipedia/", more: "Weitere Begriffe", all: "Zum KI-Glossar" },
 } as const;
 
-/** The trail above a heading: where the page sits on the site. */
-function Crumbs({ items }: { items: { name: string; path?: string }[] }) {
+/**
+ * The trail above a heading: where the page sits on the site. Given the page's own address (`here`), the same trail is
+ * also written as BreadcrumbList structured data (technical SEO, 2026-12-10); posts leave it out, as postGraph already
+ * carries theirs.
+ */
+function Crumbs({ items, here }: { items: { name: string; path?: string }[]; here?: string }) {
   return (
-    <nav aria-label="Brotkrumen" className="wp-crumbs">
-      <ol>
-        {items.map((item) => (
-          <li key={item.name}>{item.path ? <a href={item.path}>{item.name}</a> : <span aria-current="page">{item.name}</span>}</li>
-        ))}
-      </ol>
-    </nav>
+    <>
+      <nav aria-label="Brotkrumen" className="wp-crumbs">
+        <ol>
+          {items.map((item) => (
+            <li key={item.name}>{item.path ? <a href={item.path}>{item.name}</a> : <span aria-current="page">{item.name}</span>}</li>
+          ))}
+        </ol>
+      </nav>
+      {here ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbGraph(items.map((item) => ({ name: item.name, path: item.path ?? here })))) }}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -93,7 +105,7 @@ export function BlogList() {
     <section className="wp-page">
       <Container>
         <div className="wp-column wp-column-wide">
-          <Crumbs items={[{ name: "Startseite", path: "/" }, { name: "Blogs" }]} />
+          <Crumbs items={[{ name: "Startseite", path: "/" }, { name: "Blogs" }]} here={page.path} />
           <h1 className="wp-title wp-title-xl">{page.h1}</h1>
           <p className="wp-intro">{page.intro}</p>
           <ol role="list" className="wp-list wp-list-blog">
@@ -137,7 +149,7 @@ export function Glossary() {
     <section className="wp-page">
       <Container>
         <div className="wp-column wp-column-wide">
-          <Crumbs items={[{ name: "Startseite", path: "/" }, { name: "KI Wikipedia" }]} />
+          <Crumbs items={[{ name: "Startseite", path: "/" }, { name: "KI Wikipedia" }]} here={page.path} />
           <h1 className="wp-title wp-title-xl">{page.h1}</h1>
           <p className="wp-intro">{page.intro}</p>
           <nav aria-label="Buchstaben" className="wp-letters">
@@ -183,7 +195,7 @@ export function LegalPage({ page }: { page: WpLegal }) {
     <article className="wp-page">
       <Container>
         <div className="wp-column">
-          <Crumbs items={[{ name: "Startseite", path: "/" }, { name: page.h1 }]} />
+          <Crumbs items={[{ name: "Startseite", path: "/" }, { name: page.h1 }]} here={page.path} />
           <h1 className="wp-title">{page.h1}</h1>
           {page.lead.map((line) => (
             <p key={line} className="wp-intro">
