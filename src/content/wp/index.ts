@@ -1,5 +1,6 @@
 import PAGES_DATA from "./pages.json";
 import POSTS_DATA from "./posts.json";
+import REDIRECTS from "./redirects.json";
 
 /*
   The client's WordPress content, brought over on 2026-11-24 so the new site answers at every old address
@@ -29,7 +30,16 @@ export type WpPost = {
 export type WpLegal = { path: string; seoTitle: string; description: string; h1: string; lead: string[]; modified: string; words: number; html: string };
 export type WpList = { path: string; seoTitle: string; description: string; h1: string; intro: string; modified: string };
 
-export const POSTS = POSTS_DATA as WpPost[];
+/*
+  Technical SEO (2026-12-10): WordPress had saved three glossary entries twice, minutes apart, under two addresses each
+  (word-for-word the same text, title and description), so Google picked its own canonical between them. The copy
+  whose address matches its title stays; the other is retired with a permanent redirect to it (redirects.json, why
+  "duplicate post", the one list of them). A retired copy is left out everywhere a post is listed: the glossary, the
+  sitemap, the static pages and the "Weitere Begriffe" links.
+*/
+const RETIRED = new Set(REDIRECTS.filter((r) => r.why === "duplicate post").map((r) => r.source));
+
+export const POSTS = (POSTS_DATA as WpPost[]).filter((p) => !RETIRED.has(p.path));
 const P = PAGES_DATA as unknown as Record<"impressum" | "datenschutzerklarung" | "agb", WpLegal> & Record<"blog" | "wikipedia", WpList>;
 export const LEGAL = { impressum: P.impressum, datenschutzerklarung: P.datenschutzerklarung, agb: P.agb };
 export type LegalKey = keyof typeof LEGAL;

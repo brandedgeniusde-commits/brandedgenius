@@ -121,15 +121,16 @@
  },
  {
   "source": "/blog/5-alltaegliche-geschaeftsaufgaben-mit-ki-automatisieren/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-automatisierung-produktivitaet-und-effizienz-steigern/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/blog/ai-agency-wie-ki-agenturen-ihr-unternehmen-transformieren/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "editorial title; a service page fits only if the post pitched an agency"
  },
  {
   "source": "/blog/beste-ki-marketingkampagnen-top-marken/",
@@ -139,15 +140,14 @@
  },
  {
   "source": "/blog/branding-fehler-vermeiden-tipps/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/blog/dental-seo-strategien/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/seo-fur-zahnarzte-der-ultimative-leitfaden-fur-dental-seo/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same article"
  },
  {
   "source": "/blog/highlevels-ai-mitarbeiter/",
@@ -163,21 +163,23 @@
  },
  {
   "source": "/blog/ki-agentur-deutschland-automatisierung/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "editorial title; a service page fits only if the post pitched an agency"
  },
  {
   "source": "/blog/ki-agentur-erfolgreiche-ki-implementierung/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/blog/ki-agentur-intelligente-digitale-strategien/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "digital strategy is not a service /leistungen/ offers"
  },
  {
   "source": "/blog/ki-automatisierung-fuer-wachstum-und-effizienz-im-unternehmen/",
@@ -199,39 +201,42 @@
  },
  {
   "source": "/blog/ki-berater-ihr-partner-fur-mabgeschneiderte-ki-losunge/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/blog/ki-berater-kuenstliche-intelligenz/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/blog/ki-beratung-unternehmen-transformieren/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "editorial title; a service page fits only if the post pitched consulting"
  },
  {
   "source": "/blog/ki-beratungsdienste-fur-business-branded-genius/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/blog/ki-branding-automatisierung-f%C3%BCr-kleine-unternehmen/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-automatisierung-kleine-unternehmen-effizient-wachsen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic",
+  "review": "destination covers automation for small businesses, not branding"
  },
  {
   "source": "/blog/ki-branding-automatisierung-für-kleine-unternehmen/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-automatisierung-kleine-unternehmen-effizient-wachsen/",
   "permanent": true,
-  "why": "Framer post, no successor (decoded)"
+  "why": "Framer post, same topic",
+  "review": "destination covers automation for small businesses, not branding"
  },
  {
   "source": "/blog/ki-chatbots-integrieren-kundeninteraktion/",
@@ -241,9 +246,10 @@
  },
  {
   "source": "/blog/ki-consulting-beratung-fuer-unternehmen/",
-  "destination": "/blog/",
+  "destination": "/ki-workshop/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, course topic",
+  "review": "slug says consulting, archived title says training with Branded Genius"
  },
  {
   "source": "/blog/ki-content-erstellung-effizienz-kreativitaet/",
@@ -253,9 +259,9 @@
  },
  {
   "source": "/blog/ki-content-konstanz-geheimnis/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-content-erstellung-effizienz-kreativitaet/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/blog/ki-e-mail-agent/",
@@ -277,27 +283,30 @@
  },
  {
   "source": "/blog/ki-experte-deutschland/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "editorial title; a service page fits only if the post pitched an expert"
  },
  {
   "source": "/blog/ki-experte-zukunft-gestalten/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "editorial title about what an expert does"
  },
  {
   "source": "/blog/ki-experten-mabgeschneiderte-ki-losungen-fur-ihr-unternehmen/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/blog/ki-experten-unternehmen-revolutionieren/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "editorial title; a service page fits only if the post pitched an expert"
  },
  {
   "source": "/blog/ki-f%C3%BCr-ergebnisse/",
@@ -313,15 +322,16 @@
  },
  {
   "source": "/blog/ki-fortbildung-die-beste-weiterbildung-fur-kunstliche-intelligenz/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true,
+  "note": "/ki-workshop/ is an in-house workshop that companies book; it offers nothing to a person looking for a course"
  },
  {
   "source": "/blog/ki-fuer-unternehmen-marketing-transformation/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "marketing transformation; /leistungen/ offers marketing automation only"
  },
  {
   "source": "/blog/ki-gestuetzte-systeme-fuer-skalierung-und-automatisierung/",
@@ -349,15 +359,15 @@
  },
  {
   "source": "/blog/ki-im-marketing/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/blog/ki-im-marketing-vs-traditionell-was-bringt-mehr-roi/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-marketing-vs-traditionelles-marketing-2025/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/blog/ki-im-modernen-marketing-game-changer-f%C3%BCr-marken/",
@@ -409,39 +419,40 @@
  },
  {
   "source": "/blog/ki-kurse-ihr-einstieg-in-die-welt-der-kunstlichen-intelligenz/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true,
+  "note": "/ki-workshop/ is an in-house workshop that companies book; it offers nothing to a person looking for a course"
  },
  {
   "source": "/blog/ki-kurse-online-weiterbildung-in-kunstlicher-intelligenz/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true,
+  "note": "/ki-workshop/ is an in-house workshop that companies book; it offers nothing to a person looking for a course"
  },
  {
   "source": "/blog/ki-lead-generierung-schnellster-weg/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/lead-generierung-mit-ki-der-schnellste-weg-zu-neuen-kunden/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same article"
  },
  {
   "source": "/blog/ki-marketing-2025-intelligentes-branding/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/blog/ki-marketing-agentur-die-zukunft-des-digitalen-marketings/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "a marketing-agency search; /leistungen/ offers marketing automation only"
  },
  {
   "source": "/blog/ki-marketing-branded-genius-zukunft/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "AI marketing; /leistungen/ offers marketing automation only"
  },
  {
   "source": "/blog/ki-marketing-ethik/",
@@ -457,15 +468,15 @@
  },
  {
   "source": "/blog/ki-marketing-revolution/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/blog/ki-marketing-strategie-richtig-planen/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-marketingstrategie-die-funktioniert/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/blog/ki-marketing-tools-2025/",
@@ -481,9 +492,9 @@
  },
  {
   "source": "/blog/ki-marketing-zukunft-verstaendlich-machen/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/blog/ki-marketingstrategie-die-funktioniert/",
@@ -499,9 +510,9 @@
  },
  {
   "source": "/blog/ki-schulung-fuer-unternehmen/",
-  "destination": "/blog/",
+  "destination": "/ki-workshop/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, course topic"
  },
  {
   "source": "/blog/ki-social-media-zukunft-marketing/",
@@ -511,9 +522,9 @@
  },
  {
   "source": "/blog/ki-spezialist-experte-ai/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/blog/ki-storytelling-die-zukunft-des-markenaufbaus/",
@@ -523,15 +534,14 @@
  },
  {
   "source": "/blog/ki-strategie-beratung-mabgeschneiderte-ki-losungen/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/blog/ki-strategien/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/blog/ki-transformation-von-content-produktionsmedien/",
@@ -541,9 +551,8 @@
  },
  {
   "source": "/blog/ki-und-beschaeftigung-wie-kuenstliche-intelligenz-arbeitsplaetze-veraendert/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/blog/ki-verbraucherverhalten-verbrauchertrends-marketing/",
@@ -559,27 +568,27 @@
  },
  {
   "source": "/blog/kreativitaet-trifft-ki-neue-aera-des-marketings/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/blog/kuenstliche-intelligenz-agentur/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/blog/kunstliche-intelligenz-marketing/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic",
+  "review": "old title is about advertising; /uncategorized/ki-optimierung-werbekampagnen/ may fit better"
  },
  {
   "source": "/blog/kunstliche-intelligenz-marketing-die-zukunft-des-digitalen-marketings/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/blog/lokales-marketing-ki-marketing-local-seo-strategien/",
@@ -589,9 +598,8 @@
  },
  {
   "source": "/blog/magie-von-ki-im-branding/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/blog/markenwahrnehmung-ki-marketing/",
@@ -601,21 +609,19 @@
  },
  {
   "source": "/blog/marketing-automation-branded-genius/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/blog/marketing-automation-die-zukunft-des-digitalen-marketings/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/blog/marketing-automatisierung-mythen-wachstum/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/blog/marketing-ki-assistenten-team/",
@@ -631,21 +637,22 @@
  },
  {
   "source": "/blog/maschinelles-lernen-beratung-automatisierte-marketingloesungen-ki-agentur-muenchen/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "a Munich page; Branded Genius is in Pforzheim"
  },
  {
   "source": "/blog/maximierung-der-kraft-von-ki-strategien-im-modernen-marketing/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-im-modernen-marketing-game-changer-fur-marken/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/blog/mit-ki-die-zielgruppe-gezielt-ansprechen-und-gewinnen/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-marketing-kundenansprache/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/blog/monetarisierungs-ki-strategien/",
@@ -667,9 +674,9 @@
  },
  {
   "source": "/blog/revolutioniere-dein-marketing-mit-ki/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/blog/seo-f%C3%BCr-startups/",
@@ -703,21 +710,20 @@
  },
  {
   "source": "/blog/steigern-sie-ihre-karrierechancen-mit-ki-weiterbildung/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true,
+  "note": "/ki-workshop/ is an in-house workshop that companies book; it offers nothing to a person looking for a course"
  },
  {
   "source": "/blog/top-ai-kurse-in-deutschland-erweitern-sie-ihre-fahigkeiten/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true,
+  "note": "/ki-workshop/ is an in-house workshop that companies book; it offers nothing to a person looking for a course"
  },
  {
   "source": "/blog/verborgene-ki-tipps-die-deine-marke-auf-das-naechste-level-heben/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/blog/von-manuell-zu-magisch-arbeitsabl%C3%A4ufe-mit-ki-automatisierung-transformieren/",
@@ -733,21 +739,19 @@
  },
  {
   "source": "/blog/warum-jedes-unternehmen-2025-eine-ki-strategie-braucht/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/blog/warum-ki-der-gamechanger-fuer-deine-marketingstrategie/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-im-modernen-marketing-game-changer-fur-marken/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/blog/warum-ki-im-marketing-ihr-unternehmen-voranbringt/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/blog/warum-ki-kraftpakete-der-schl%C3%BCssel-zum-wachstum-sind/",
@@ -763,9 +767,8 @@
  },
  {
   "source": "/blog/warum-starke-marken-heute-wichtiger-denn-je-sind/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/blog/website-migration-seo-leitfaden/",
@@ -775,9 +778,10 @@
  },
  {
   "source": "/blog/wie-eine-ki-marketing-agentur-ihren-umsatz-steigert/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "editorial title about marketing agencies"
  },
  {
   "source": "/blog/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/",
@@ -847,15 +851,16 @@
  },
  {
   "source": "/en/blog/5-alltaegliche-geschaeftsaufgaben-mit-ki-automatisieren/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-automatisierung-produktivitaet-und-effizienz-steigern/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/en/blog/ai-agency-wie-ki-agenturen-ihr-unternehmen-transformieren/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "editorial title; a service page fits only if the post pitched an agency"
  },
  {
   "source": "/en/blog/beste-ki-marketingkampagnen-top-marken/",
@@ -865,15 +870,14 @@
  },
  {
   "source": "/en/blog/branding-fehler-vermeiden-tipps/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/en/blog/dental-seo-strategien/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/seo-fur-zahnarzte-der-ultimative-leitfaden-fur-dental-seo/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same article"
  },
  {
   "source": "/en/blog/highlevels-ai-mitarbeiter/",
@@ -889,21 +893,23 @@
  },
  {
   "source": "/en/blog/ki-agentur-deutschland-automatisierung/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "editorial title; a service page fits only if the post pitched an agency"
  },
  {
   "source": "/en/blog/ki-agentur-erfolgreiche-ki-implementierung/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/en/blog/ki-agentur-intelligente-digitale-strategien/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "digital strategy is not a service /leistungen/ offers"
  },
  {
   "source": "/en/blog/ki-automatisierung-fuer-wachstum-und-effizienz-im-unternehmen/",
@@ -925,39 +931,42 @@
  },
  {
   "source": "/en/blog/ki-berater-ihr-partner-fur-mabgeschneiderte-ki-losunge/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/en/blog/ki-berater-kuenstliche-intelligenz/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/en/blog/ki-beratung-unternehmen-transformieren/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "editorial title; a service page fits only if the post pitched consulting"
  },
  {
   "source": "/en/blog/ki-beratungsdienste-fur-business-branded-genius/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/en/blog/ki-branding-automatisierung-f%C3%BCr-kleine-unternehmen/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-automatisierung-kleine-unternehmen-effizient-wachsen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic",
+  "review": "destination covers automation for small businesses, not branding"
  },
  {
   "source": "/en/blog/ki-branding-automatisierung-für-kleine-unternehmen/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-automatisierung-kleine-unternehmen-effizient-wachsen/",
   "permanent": true,
-  "why": "Framer post, no successor (decoded)"
+  "why": "Framer post, same topic",
+  "review": "destination covers automation for small businesses, not branding"
  },
  {
   "source": "/en/blog/ki-chatbots-integrieren-kundeninteraktion/",
@@ -967,21 +976,22 @@
  },
  {
   "source": "/en/blog/ki-consulting-beratung-fuer-unternehmen/",
-  "destination": "/blog/",
+  "destination": "/ki-workshop/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, course topic",
+  "review": "slug says consulting, archived title says training with Branded Genius"
  },
  {
   "source": "/en/blog/ki-content-creation-efficiency-creativity/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-content-erstellung-effizienz-kreativitaet/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/en/blog/ki-content-konstanz-geheimnis/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-content-erstellung-effizienz-kreativitaet/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/en/blog/ki-e-mail-agent/",
@@ -1003,27 +1013,30 @@
  },
  {
   "source": "/en/blog/ki-experte-deutschland/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "editorial title; a service page fits only if the post pitched an expert"
  },
  {
   "source": "/en/blog/ki-experte-zukunft-gestalten/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "editorial title about what an expert does"
  },
  {
   "source": "/en/blog/ki-experten-mabgeschneiderte-ki-losungen-fur-ihr-unternehmen/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/en/blog/ki-experten-unternehmen-revolutionieren/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "editorial title; a service page fits only if the post pitched an expert"
  },
  {
   "source": "/en/blog/ki-f%C3%BCr-ergebnisse/",
@@ -1039,15 +1052,16 @@
  },
  {
   "source": "/en/blog/ki-fortbildung-die-beste-weiterbildung-fur-kunstliche-intelligenz/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true,
+  "note": "/ki-workshop/ is an in-house workshop that companies book; it offers nothing to a person looking for a course"
  },
  {
   "source": "/en/blog/ki-fuer-unternehmen-marketing-transformation/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "marketing transformation; /leistungen/ offers marketing automation only"
  },
  {
   "source": "/en/blog/ki-gestuetzte-systeme-fuer-skalierung-und-automatisierung/",
@@ -1075,15 +1089,15 @@
  },
  {
   "source": "/en/blog/ki-im-marketing/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/en/blog/ki-im-marketing-vs-traditionell-was-bringt-mehr-roi/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-marketing-vs-traditionelles-marketing-2025/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/en/blog/ki-im-modernen-marketing-game-changer-f%C3%BCr-marken/",
@@ -1135,39 +1149,40 @@
  },
  {
   "source": "/en/blog/ki-kurse-ihr-einstieg-in-die-welt-der-kunstlichen-intelligenz/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true,
+  "note": "/ki-workshop/ is an in-house workshop that companies book; it offers nothing to a person looking for a course"
  },
  {
   "source": "/en/blog/ki-kurse-online-weiterbildung-in-kunstlicher-intelligenz/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true,
+  "note": "/ki-workshop/ is an in-house workshop that companies book; it offers nothing to a person looking for a course"
  },
  {
   "source": "/en/blog/ki-lead-generierung-schnellster-weg/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/lead-generierung-mit-ki-der-schnellste-weg-zu-neuen-kunden/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same article"
  },
  {
   "source": "/en/blog/ki-marketing-2025-intelligentes-branding/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/en/blog/ki-marketing-agentur-die-zukunft-des-digitalen-marketings/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "a marketing-agency search; /leistungen/ offers marketing automation only"
  },
  {
   "source": "/en/blog/ki-marketing-branded-genius-zukunft/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "AI marketing; /leistungen/ offers marketing automation only"
  },
  {
   "source": "/en/blog/ki-marketing-ethik/",
@@ -1183,15 +1198,15 @@
  },
  {
   "source": "/en/blog/ki-marketing-revolution/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/en/blog/ki-marketing-strategie-richtig-planen/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-marketingstrategie-die-funktioniert/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/en/blog/ki-marketing-tools-2025/",
@@ -1207,9 +1222,9 @@
  },
  {
   "source": "/en/blog/ki-marketing-zukunft-verstaendlich-machen/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/en/blog/ki-marketingstrategie-die-funktioniert/",
@@ -1225,9 +1240,9 @@
  },
  {
   "source": "/en/blog/ki-schulung-fuer-unternehmen/",
-  "destination": "/blog/",
+  "destination": "/ki-workshop/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, course topic"
  },
  {
   "source": "/en/blog/ki-social-media-zukunft-marketing/",
@@ -1237,9 +1252,9 @@
  },
  {
   "source": "/en/blog/ki-spezialist-experte-ai/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/en/blog/ki-storytelling-die-zukunft-des-markenaufbaus/",
@@ -1249,15 +1264,14 @@
  },
  {
   "source": "/en/blog/ki-strategie-beratung-mabgeschneiderte-ki-losungen/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/en/blog/ki-strategien/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/en/blog/ki-transformation-von-content-produktionsmedien/",
@@ -1267,9 +1281,8 @@
  },
  {
   "source": "/en/blog/ki-und-beschaeftigung-wie-kuenstliche-intelligenz-arbeitsplaetze-veraendert/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/en/blog/ki-verbraucherverhalten-verbrauchertrends-marketing/",
@@ -1285,27 +1298,27 @@
  },
  {
   "source": "/en/blog/kreativitaet-trifft-ki-neue-aera-des-marketings/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/en/blog/kuenstliche-intelligenz-agentur/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/en/blog/kunstliche-intelligenz-marketing/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic",
+  "review": "old title is about advertising; /uncategorized/ki-optimierung-werbekampagnen/ may fit better"
  },
  {
   "source": "/en/blog/kunstliche-intelligenz-marketing-die-zukunft-des-digitalen-marketings/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/en/blog/lokales-marketing-ki-marketing-local-seo-strategien/",
@@ -1315,9 +1328,8 @@
  },
  {
   "source": "/en/blog/magie-von-ki-im-branding/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/en/blog/markenwahrnehmung-ki-marketing/",
@@ -1327,21 +1339,19 @@
  },
  {
   "source": "/en/blog/marketing-automation-branded-genius/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic"
  },
  {
   "source": "/en/blog/marketing-automation-die-zukunft-des-digitalen-marketings/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/en/blog/marketing-automatisierung-mythen-wachstum/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/en/blog/marketing-ki-assistenten-team/",
@@ -1357,21 +1367,22 @@
  },
  {
   "source": "/en/blog/maschinelles-lernen-beratung-automatisierte-marketingloesungen-ki-agentur-muenchen/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "a Munich page; Branded Genius is in Pforzheim"
  },
  {
   "source": "/en/blog/maximierung-der-kraft-von-ki-strategien-im-modernen-marketing/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-im-modernen-marketing-game-changer-fur-marken/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/en/blog/mit-ki-die-zielgruppe-gezielt-ansprechen-und-gewinnen/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-marketing-kundenansprache/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/en/blog/monetarisierungs-ki-strategien/",
@@ -1393,9 +1404,9 @@
  },
  {
   "source": "/en/blog/revolutioniere-dein-marketing-mit-ki/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/en/blog/seo-f%C3%BCr-startups/",
@@ -1429,21 +1440,20 @@
  },
  {
   "source": "/en/blog/steigern-sie-ihre-karrierechancen-mit-ki-weiterbildung/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true,
+  "note": "/ki-workshop/ is an in-house workshop that companies book; it offers nothing to a person looking for a course"
  },
  {
   "source": "/en/blog/top-ai-kurse-in-deutschland-erweitern-sie-ihre-fahigkeiten/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true,
+  "note": "/ki-workshop/ is an in-house workshop that companies book; it offers nothing to a person looking for a course"
  },
  {
   "source": "/en/blog/verborgene-ki-tipps-die-deine-marke-auf-das-naechste-level-heben/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/en/blog/von-manuell-zu-magisch-arbeitsabl%C3%A4ufe-mit-ki-automatisierung-transformieren/",
@@ -1459,21 +1469,19 @@
  },
  {
   "source": "/en/blog/warum-jedes-unternehmen-2025-eine-ki-strategie-braucht/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/en/blog/warum-ki-der-gamechanger-fuer-deine-marketingstrategie/",
-  "destination": "/blog/",
+  "destination": "/uncategorized/ki-im-modernen-marketing-game-changer-fur-marken/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/en/blog/warum-ki-im-marketing-ihr-unternehmen-voranbringt/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/en/blog/warum-ki-kraftpakete-der-schl%C3%BCssel-zum-wachstum-sind/",
@@ -1489,9 +1497,8 @@
  },
  {
   "source": "/en/blog/warum-starke-marken-heute-wichtiger-denn-je-sind/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/en/blog/website-migration-seo-leitfaden/",
@@ -1501,9 +1508,10 @@
  },
  {
   "source": "/en/blog/wie-eine-ki-marketing-agentur-ihren-umsatz-steigert/",
-  "destination": "/blog/",
+  "destination": "/leistungen/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, service topic",
+  "review": "editorial title about marketing agencies"
  },
  {
   "source": "/en/blog/wie-ki-das-marketing-revolutioniert-die-zukunft-des-marketings-ist-digital/",
@@ -1831,15 +1839,15 @@
  },
  {
   "source": "/en/wikipedia/ai-verlustfunktion/",
-  "destination": "/wikipedia/ai-verlustfunktion/",
+  "destination": "/wikipedia/verlustfunktion-warum-sie-essentiell-fur-das-modelltraining-ist/",
   "permanent": true,
   "why": "Framer post, slug"
  },
  {
   "source": "/en/wikipedia/alignment-ki-menschliche-werte/",
-  "destination": "/wikipedia/",
+  "destination": "/wikipedia/alignment-wie-ki-systeme-mit-menschlichen-werten-synchronisiert-werden/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/en/wikipedia/anaphern-sprachliche-verweise-ki/",
@@ -2041,7 +2049,7 @@
  },
  {
   "source": "/en/wikipedia/ki-modelliert-bestimmte-aufgaben/",
-  "destination": "/wikipedia/ki-modelliert-bestimmte-aufgaben/",
+  "destination": "/wikipedia/optimierung-von-ki-modellen/",
   "permanent": true,
   "why": "Framer post, slug"
  },
@@ -2305,9 +2313,8 @@
  },
  {
   "source": "/en/wikipedia/uberwachtes-lernen-die-basis-moderner-ki-anwendungen/",
-  "destination": "/wikipedia/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/en/wikipedia/underfitting-verstehen-wie-du-schwache-ki-modelle-vermeidest/",
@@ -2341,7 +2348,7 @@
  },
  {
   "source": "/en/wikipedia/verantwortung-und-herausforderungen-in-der-kunstlichen-intelligenz/",
-  "destination": "/wikipedia/verantwortung-und-herausforderungen-in-der-kunstlichen-intelligenz/",
+  "destination": "/wikipedia/verantwortung-und-herausforderungen-der-ki-ethik/",
   "permanent": true,
   "why": "Framer post, slug"
  },
@@ -2683,9 +2690,9 @@
  },
  {
   "source": "/wikipedia/alignment-ki-menschliche-werte/",
-  "destination": "/wikipedia/",
+  "destination": "/wikipedia/alignment-wie-ki-systeme-mit-menschlichen-werten-synchronisiert-werden/",
   "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, same topic"
  },
  {
   "source": "/wikipedia/bedeutung-von-daten-in-der-k%C3%BCnstlichen-intelligenz/",
@@ -2749,9 +2756,8 @@
  },
  {
   "source": "/wikipedia/uberwachtes-lernen-die-basis-moderner-ki-anwendungen/",
-  "destination": "/wikipedia/",
-  "permanent": true,
-  "why": "Framer post, no successor"
+  "why": "Framer post, removed",
+  "gone": true
  },
  {
   "source": "/wikipedia/zielfunktion-\\(objective-function\\)-das-herzstuck-des-maschinellen-lernens/",
@@ -2764,24 +2770,6 @@
   "destination": "/",
   "permanent": true,
   "why": "Framer page"
- },
- {
-  "source": "/blog/:slug/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, catch-all"
- },
- {
-  "source": "/en/blog/:slug/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer post, catch-all"
- },
- {
-  "source": "/en/wikipedia/:slug/",
-  "destination": "/wikipedia/",
-  "permanent": true,
-  "why": "Framer post, catch-all"
  },
  {
   "source": "/sitemap_index.xml",
@@ -2812,5 +2800,23 @@
   "destination": "/sitemap.xml",
   "permanent": true,
   "why": "old sitemap"
+ },
+ {
+  "source": "/wikipedia/verantwortung-und-herausforderungen-in-der-kunstlichen-intelligenz/",
+  "destination": "/wikipedia/verantwortung-und-herausforderungen-der-ki-ethik/",
+  "permanent": true,
+  "why": "duplicate post"
+ },
+ {
+  "source": "/wikipedia/ki-modelliert-bestimmte-aufgaben/",
+  "destination": "/wikipedia/optimierung-von-ki-modellen/",
+  "permanent": true,
+  "why": "duplicate post"
+ },
+ {
+  "source": "/wikipedia/ai-verlustfunktion/",
+  "destination": "/wikipedia/verlustfunktion-warum-sie-essentiell-fur-das-modelltraining-ist/",
+  "permanent": true,
+  "why": "duplicate post"
  }
 ]
