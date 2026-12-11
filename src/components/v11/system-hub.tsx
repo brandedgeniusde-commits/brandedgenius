@@ -245,7 +245,10 @@ function Hub() {
   return (
     <div className="relative z-10 pl-10 lg:col-start-2 lg:row-start-1 lg:self-center lg:justify-self-center lg:pl-0">
       <PhoneNode dot={52.5} first />
-      <div data-hub className="glass glass-lit grid h-[104px] w-[150px] place-items-center rounded-panel lg:size-[208px]">
+      <div data-hub className="glass glass-lit relative grid h-[104px] w-[150px] place-items-center rounded-panel lg:size-[208px]">
+        {/* 2026-12-11: the hub sends out slow rings (v11.css). */}
+        <span aria-hidden className="v11-hub-ring" />
+        <span aria-hidden className="v11-hub-ring v11-hub-ring-b" />
         <BorderBeam colorFrom={SKY} colorTo={ROYAL} duration={12} size={160} />
         {/* eslint-disable-next-line @next/next/no-img-element -- a small static vector mark; next/image adds nothing */}
         <img src="/brand/mark.svg" alt="Branded Genius" width={89} height={56} className="block h-12 w-auto lg:h-[72px]" />
@@ -316,7 +319,7 @@ function GroupCard({
     >
       <PhoneNode dot={27.5} last={i === COUNT - 1} />
       <motion.div style={{ x, opacity: dock }} className="lg:motion-safe:will-change-transform">
-        <div className="glass rounded-panel px-5 py-4">
+        <div data-tilt className="glass relative rounded-panel px-5 py-4">
           {/* The sky edge while this group is on the active route. */}
           <span
             aria-hidden
@@ -463,6 +466,8 @@ function TraceLine({ trace, reach }: { trace: Trace; reach: MotionValue<number> 
   return (
     <>
       <motion.path d={trace.d} stroke={SKY} strokeOpacity={LINE_OPACITY} strokeWidth={LINE} style={{ pathLength: drawn }} />
+      {/* 2026-12-11: once drawn, a steady flow of small lights runs every trace (v11.css, still with reduced motion). */}
+      <motion.path d={trace.d} pathLength={1} stroke={ICE} strokeWidth={2} strokeLinecap="round" className="v11-trace-flow" style={{ opacity: drawn }} />
       {trace.dots.map((dot) => (
         <TraceDot key={dot.at} dot={dot} reach={reach} />
       ))}

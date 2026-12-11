@@ -12,6 +12,8 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
   Second pass (same day, "make the cursor animation a bit more visible"): a brighter, thicker ring; a soft blue glow
   that trails further behind; over links a light arc circles the ring; a click sends out a ripple; and over
   something that can be dragged (data-cursor="drag", the Leistungen ring) the ring opens wide with two arrows.
+  Third pass: cards tilt in 3D towards the pointer and carry a soft glare where it is (bento tiles, project cards
+  and anything marked data-tilt); the glare is a small span added to the card the first time it is hovered.
   One requestAnimationFrame loop eases everything and stops itself once the ring has caught up, so nothing runs
   while the mouse rests. Touch devices and reduced motion get nothing at all (the component renders null).
 */
@@ -22,6 +24,7 @@ const TEXTUAL = "input, textarea, [contenteditable='true'], iframe, [data-cursor
 const MAGNET = ".specular-button";
 const MAGNET_PULL = 0.22;
 const MAGNET_MAX = 9;
+const TILT = ".v11-tile, .uc-card, [data-tilt]";
 const QUERY = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 
 function subscribe(onChange: () => void) {
@@ -47,6 +50,14 @@ export function CursorFx() {
     let frame = 0;
     let seen = false;
     let magnet: HTMLElement | null = null;
+    let tilted: HTMLElement | null = null;
+    const releaseTilt = () => {
+      if (!tilted) return;
+      tilted.style.removeProperty("--tx");
+      tilted.style.removeProperty("--ty");
+      delete tilted.dataset.tilting;
+      tilted = null;
+    };
 
     const paint = () => {
       frame = 0;
@@ -85,6 +96,28 @@ export function CursorFx() {
       const state = el?.closest(TEXTUAL) ? "text" : el?.closest(DRAGGABLE) ? "drag" : el?.closest(INTERACTIVE) ? "link" : "idle";
       if (ring.current && ring.current.dataset.state !== state) ring.current.dataset.state = state;
 
+      const card = el?.closest<HTMLElement>(TILT) ?? null;
+      if (card !== tilted) releaseTilt();
+      if (card) {
+        tilted = card;
+        const box = card.getBoundingClientRect();
+        const px = (target.x - box.left) / box.width - 0.5;
+        const py = (target.y - box.top) / box.height - 0.5;
+        // Big cards tilt less, so their far edge never swings far.
+        const max = Math.max(2.5, Math.min(9, 2600 / Math.max(box.width, box.height)));
+        card.style.setProperty("--tx", `${(-py * max).toFixed(2)}deg`);
+        card.style.setProperty("--ty", `${(px * max).toFixed(2)}deg`);
+        card.style.setProperty("--gx", `${((px + 0.5) * 100).toFixed(1)}%`);
+        card.style.setProperty("--gy", `${((py + 0.5) * 100).toFixed(1)}%`);
+        card.dataset.tilting = "";
+        if (!card.querySelector(":scope > .tilt-glare")) {
+          const glare = document.createElement("span");
+          glare.className = "tilt-glare";
+          glare.setAttribute("aria-hidden", "true");
+          card.appendChild(glare);
+        }
+      }
+
       const next = el?.closest<HTMLElement>(MAGNET) ?? null;
       if (next !== magnet) release();
       if (next) {
@@ -112,6 +145,7 @@ export function CursorFx() {
       seen = false;
       delete root.dataset.cursor;
       release();
+      releaseTilt();
     };
 
     document.addEventListener("pointermove", onMove, { passive: true });
@@ -121,6 +155,7 @@ export function CursorFx() {
     return () => {
       cancelAnimationFrame(frame);
       release();
+      releaseTilt();
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("pointerup", onUp);

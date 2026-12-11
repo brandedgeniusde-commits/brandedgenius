@@ -300,3 +300,38 @@ html[data-cursor="on"]:has(.cursor-ring[data-state="drag"]) .cursor-dot {
   from { scale: 0 1; }
   to { scale: 1 1; }
 }
+
+/* ---------- Cards tilt towards the pointer (CursorFx sets --tx / --ty / --gx / --gy) ---------- */
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-cursor="on"] :is(.v11-tile, .uc-card, [data-tilt]) {
+    transform: perspective(1100px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)) translateY(var(--lift, 0px));
+    transition:
+      transform 0.9s var(--ease-out-expo),
+      box-shadow 0.5s var(--ease-out-expo),
+      scale 0.5s var(--ease-out-expo);
+  }
+  html[data-cursor="on"] :is(.v11-tile, .uc-card, [data-tilt])[data-tilting] {
+    transition:
+      transform 0.25s ease-out,
+      box-shadow 0.5s var(--ease-out-expo),
+      scale 0.5s var(--ease-out-expo);
+    box-shadow:
+      0 40px 80px -36px rgb(1 4 12 / 0.95),
+      0 0 0 1px rgb(105 191 248 / 0.22),
+      0 0 40px -12px rgb(26 111 224 / 0.55);
+  }
+  .tilt-glare {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease-out;
+    background: radial-gradient(520px circle at var(--gx, 50%) var(--gy, 50%), rgb(220 236 255 / 0.13), rgb(220 236 255 / 0) 50%);
+  }
+  [data-tilting] > .tilt-glare {
+    opacity: 1;
+  }
+}

@@ -166,6 +166,8 @@ function Pipeline() {
               className="ls-track-fill"
               style={{ strokeDashoffset: geo.total - filled }}
             />
+            {/* 2026-12-11: once the lead has passed every station, small packets of light keep running the line. */}
+            {done === STEPS.length ? <path d={geo.d} pathLength={1000} stroke="#dcecff" strokeWidth={3} strokeLinecap="round" className="ls-track-packets" /> : null}
           </svg>
         ) : null}
         {lead ? <span aria-hidden className="ls-lead" style={{ "--x": `${lead.x}px`, "--y": `${lead.y}px` } as CSSProperties} /> : null}

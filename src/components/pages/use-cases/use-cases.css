@@ -955,3 +955,66 @@
     }
   }
 }
+
+/*
+  2026-12-11: the converging marks float, each on its own beat (closing.tsx), and their rims glow in turn. The project
+  wall's cards come in with a 3D turn, each column from its own side (projects.tsx), and tilt towards the pointer
+  (CursorFx).
+*/
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .uc-mark {
+    animation: uc-float 5.5s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.8s);
+  }
+  .uc-mark circle:first-child {
+    animation: uc-rim 5.5s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.8s);
+  }
+  .uc-poster .uc-card[data-reveal="up"][data-shown] {
+    animation: uc-card-in 1300ms var(--ease-out-expo) calc(var(--rd, 0ms) + var(--col, 0) * 120ms) backwards;
+  }
+}
+@keyframes uc-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -9px;
+  }
+}
+@keyframes uc-rim {
+  0%,
+  100% {
+    stroke: #ffffff;
+    stroke-opacity: 0.12;
+  }
+  50% {
+    stroke: #69bff8;
+    stroke-opacity: 0.7;
+  }
+}
+@keyframes uc-card-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--side, 0) * 40px) 60px;
+    rotate: x 24deg;
+    scale: 0.92;
+    filter: blur(8px);
+  }
+  60% {
+    filter: blur(0);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    rotate: x 0deg;
+    scale: 1;
+    filter: blur(0);
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .uc-poster {
+    perspective: 1400px;
+  }
+}
