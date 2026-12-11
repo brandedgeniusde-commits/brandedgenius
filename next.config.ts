@@ -48,7 +48,7 @@ const nextConfig: NextConfig = {
   // from the project's public Storage (src/content/supabase.ts).
   images: {
     qualities: [75, 85],
-    remotePatterns: process.env.NEXT_PUBLIC_SUPABASE_URL ? [new URL(`${process.env.NEXT_PUBLIC_SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/object/public/**`)] : [],
+    remotePatterns: process.env.NEXT_PUBLIC_SUPABASE_URL ? [new URL(`${process.env.NEXT_PUBLIC_SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/object/public/blog-images/**`)] : [],
   },
   partialPrefetching: true,
   // 2026-11-24 (the move from the client's WordPress site): every address ends in a slash, as his site served them,

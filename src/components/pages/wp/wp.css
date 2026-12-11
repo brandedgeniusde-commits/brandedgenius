@@ -395,3 +395,10 @@
 .city-section > .city-prose:first-child {
   margin-top: 0;
 }
+
+/* The blog list before its first article. */
+.wp-empty {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}

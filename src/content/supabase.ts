@@ -1,5 +1,4 @@
 import { cacheLife } from "next/cache";
-import { BLOG, type WpPost } from "./wp";
 
 /*
   The articles and city pages n8n publishes to the project's Supabase (tables blog_posts, cities, local_pages), read
@@ -9,34 +8,38 @@ import { BLOG, type WpPost } from "./wp";
   The grants allow only the public columns, so every query names its columns (never select=*) and filters on public
   columns only; Row Level Security already returns only rows that are published and due. Every read is cached for a
   few minutes ("minutes": refreshed at most a minute after it was read), so a row n8n publishes shows within a minute or
-  two, without a new deploy.
+  two, without a new deploy. That is the only cache: the request itself is never stored (no-store), because Next.js
+  would otherwise keep each Supabase answer for 15 minutes in its data cache, which Vercel carries from one deployment
+  and build to the next, so a fresh build could still serve the answer from before a row was published.
 
-  Not configured (no URL or key, e.g. a local build): every read is empty and the site serves its WordPress articles as
-  before. Configured but failing (network, a refused query): the read throws, so a broken connection is an error page
-  (or a failed build), never a list that silently lost its posts.
+  An empty table is an empty list ("Noch keine Beiträge"). Anything else is an error, never an empty list: the keys
+  missing where the site was built (the NEXT_PUBLIC_ values are fixed at build time), a network failure or a refused
+  query. The read throws, so it fails the build or shows the error page, and its message says which.
 */
 
 const URL_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, "");
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-const BUCKET = process.env.SUPABASE_STORAGE_BUCKET;
-export const SUPABASE_ON = Boolean(URL_BASE && KEY);
+/** The public Storage bucket blog_posts.featured_image_path is relative to. */
+const BUCKET = "blog-images";
 
 /** One read from the REST API; with `count`, also the number of rows the filter matches (for the blog's pages). */
 async function read<T>(table: string, query: Record<string, string>, count = false): Promise<{ rows: T[]; total: number }> {
-  if (!SUPABASE_ON) return { rows: [], total: 0 };
-  const headers: Record<string, string> = { apikey: KEY! };
+  if (!URL_BASE || !KEY) {
+    throw new Error("Supabase is not configured: set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (.env.local, or the Vercel environment) and build again.");
+  }
+  const headers: Record<string, string> = { apikey: KEY };
   // A legacy anon key is a JWT and also goes in Authorization; a publishable key (sb_publishable_...) goes in apikey only.
-  if (KEY!.startsWith("eyJ")) headers.Authorization = `Bearer ${KEY}`;
+  if (KEY.startsWith("eyJ")) headers.Authorization = `Bearer ${KEY}`;
   if (count) headers.Prefer = "count=exact";
-  const res = await fetch(`${URL_BASE}/rest/v1/${table}?${new URLSearchParams(query)}`, { headers });
+  const res = await fetch(`${URL_BASE}/rest/v1/${table}?${new URLSearchParams(query)}`, { headers, cache: "no-store" });
   if (!res.ok) throw new Error(`Supabase ${table}: ${res.status} ${await res.text()}`);
   const rows = (await res.json()) as T[];
   return { rows, total: count ? Number(res.headers.get("content-range")?.split("/")[1] ?? rows.length) : rows.length };
 }
 
-/** A Storage path as its public address (the bucket must be public). No bucket configured: no picture. */
+/** A Storage path as its public address in the blog-images bucket (a public bucket). */
 export const storageUrl = (path: string | null) =>
-  path && URL_BASE && BUCKET ? `${URL_BASE}/storage/v1/object/public/${BUCKET}/${path.replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/")}` : null;
+  path && URL_BASE ? `${URL_BASE}/storage/v1/object/public/${BUCKET}/${path.replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/")}` : null;
 
 /* ---------- blog_posts ---------- */
 
@@ -49,36 +52,29 @@ const POST_COLUMNS = `${LIST_COLUMNS},body_markdown,seo_title,seo_description`;
 /** The blog's articles keep the address pattern of the client's WordPress posts. */
 export const postPath = (slug: string) => `/uncategorized/${slug}/`;
 
-/** A row of the blog list (a Supabase article or one of the WordPress articles). */
+/** A row of the blog list. */
 export type ListItem = { key: string; path: string; title: string; excerpt: string; date: string; image: { src: string; alt: string } | null };
 
 const fromRow = (p: PostRow): ListItem => {
   const src = storageUrl(p.featured_image_path);
   return { key: `sb-${p.id}`, path: postPath(p.slug), title: p.title, excerpt: p.excerpt ?? "", date: p.published_at, image: src ? { src, alt: p.featured_image_alt ?? "" } : null };
 };
-const fromWp = (p: WpPost): ListItem => ({ key: `wp-${p.id}`, path: p.path, title: p.title, excerpt: p.description ?? p.excerpt, date: p.date, image: p.image });
 
 export const BLOG_PAGE_SIZE = 12;
 
 /**
-  One page of the blog, newest first: the Supabase articles and the WordPress articles together. A WordPress article
-  whose slug is also in Supabase is shown once, as the Supabase one (the same address serves the Supabase version).
-  shortcut: page n reads the newest n × 12 list rows (never a body) to merge them in date order; switch to a date
-  cursor if the blog ever grows to many hundreds of pages.
+  One page of the blog, newest first: the Supabase articles only (2026-12-11, the client: the WordPress articles leave
+  the list; their pages stay at their addresses). Reads just that page's rows, and how many there are in all.
 */
 export async function blogPage(page: number) {
   "use cache";
   cacheLife("minutes");
-  const end = page * BLOG_PAGE_SIZE;
-  const [posts, twins] = await Promise.all([
-    read<PostRow>("blog_posts", { select: LIST_COLUMNS, order: "published_at.desc", limit: String(end) }, true),
-    read<{ slug: string }>("blog_posts", { select: "slug", slug: `in.(${BLOG.map((p) => p.slug).join(",")})` }),
-  ]);
-  const replaced = new Set(twins.rows.map((r) => r.slug));
-  const wp = BLOG.filter((p) => !replaced.has(p.slug));
-  const all = [...posts.rows.map(fromRow), ...wp.map(fromWp)].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
-  const total = posts.total + wp.length;
-  return { items: all.slice(end - BLOG_PAGE_SIZE, end), pages: Math.max(1, Math.ceil(total / BLOG_PAGE_SIZE)) };
+  const { rows, total } = await read<PostRow>(
+    "blog_posts",
+    { select: LIST_COLUMNS, order: "published_at.desc", offset: String((page - 1) * BLOG_PAGE_SIZE), limit: String(BLOG_PAGE_SIZE) },
+    true
+  );
+  return { items: rows.map(fromRow), pages: Math.max(1, Math.ceil(total / BLOG_PAGE_SIZE)) };
 }
 
 /** Up to three of the newest articles, never the one being read. */
