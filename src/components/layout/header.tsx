@@ -165,9 +165,7 @@ export function Header() {
           <SecondaryLink href={LINKS.contact} className="hidden h-11 px-5 text-[14px] sm:inline-flex md:h-12 md:px-6 md:text-[15px]">
             {HEADER.cta}
           </SecondaryLink>
-          {/* 2026-12-10: "Analyse" opens the analysis survey, as its label says (client feedback); the desktop
-              "Jetzt Kontakt aufnehmen" keeps the contact form. */}
-          <SecondaryLink href={LINKS.analysis} className="h-11 px-4 text-[14px] sm:hidden">
+          <SecondaryLink href={LINKS.contact} className="h-11 px-4 text-[14px] sm:hidden">
             {HEADER.mobileCta}
           </SecondaryLink>
           <button
@@ -211,8 +209,7 @@ export function Header() {
                 </li>
               ))}
             </ul>
-            {/* 2026-12-10: "KI-Potenzialanalyse anfragen" opens the analysis survey, as its label says. */}
-            <PrimaryLink href={LINKS.analysis} onClick={() => setOpen(false)} className="mt-6 w-full">
+            <PrimaryLink href={LINKS.contact} onClick={() => setOpen(false)} className="mt-6 w-full">
               {HEADER.menuCta}
             </PrimaryLink>
           </motion.nav>

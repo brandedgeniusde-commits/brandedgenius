@@ -18,8 +18,6 @@ export const NAV: Shape<typeof DE.NAV> = [
   { label: "Use Cases", href: "/en/use-cases/" },
   { label: "AI Workshop", href: "/en/ai-workshop/" },
   { label: "About", href: "/en/about/" },
-  // The blog exists in German only (its articles are the client's German posts), so the link leads there.
-  { label: "Blog", href: "/blog/" },
   { label: "Contact", href: "/en/contact/" },
 ];
 

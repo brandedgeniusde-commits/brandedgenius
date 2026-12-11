@@ -54,7 +54,7 @@ export const AGENTS = {
   text: "Wir entwickeln KI-Agenten, die Informationen verstehen, Entscheidungen unterstützen, Aktionen auslösen und mit bestehenden Systemen interagieren.",
   usesLabel: "Mögliche Einsatzbereiche",
   uses: ["Lead-Qualifizierung und Weiterleitung", "Interne Wissensassistenten", "CRM-Aktualisierungen und Aufgabenerstellung", "Kundenservice-Workflows"],
-  cta: "KI-Agenten anfragen",
+  cta: "KI-Agenten entdecken",
   // His agent console and the states his own script shows. Round 9 (the developer, 2026-11-26: "You have skipped this
   // from loom"; Roman's cursor was on this console too while he said "text, text, text"): only his status line and
   // his five step titles stay. The line under each step, the "Erledigt" labels, the replay button and the three facts
@@ -89,7 +89,7 @@ export const CHATBOTS = {
     "FAQ-Automatisierung",
     "Automatische Übergabe an echte Mitarbeiter",
   ],
-  cta: "KI-Chatbot anfragen",
+  cta: "KI-Chatbot entwickeln",
   // His chatbot demo: the channel tabs, the bot's own lines and the three quick replies.
   phone: {
     channels: ["WhatsApp", "Telegram"],
@@ -117,7 +117,7 @@ export const CALLBOTS = {
   title: "Telefongespräche wie mit einem echten Mitarbeiter",
   accent: "natürlich, intelligent und rund um die Uhr",
   text: "Unsere KI-Callbots sprechen mit natürlicher Stimme, verstehen den Gesprächskontext und reagieren individuell. Sie bearbeiten eingehende und ausgehende Anrufe, erfassen Informationen, qualifizieren Interessenten, vereinbaren Termine und leiten komplexe Anliegen bei Bedarf an echte Mitarbeiter weiter.",
-  cta: "KI-Callbots anfragen",
+  cta: "KI-Callbots entdecken",
   // His "Branded Genius Voice Engine" and the states, buttons and transcript of his own demo.
   engine: {
     name: "Branded Genius Voice Engine",
@@ -154,7 +154,7 @@ export const MARKETING = {
   title: "Automatisieren Sie",
   accent: "Ihre Customer Journey",
   text: "Wir verbinden Marketing, Vertrieb, CRM und natürlich kommunizierende KI-Systeme zu intelligenten Workflows, die Interessenten von der ersten Interaktion bis zur Conversion begleiten. Informationen und Aktionen fließen dabei automatisch zwischen Plattformen und Teams.",
-  cta: "Marketing-Automation anfragen",
+  cta: "Wachstum automatisieren",
   pipelineLabel: "End-to-End Pipeline",
   replay: "Replay",
   steps: [
@@ -227,7 +227,5 @@ export const CLOSING = {
   accent: "den größten Mehrwert schaffen?",
   text: "Wir starten mit Ihren bestehenden Prozessen, identifizieren die größten Potenziale und entwickeln eine passende Lösung, die natürlich mit Ihren Kunden kommuniziert.",
   primary: "KI-Beratung vereinbaren",
-  // 2026-12-10 (client feedback): the second button opens the contact form, so the label says what happens there:
-  // the use case is sent in writing, not besprochen.
-  secondary: "Use Case schildern",
+  secondary: "Use Case besprechen",
 };

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Fragment } from "react";
 import { Container, Heading, PrimaryLink, SecondaryLink, Section } from "@/components/system/primitives";
 import { Tilt } from "@/components/ui/tilt";
-import { useCopy, useHref } from "@/i18n/client";
+import { useCopy } from "@/i18n/client";
 import { Tile } from "./bento";
 import { IconWell, useIconTurns, type WellHandle } from "./icon-well";
 import type { IconName } from "./icons";
@@ -84,7 +84,6 @@ function Pillar({
 
 export function SolutionSection() {
   const { LINKS, SOLUTION } = useCopy().site;
-  const href = useHref();
   const { area: iconArea, well: iconWell, trigger: iconTrigger } = useIconTurns<HTMLOListElement>(SOLUTION.pillars.length);
   return (
     <Section id="loesung">
@@ -100,10 +99,9 @@ export function SolutionSection() {
               {SOLUTION.text}
             </p>
             <div data-reveal="up" data-rd="3" className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              {/* 2026-12-10: each button now opens what its label says (client feedback): "KI-Potenzialanalyse
-                  anfragen" opens the hosted analysis survey, "Unsere Lösung entdecken" leads to the Leistungen page. */}
-              <PrimaryLink href={LINKS.analysis}>{SOLUTION.primary}</PrimaryLink>
-              <SecondaryLink href={href("leistungen")}>{SOLUTION.secondary}</SecondaryLink>
+              {/* The original opens the hosted contact form here and the booking widget from the second button. */}
+              <PrimaryLink href={LINKS.contact}>{SOLUTION.primary}</PrimaryLink>
+              <SecondaryLink href={LINKS.booking}>{SOLUTION.secondary}</SecondaryLink>
             </div>
           </div>
 

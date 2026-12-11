@@ -30,9 +30,6 @@ export const NAV = [
   { label: "Use Cases", href: "/use-cases/" },
   { label: "KI-Workshop", href: "/ki-workshop/" },
   { label: "Über uns", href: "/uber-uns/" },
-  // 2026-12-10 (client feedback): the blog in the main navigation. FOOTER.discover slices NAV at 1..5, so the new
-  // entry sits after that slice and the footer keeps its own "Blogs" link unchanged.
-  { label: "Blog", href: "/blog/" },
   { label: "Kontakt", href: "/kontakt/" },
 ];
 
