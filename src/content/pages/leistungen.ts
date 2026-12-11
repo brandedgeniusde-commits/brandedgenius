@@ -214,11 +214,11 @@ export const VORGEHEN = {
   accent: "funktionierenden KI-System",
   text: "Wir implementieren KI praxisnah und stimmen jede Lösung auf Ihre Prozesse, Zielgruppen und gewünschte Kommunikationstonalität ab.",
   phases: [
-    { num: "01", title: "Prozessanalyse", text: "Wir identifizieren repetitive Aufgaben, Engpässe und relevante Automatisierungspotenziale." },
-    { num: "02", title: "Use-Case-Bewertung", text: "Wir bestimmen, wo KI einen messbaren Mehrwert für Ihr Unternehmen schaffen kann." },
-    { num: "03", title: "Lösungsdesign", text: "Wir definieren Workflows, Integrationen, KI-Komponenten, Gesprächslogik und die technische Systemarchitektur." },
-    { num: "04", title: "Implementierung", text: "Wir entwickeln, integrieren und testen die Lösung auf Funktionalität sowie eine natürliche, menschenähnliche Kommunikation." },
-    { num: "05", title: "Optimierung", text: "Wir überwachen die Performance und entwickeln das System sowie seine Gesprächsqualität kontinuierlich weiter." },
+    { num: "1", title: "Prozessanalyse", text: "Wir identifizieren repetitive Aufgaben, Engpässe und relevante Automatisierungspotenziale." },
+    { num: "2", title: "Use-Case-Bewertung", text: "Wir bestimmen, wo KI einen messbaren Mehrwert für Ihr Unternehmen schaffen kann." },
+    { num: "3", title: "Lösungsdesign", text: "Wir definieren Workflows, Integrationen, KI-Komponenten, Gesprächslogik und die technische Systemarchitektur." },
+    { num: "4", title: "Implementierung", text: "Wir entwickeln, integrieren und testen die Lösung auf Funktionalität sowie eine natürliche, menschenähnliche Kommunikation." },
+    { num: "5", title: "Optimierung", text: "Wir überwachen die Performance und entwickeln das System sowie seine Gesprächsqualität kontinuierlich weiter." },
   ],
 };
 

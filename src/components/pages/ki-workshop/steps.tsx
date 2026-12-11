@@ -28,7 +28,6 @@ const PLAN: [number, number][] = [
   [56, 82],
   [76, 100],
 ];
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /* The marks around his quote (round 5, DE/EN): German low-high quotes, English curly ones (a display quote at 36px;
    straight marks look like inch signs at that size). */
@@ -76,8 +75,9 @@ export function KwSteps() {
                 style={{ "--i": i, "--from": PLAN[i][0], "--to": PLAN[i][1] } as CSSProperties}
               >
                 <div className="grid grid-cols-[26px_1fr] gap-x-1.5 lg:grid-cols-[44px_1fr] lg:gap-x-0">
+                  {/* 2026-12-10: plain "1" instead of the padded "01" (client feedback: too robotic); the order stays. */}
                   <span aria-hidden className="num pt-[2px] text-[15px] leading-[1.3] text-sky lg:text-[16px]">
-                    {pad(i + 1)}
+                    {i + 1}
                   </span>
                   <h3 className="text-[18px] leading-[1.3] font-medium tracking-[-0.01em] text-white lg:text-[20px]">{step.title}</h3>
                   <p className="col-start-2 mt-1 text-[15px] leading-[1.5] text-pretty text-white/65">{step.text}</p>

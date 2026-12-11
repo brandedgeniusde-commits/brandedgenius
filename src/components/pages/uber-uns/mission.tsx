@@ -26,7 +26,7 @@ const K = 2.3; // how sharply the curve rises towards its end
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const r1 = (v: number) => Math.round(v * 10) / 10;
-const pad = (i: number) => String(i + 1).padStart(2, "0");
+const pad = (i: number) => String(i + 1);
 
 type Geo = { w: number; h: number; d: string; area: string; xs: number[]; ys: number[]; frac: number[]; points: { x: number; y: number }[]; stops: number[] };
 

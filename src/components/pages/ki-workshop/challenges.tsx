@@ -26,7 +26,6 @@ import { useCopy } from "@/i18n/client";
 
 const STEP_MS = 260; // between two tiles
 const BEAT_MS = 220; // after a tile is in view, before it turns
-const pad = (n: number) => String(n).padStart(2, "0");
 
 export function KwChallenges() {
   const { KW_CHALLENGES } = useCopy().kiWorkshop;
@@ -82,19 +81,14 @@ export function KwChallenges() {
             <li key={item.title} data-tile={i} data-turned={turned[i] ? "" : undefined} className="kw-flip">
               <div className="kw-flip-card">
                 <div className="kw-face kw-face-front">
-                  <span aria-hidden className="kw-flip-num">
-                    {pad(i + 1)}
-                  </span>
+                  {/* 2026-12-10: the "01" corner number came off (client feedback: too robotic). */}
                   <h3 className="kw-flip-title">{item.title}</h3>
                 </div>
                 <div className="kw-face kw-face-back">
                   <span aria-hidden className="kw-flip-photo">
                     <Image src={item.img} alt="" fill sizes="(min-width: 1280px) 300px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
                   </span>
-                  <p aria-hidden className="kw-flip-mini">
-                    <span className="num text-sky">{pad(i + 1)}</span>
-                    {item.title}
-                  </p>
+                  <p aria-hidden className="kw-flip-mini">{item.title}</p>
                   {/* "KI-Tools" stays whole: on the wider tiles the line broke after "KI-". */}
                   <p className="kw-flip-text">{keepCompounds(item.text)}</p>
                 </div>

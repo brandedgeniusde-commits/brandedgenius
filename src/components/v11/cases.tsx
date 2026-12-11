@@ -57,7 +57,6 @@ const REST = 0.5; // steps of rest before the first card leaves and after the la
 const EASE = [0.16, 1, 0.3, 1] as const;
 const PIN = "(prefers-reduced-motion: no-preference) and (min-height: 600px)";
 
-const pad = (i: number) => String(i + 1).padStart(2, "0");
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smoothstep = (t: number) => t * t * (3 - 2 * t);
@@ -306,6 +305,11 @@ export function CasesSection() {
             {CASES.text}
           </p>
         </div>
+        {/* 2026-12-10: the figures below are example scenarios, said plainly (no verified case studies are linked
+            yet); the note names the method so they are not read as proven client claims. */}
+        <p data-reveal="up" data-rd="3" className="mt-5 max-w-[760px] text-[13.5px] leading-[1.6] text-white/45">
+          {CASES.note}
+        </p>
       </Container>
 
       {/* The runway: on screens where it pins, its stage holds while the deck follows the scroll. */}
@@ -379,7 +383,8 @@ function AreaList({ items: ITEMS, active, run, running, paused, onPick, onDone }
               aria-label={item.name}
               className="group flex min-h-12 w-full cursor-pointer items-center gap-4 py-3 text-left"
             >
-              <span className={cn("num w-6 text-[14px] transition-colors duration-300", on ? "text-sky" : "text-white/35")}>{pad(i)}</span>
+              {/* 2026-12-10: the "01" prefix came off (client feedback: too robotic); a small dot marks the row. */}
+              <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full transition-colors duration-300", on ? "bg-sky" : "bg-white/25")} />
               <span
                 className={cn(
                   "text-[19px] leading-snug tracking-[-0.01em] transition-colors duration-300",
@@ -538,9 +543,10 @@ function Card({
           />
         </span>
       )}
-      {/* One line always: on phones the short area ("04 Backoffice"), from sm the case's full name. */}
-      <div className="flex items-baseline gap-2.5 whitespace-nowrap sm:gap-3">
-        <span className="num text-[13px] text-sky sm:text-[14px]">{pad(index)}</span>
+      {/* One line always: on phones the short area, from sm the case's full name. 2026-12-10: the "01" prefix came
+          off (client feedback: too robotic); a sky dot marks the strip instead. */}
+      <div className="flex items-center gap-2.5 whitespace-nowrap sm:gap-3">
+        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-sky" />
         <span className="v11-fan-name text-[14px] leading-none font-medium tracking-[-0.005em] text-white sm:hidden">{item.area}</span>
         <span className="v11-fan-name hidden text-[16px] leading-none font-medium tracking-[-0.005em] text-white sm:inline">{item.name}</span>
       </div>

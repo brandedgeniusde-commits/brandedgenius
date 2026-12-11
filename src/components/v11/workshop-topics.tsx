@@ -22,7 +22,6 @@ import { useCopy } from "@/i18n/client";
   Round 5 (DE/EN): copy by language (useCopy).
 */
 
-const pad = (i: number) => String(i + 1).padStart(2, "0");
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const r = (v: number) => Math.round(v * 10) / 10;
 
@@ -142,7 +141,7 @@ export function WorkshopTopics() {
         >
           {TOPICS.map((topic, i) => (
             <li key={topic} className={i % 2 === 0 ? "self-start lg:self-auto" : "self-end lg:self-auto"}>
-              <Pill index={i} topic={topic} drawn={drawn} stop={stopAt(i)} />
+              <Pill topic={topic} drawn={drawn} stop={stopAt(i)} />
             </li>
           ))}
           <li className="self-center pt-2 lg:self-auto lg:pt-0">
@@ -157,7 +156,7 @@ export function WorkshopTopics() {
 }
 
 /** One topic: a pill on the line, lit once the line has reached it. */
-function Pill({ index, topic, drawn, stop }: { index: number; topic: string; drawn: MotionValue<number>; stop: number }) {
+function Pill({ topic, drawn, stop }: { topic: string; drawn: MotionValue<number>; stop: number }) {
   const on = useTransform(() => clamp01((drawn.get() - (stop - 0.03)) / 0.03));
   const opacity = useTransform(() => 0.4 + 0.6 * on.get());
   return (
@@ -167,7 +166,10 @@ function Pill({ index, topic, drawn, stop }: { index: number; topic: string; dra
       className="relative inline-flex max-w-[78vw] items-center gap-3 rounded-full border border-white/12 bg-[#0b1f4a] py-3 pr-5 pl-3 sm:max-w-[360px] lg:max-w-none lg:whitespace-nowrap"
     >
       <motion.span aria-hidden style={{ opacity: on }} className="absolute -inset-px rounded-full border border-sky/60 shadow-[0_0_24px_-6px_rgb(105_191_248/0.55)]" />
-      <span className="num relative grid size-8 shrink-0 place-items-center rounded-full bg-white/[0.06] text-[12px] text-sky">{pad(index)}</span>
+      {/* 2026-12-10: the "01" badge came off (client feedback: too robotic); a small sky dot keeps the pill's mark. */}
+      <span aria-hidden className="relative grid size-8 shrink-0 place-items-center rounded-full bg-white/[0.06]">
+        <span className="size-1.5 rounded-full bg-sky" />
+      </span>
       <span className="relative text-[15px] leading-snug text-white/90">{topic}</span>
     </motion.span>
   );

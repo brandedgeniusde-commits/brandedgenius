@@ -191,11 +191,11 @@ export const VORGEHEN: Shape<typeof DE.VORGEHEN> = {
   accent: "a working AI system",
   text: "We implement AI in a practical way and tailor each solution to your processes, your audiences and the tone you want.",
   phases: [
-    { num: "01", title: "Process analysis", text: "We identify repetitive tasks, bottlenecks and relevant potential for automation." },
-    { num: "02", title: "Use case assessment", text: "We determine where AI can create measurable value for your business." },
-    { num: "03", title: "Solution design", text: "We define workflows, integrations, AI components, conversation logic and the technical system architecture." },
-    { num: "04", title: "Implementation", text: "We build, integrate and test the solution for function and for natural, human-like communication." },
-    { num: "05", title: "Optimization", text: "We monitor performance and keep improving the system and the quality of its conversations." },
+    { num: "1", title: "Process analysis", text: "We identify repetitive tasks, bottlenecks and relevant potential for automation." },
+    { num: "2", title: "Use case assessment", text: "We determine where AI can create measurable value for your business." },
+    { num: "3", title: "Solution design", text: "We define workflows, integrations, AI components, conversation logic and the technical system architecture." },
+    { num: "4", title: "Implementation", text: "We build, integrate and test the solution for function and for natural, human-like communication." },
+    { num: "5", title: "Optimization", text: "We monitor performance and keep improving the system and the quality of its conversations." },
   ],
 };
 

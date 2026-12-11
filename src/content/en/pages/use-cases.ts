@@ -55,7 +55,7 @@ export const UC_CASE: Shape<typeof DE.UC_CASE> = {
 export const UC_ITEMS: Project[] = [
   {
     slug: "mega-screen",
-    number: "01",
+    number: "1",
     name: "Mega Screen",
     short: "Mega Screen",
     tag: "LED displays · Event solutions",
@@ -68,7 +68,7 @@ export const UC_ITEMS: Project[] = [
   },
   {
     slug: "wrapwerk",
-    number: "02",
+    number: "2",
     name: "WrapWerk Academy",
     short: "WrapWerk Academy",
     tag: "Vehicle wrapping · Window tinting",
@@ -81,7 +81,7 @@ export const UC_ITEMS: Project[] = [
   },
   {
     slug: "ledbow",
-    number: "03",
+    number: "3",
     name: "LedBow Germany",
     short: "LedBow Germany",
     tag: "Crypto education · Investment strategies",
@@ -94,7 +94,7 @@ export const UC_ITEMS: Project[] = [
   },
   {
     slug: "cryptotransfer",
-    number: "04",
+    number: "4",
     name: "Cryptotransfer",
     short: "Cryptotransfer",
     tag: "Digital processes · User flow",
@@ -106,7 +106,7 @@ export const UC_ITEMS: Project[] = [
   },
   {
     slug: "elysium",
-    number: "05",
+    number: "5",
     name: "Elysium Agency",
     short: "Elysium Agency",
     tag: "Brand identity · Digital presence",
@@ -118,7 +118,7 @@ export const UC_ITEMS: Project[] = [
   },
   {
     slug: "km-electronics",
-    number: "06",
+    number: "6",
     name: "K&M Electronics",
     short: "K&M Electronics",
     tag: "Technical services · Web presence",
@@ -130,7 +130,7 @@ export const UC_ITEMS: Project[] = [
   },
   {
     slug: "martin-wildt",
-    number: "07",
+    number: "7",
     name: "Martin Wildt – Real Estate Standing",
     short: "Martin Wildt",
     tag: "Real estate · Positioning",

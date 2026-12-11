@@ -53,7 +53,8 @@ export async function KontaktHero() {
                     className="kt-step grid grid-cols-[36px_minmax(0,1fr)] items-baseline gap-x-3 border-b border-white/10 py-4"
                     style={{ "--kt-i": i } as CSSProperties}
                   >
-                    <span className="num text-[14px] text-sky">{String(i + 1).padStart(2, "0")}</span>
+                    {/* 2026-12-10: plain "1" instead of the padded "01" (client feedback: too robotic). */}
+                    <span className="num text-[14px] text-sky">{i + 1}</span>
                     <p className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                       <span className="text-[17px] leading-snug font-medium text-white">{step.label}</span>
                       <span className="text-[15px] leading-snug text-white/55">{step.text}</span>

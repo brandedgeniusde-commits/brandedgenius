@@ -175,9 +175,11 @@ function Pipeline() {
             const state = i < done ? "done" : i === at ? "active" : "pending";
             return (
               <li key={step.title} data-i={i} data-state={state} className="ls-station">
-                <button type="button" onClick={() => pick(i)} className="ls-station-hit" aria-label={`${String(i + 1).padStart(2, "0")} ${step.title}`}>
+                {/* 2026-12-10: plain "1" instead of the padded "01" (client feedback: too robotic); the station
+                    numbers stay because they mark real progress along the journey. */}
+                <button type="button" onClick={() => pick(i)} className="ls-station-hit" aria-label={`${i + 1} ${step.title}`}>
                   <span data-dot className="ls-station-dot">
-                    {state === "done" ? <Check aria-hidden strokeWidth={2.25} className="size-4" /> : <span className="num">{String(i + 1).padStart(2, "0")}</span>}
+                    {state === "done" ? <Check aria-hidden strokeWidth={2.25} className="size-4" /> : <span className="num">{i + 1}</span>}
                   </span>
                   <span className="mt-3 block text-[15px] leading-tight font-medium text-white">{step.title}</span>
                   <span className="mt-1 block text-[13px] leading-snug text-white/55">{step.text}</span>

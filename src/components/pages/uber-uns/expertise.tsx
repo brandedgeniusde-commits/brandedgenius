@@ -19,7 +19,6 @@ import { cn } from "@/lib/utils";
   Round 5 (DE/EN): copy by language.
 */
 
-const pad = (i: number) => String(i + 1).padStart(2, "0");
 const SPRING = { type: "spring", stiffness: 150, damping: 24, mass: 0.9 } as const;
 
 export function UberExpertise() {
@@ -179,7 +178,8 @@ export function UberExpertise() {
                     )}
                   />
                   <div className="flex items-baseline gap-4 md:gap-6">
-                    <span className={cn("num w-7 shrink-0 text-[14px] transition-colors duration-500 md:text-[15px]", on ? "text-sky" : "text-white/35")}>{pad(i)}</span>
+                    {/* 2026-12-10: the "01" prefix came off (client feedback: too robotic); a state dot marks the row. */}
+                    <span aria-hidden className="flex w-7 shrink-0 justify-start"><span className={cn("size-1.5 rounded-full transition-colors duration-500", on ? "bg-sky" : "bg-white/25")} /></span>
                     <div className="min-w-0">
                       <h3>
                         <button

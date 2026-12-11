@@ -129,6 +129,8 @@ export const PROMISE = {
     { value: "100 %", label: "Befähigung Ihrer Teams" },
     { value: "Nachhaltig", label: "Prozesse, die bleiben und skalieren" },
   ],
+  // 2026-12-10 (client feedback): one line on how the fast pilot and the 3–6 months fit together.
+  note: "So kommen die Zahlen zustande: Der Pilot geht in wenigen Wochen live; über die ersten 3–6 Monate wird er im Alltag gemessen, optimiert und auf weitere Prozesse ausgeweitet – daraus entstehen die ersten belastbaren Ergebnisse.",
 };
 
 export const SOLUTION = {
@@ -227,9 +229,12 @@ export type CaseStudy = {
 };
 
 export const CASES = {
-  title: "Praxisbeispiele. Echte Ergebnisse.",
+  // 2026-12-10 (client feedback): the figures below are example scenarios, so the section says so: "messbare" instead
+  // of "echte" Ergebnisse, and a note that names the method (see note).
+  title: "Praxisbeispiele. Messbare Ergebnisse.",
   accent: "KI, die im Unternehmen wirkt.",
   text: "Erfahren Sie, wie wir Unternehmen mit maßgeschneiderter KI-Automatisierung messbar voranbringen.",
+  note: "Hinweis: Die folgenden Kennzahlen sind Beispiel- und Zielwerte aus typischen Projektszenarien, keine verifizierten Kundenergebnisse. In jedem Projekt werden die KPIs vorab definiert und über die ersten 90 Tage gemessen.",
   doneLabel: "Was wir umgesetzt haben",
   toolsLabel: "Eingesetzte Tools",
   items: [
@@ -364,7 +369,7 @@ export const WHY = {
     { id: "erfahrung", title: "Marketing & Vertriebs-Erfahrung", text: "Fundiertes Praxiswissen für kundenorientierte Vertriebs- und Marketingprozesse." },
     { id: "business-use", title: "KI-Automatisierung mit realem Business-Use", text: "Fokus auf rentable Prozesse, die spürbar Arbeitszeit einsparen und Umsatz hebeln." },
     { id: "aus-einer-hand", title: "Beratung & Umsetzung aus einer Hand", text: "Strategie, Technologie und Realisierung nahtlos aus einer Hand gebündelt." },
-    { id: "pilotprojekte", title: "Schnelle Pilotprojekte", text: "In wenigen Wochen vom Konzept zum messbar funktionierenden Piloten." },
+    { id: "pilotprojekte", title: "Schnelle Pilotprojekte", text: "In wenigen Wochen vom Konzept zum funktionierenden Piloten – erste belastbare Ergebnisse zeigen sich im Betrieb typischerweise über 3–6 Monate." },
     { id: "workshops", title: "Team-Workshops inklusive", text: "Praxisorientierte Schulungen zur nachhaltigen und sicheren Verankerung im Team." },
   ],
 };
@@ -379,7 +384,8 @@ export const IMPACT = {
     { title: "Messbar", text: "Statt unklar" },
   ],
   live: {
-    label: "Live Performance",
+    // 2026-12-10 (client feedback): the −84% is an example scenario, and the label says so.
+    label: "Beispiel-Szenario",
     title: "KI-Workflow: Lead-Qualifizierung",
     text: "Automatisierte Beantwortung und direkte Synchronisierung ins CRM.",
     metricLabel: "Prozess-Durchlaufzeit",
@@ -434,7 +440,9 @@ export const WORKSHOP = {
 };
 
 export const PARTNERS = {
-  title: "Unsere Partner",
+  // 2026-12-10 (client feedback): named as the technologies we build with, so the marks (OpenAI, Google, ...) are
+  // never read as client logos.
+  title: "Technologien, mit denen wir arbeiten",
   names: ["Zapier", "ElevenLabs", "Google", "Runway", "OpenAI", "HighLevel"],
 };
 

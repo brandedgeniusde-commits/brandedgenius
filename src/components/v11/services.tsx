@@ -3,7 +3,7 @@
 import { motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
 import { createRef, useCallback, useEffect, useRef, useState, useSyncExternalStore, type FocusEvent, type ReactNode, type RefObject } from "react";
 import { useMounted } from "@/components/concepts/shared";
-import { Container, Heading, Section, TextLink } from "@/components/system/primitives";
+import { Container, Heading, Section, SecondaryLink, TextLink } from "@/components/system/primitives";
 import { useSectionProgress } from "@/components/system/use-section-progress";
 import { MagicCard } from "@/components/ui/magic-card";
 import type { SERVICES } from "@/content/site";
@@ -180,13 +180,11 @@ function Plate({
             </div>
             <div className="mt-6 grid gap-4 sm:mt-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-10 lg:mt-9 lg:gap-14">
               {/* Number, title and text rise in as the plate comes up to the front. */}
+              {/* 2026-12-10: the "01." prefix came off (client feedback: too robotic); the title stands alone. */}
               <h3
                 data-reveal="up"
                 className="text-[26px] leading-[1.15] font-medium tracking-[-0.015em] text-balance text-white sm:text-[30px] lg:text-[32px]"
               >
-                <span aria-hidden className="num mr-3 text-sky">
-                  {String(index + 1).padStart(2, "0")}.
-                </span>
                 {keepCompounds(service.title)}
               </h3>
               <div data-reveal="up" data-rd="2">
@@ -238,10 +236,10 @@ export function ServicesSection() {
           <p data-reveal="up" data-rd="2" className="t-lead mt-6 max-w-[640px] md:mx-auto">
             {SERVICES.text}
           </p>
-          <div data-reveal="up" data-rd="3" className="mt-5">
-            <TextLink href={href("leistungen")} className="min-h-11">
-              {SERVICES.cta}
-            </TextLink>
+          {/* 2026-12-10: a real button instead of a text link (client feedback: the plain link did not read as
+              interactive), in the site's secondary button style, centred with the heading from md up. */}
+          <div data-reveal="up" data-rd="3" className="mt-7 flex md:justify-center">
+            <SecondaryLink href={href("leistungen")}>{SERVICES.cta}</SecondaryLink>
           </div>
         </div>
 

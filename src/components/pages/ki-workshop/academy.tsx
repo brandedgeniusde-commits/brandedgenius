@@ -8,7 +8,6 @@ import { getCopy } from "@/i18n/server";
   its own beyond the site's gentle rise: it is the pause between the trainer and the questions.
   Round 5 (DE/EN): copy by language.
 */
-const pad = (n: number) => String(n).padStart(2, "0");
 
 export async function KwAcademy() {
   const copy = await getCopy();
@@ -28,11 +27,10 @@ export async function KwAcademy() {
             <p className="t-body lg:col-span-4 lg:pt-1.5">{KW_ACADEMY.text}</p>
             <div className="lg:col-span-4 lg:pt-1">
               <ul role="list" aria-label={KW_ACADEMY.perksLabel}>
-                {KW_ACADEMY.perks.map((perk, i) => (
+                {KW_ACADEMY.perks.map((perk) => (
                   <li key={perk} className="flex items-baseline gap-4 border-t border-white/10 py-3 text-[15px] leading-[1.45] text-white/85 first:border-t-0 first:pt-0">
-                    <span aria-hidden className="num w-6 shrink-0 text-[13px] text-sky">
-                      {pad(i + 1)}
-                    </span>
+                    {/* 2026-12-10: the "01" prefix came off (client feedback: too robotic); a sky dot stands in. */}
+                    <span aria-hidden className="flex w-6 shrink-0 justify-start"><span className="size-1.5 translate-y-px rounded-full bg-sky" /></span>
                     {perk}
                   </li>
                 ))}

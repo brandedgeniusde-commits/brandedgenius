@@ -2,6 +2,7 @@
 
 import { motion, useMotionValue, useMotionValueEvent, useSpring } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { useAutoAdvance } from "@/components/system/auto-advance";
 import { Container, Heading } from "@/components/system/primitives";
 import { useSectionProgress } from "@/components/system/use-section-progress";
 import { useCopy } from "@/i18n/client";
@@ -96,6 +97,10 @@ export function PromiseSection() {
     if (pinnedValue.get()) setStep(stepAt(p, COUNT));
   });
 
+  // Slow trackpads and key presses can stall a pinned story between steps: after a quiet moment the page glides to
+  // the next figure on its own, so the section never feels stuck or gets left incomplete (auto-advance.ts).
+  useAutoAdvance({ runway, progress, step, steps: COUNT, on: pinned && !reduced });
+
   // Not pinned: the next figure after DWELL ms, while the section is on screen and nobody holds or has picked.
   const turning = !pinned && onScreen && visible && !held && !manual && !reduced;
   useEffect(() => {
@@ -141,6 +146,12 @@ export function PromiseSection() {
               <Ticks figures={FIGURES} step={step} onPick={pick} />
               <Label figures={FIGURES} step={step} />
             </div>
+
+            {/* 2026-12-10: one line on how the pilot leads to the figures above (client feedback: "pilot in weeks"
+                next to "3–6 months to results" read as a contradiction without the bridge). */}
+            <p data-reveal="up" data-rd="3" className="mt-6 max-w-[560px] text-[14px] leading-[1.6] text-white/55">
+              {PROMISE.note}
+            </p>
 
             <ul role="list" className="sr-only">
               {FIGURES.map((figure) => (

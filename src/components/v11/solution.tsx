@@ -21,8 +21,6 @@ import type { IconName } from "./icons";
   Round 5 (DE/EN): copy by language.
 */
 
-const pad = (i: number) => String(i + 1).padStart(2, "0");
-
 // A no-break space before each dot keeps the dot on its item's line when the list wraps.
 const NBSP = String.fromCharCode(0xa0);
 
@@ -65,11 +63,9 @@ function Pillar({
   return (
     <li>
       <Tile className="h-full" layout="flex flex-col justify-between gap-8 p-6 sm:p-8" bind={bind}>
+        {/* 2026-12-10: the "01" corner number came off (client feedback: too robotic); the icon carries the tile. */}
         <div className="flex items-start justify-between gap-4">
           <IconWell ref={well} name={PILLAR_ICONS[index]} />
-          <span aria-hidden className="num text-[15px] text-sky">
-            {pad(index)}
-          </span>
         </div>
         <div>
           <h3 className="text-[30px] leading-none font-medium tracking-[-0.025em] text-white lg:text-[34px]">{title}</h3>
@@ -124,12 +120,11 @@ export function SolutionSection() {
             {/* The two cards from the original, under the photo. Side by side once there are 400px for them. */}
             <div className="@container mt-4">
               <ol data-reveal-group data-rd="3" role="list" className="grid gap-3 @min-[400px]:grid-cols-2">
-                {SOLUTION.cards.map((card, i) => (
+                {SOLUTION.cards.map((card) => (
                   <li key={card.title} className="glass rounded-panel p-5">
-                    <p className="text-[16px] leading-snug font-medium text-white">
-                      <span aria-hidden className="mr-2 text-[13px] font-normal text-sky">
-                        {pad(i)}
-                      </span>
+                    {/* 2026-12-10: the "01" prefix came off (client feedback: too robotic); a sky dot stands in. */}
+                    <p className="flex items-center gap-2.5 text-[16px] leading-snug font-medium text-white">
+                      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-sky" />
                       {card.title}
                     </p>
                     <p className="t-small mt-2">
