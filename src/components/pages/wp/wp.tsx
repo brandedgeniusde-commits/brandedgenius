@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { Container } from "@/components/system/primitives";
-import { LISTS, WIKI, germanDate, type WpLegal, type WpPost } from "@/content/wp";
+import { LISTS, WIKI, germanDate, type WpLegal } from "@/content/wp";
 import { breadcrumbGraph, ldJson, postGraph } from "@/lib/seo";
 import "./wp.css";
 
@@ -13,7 +13,7 @@ import "./wp.css";
 */
 
 const LIST_OF = {
-  uncategorized: { name: "Blogs", path: "/blog/", more: "Weitere Beiträge", all: "Alle Beiträge" },
+  blog: { name: "Blogs", path: "/blog/", more: "Weitere Beiträge", all: "Alle Beiträge" },
   wikipedia: { name: "KI Wikipedia", path: "/wikipedia/", more: "Weitere Begriffe", all: "Zum KI-Glossar" },
 } as const;
 
@@ -44,7 +44,7 @@ export function Crumbs({ items, here }: { items: { name: string; path?: string }
 
 /** An article as the template needs it: a WordPress post, or a Supabase article mapped to the same fields. */
 export type ArticleData = {
-  cat: WpPost["cat"];
+  cat: keyof typeof LIST_OF;
   path: string;
   title: string;
   h1: string;
@@ -168,6 +168,27 @@ export function BlogList({ rows, page, pages }: { rows: Row[]; page: number; pag
               )}
             </nav>
           ) : null}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+/** What a page shows when Supabase cannot be read: its heading, a line, and the way back (the read is retried soon). */
+export function LoadError({ title, back }: { title: string; back: { name: string; path: string } }) {
+  return (
+    <section className="wp-page">
+      <Container>
+        <div className="wp-column">
+          <h1 className="wp-title">{title}</h1>
+          <p role="alert" className="wp-intro">
+            Die Inhalte können gerade nicht geladen werden. Bitte versuchen Sie es in einer Minute erneut.
+          </p>
+          <p className="mt-8">
+            <a href={back.path} className="wp-link">
+              {back.name}
+            </a>
+          </p>
         </div>
       </Container>
     </section>

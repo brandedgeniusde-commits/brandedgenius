@@ -12,9 +12,13 @@ import { cacheLife } from "next/cache";
   would otherwise keep each Supabase answer for 15 minutes in its data cache, which Vercel carries from one deployment
   and build to the next, so a fresh build could still serve the answer from before a row was published.
 
-  An empty table is an empty list ("Noch keine Beiträge"). Anything else is an error, never an empty list: the keys
+  An empty table is an empty list ("Noch keine Beiträge"). Anything else is a failure, never an empty list: the keys
   missing where the site was built (the NEXT_PUBLIC_ values are fixed at build time), a network failure or a refused
-  query. The read throws, so it fails the build or shows the error page, and its message says which.
+  query. A failed read is logged with its reason (Vercel's logs), the page shows its error state, and the read is tried
+  again after 30 seconds. It never fails the build: a failing blog read once stopped every deploy of the whole site,
+  which left the previous version (with the old WordPress articles) live.
+
+  Supabase is the only source of the blog (2026-12-11, the client): the WordPress articles are gone from the code.
 */
 
 const URL_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, "");
@@ -37,6 +41,25 @@ async function read<T>(table: string, query: Record<string, string>, count = fal
   return { rows, total: count ? Number(res.headers.get("content-range")?.split("/")[1] ?? rows.length) : rows.length };
 }
 
+/** A read's outcome: the data, or a failure the page shows as its error state. */
+export type Loaded<T> = { ok: true; data: T } | { ok: false };
+
+/** A failure is kept only briefly, then read again (the shortest life a static page accepts). */
+const RETRY = { stale: 30, revalidate: 30, expire: 300 };
+
+/** Runs the reads of one cached function: its answer is kept a minute, a failure 30 seconds. */
+async function load<T>(work: () => Promise<T>): Promise<Loaded<T>> {
+  try {
+    const data = await work();
+    cacheLife("minutes");
+    return { ok: true, data };
+  } catch (error) {
+    console.error(error);
+    cacheLife(RETRY);
+    return { ok: false };
+  }
+}
+
 /** A Storage path as its public address in the blog-images bucket (a public bucket). */
 export const storageUrl = (path: string | null) =>
   path && URL_BASE ? `${URL_BASE}/storage/v1/object/public/${BUCKET}/${path.replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/")}` : null;
@@ -49,8 +72,8 @@ export type SbPost = PostRow & { body_markdown: string | null; seo_title: string
 const LIST_COLUMNS = "id,slug,title,excerpt,featured_image_path,featured_image_alt,published_at";
 const POST_COLUMNS = `${LIST_COLUMNS},body_markdown,seo_title,seo_description`;
 
-/** The blog's articles keep the address pattern of the client's WordPress posts. */
-export const postPath = (slug: string) => `/uncategorized/${slug}/`;
+/** An article's address: under the blog list. */
+export const postPath = (slug: string) => `/blog/${slug}/`;
 
 /** A row of the blog list. */
 export type ListItem = { key: string; path: string; title: string; excerpt: string; date: string; image: { src: string; alt: string } | null };
@@ -62,38 +85,35 @@ const fromRow = (p: PostRow): ListItem => {
 
 export const BLOG_PAGE_SIZE = 12;
 
-/**
-  One page of the blog, newest first: the Supabase articles only (2026-12-11, the client: the WordPress articles leave
-  the list; their pages stay at their addresses). Reads just that page's rows, and how many there are in all.
-*/
+/** One page of the blog, newest first: just that page's rows, and how many pages there are in all. */
 export async function blogPage(page: number) {
   "use cache";
-  cacheLife("minutes");
-  const { rows, total } = await read<PostRow>(
-    "blog_posts",
-    { select: LIST_COLUMNS, order: "published_at.desc", offset: String((page - 1) * BLOG_PAGE_SIZE), limit: String(BLOG_PAGE_SIZE) },
-    true
-  );
-  return { items: rows.map(fromRow), pages: Math.max(1, Math.ceil(total / BLOG_PAGE_SIZE)) };
+  return load(async () => {
+    const { rows, total } = await read<PostRow>(
+      "blog_posts",
+      { select: LIST_COLUMNS, order: "published_at.desc", offset: String((page - 1) * BLOG_PAGE_SIZE), limit: String(BLOG_PAGE_SIZE) },
+      true
+    );
+    return { items: rows.map(fromRow), pages: Math.max(1, Math.ceil(total / BLOG_PAGE_SIZE)) };
+  });
 }
 
-/** Up to three of the newest articles, never the one being read. */
+/** Up to three of the newest articles, never the one being read (none when the list cannot be read). */
 export async function recentPosts(exceptPath: string) {
-  return (await blogPage(1)).items.filter((item) => item.path !== exceptPath).slice(0, 3);
+  const list = await blogPage(1);
+  return list.ok ? list.data.items.filter((item) => item.path !== exceptPath).slice(0, 3) : [];
 }
 
 /** One published article by its slug, or null (missing, draft, archived and future rows are filtered out by RLS). */
-export async function getPost(slug: string): Promise<SbPost | null> {
+export async function getPost(slug: string) {
   "use cache";
-  cacheLife("minutes");
-  return (await read<SbPost>("blog_posts", { select: POST_COLUMNS, slug: `eq.${slug}`, limit: "1" })).rows[0] ?? null;
+  return load(async () => (await read<SbPost>("blog_posts", { select: POST_COLUMNS, slug: `eq.${slug}`, limit: "1" })).rows[0] ?? null);
 }
 
 /** Every published article's slug and date (the static pages and the sitemap). */
 export async function allPosts() {
   "use cache";
-  cacheLife("minutes");
-  return (await read<{ slug: string; published_at: string }>("blog_posts", { select: "slug,published_at", order: "published_at.desc" })).rows;
+  return load(async () => (await read<{ slug: string; published_at: string }>("blog_posts", { select: "slug,published_at", order: "published_at.desc" })).rows);
 }
 
 /* ---------- cities + local_pages ---------- */
@@ -115,30 +135,32 @@ export type LocalPage = {
 export const cityPath = (slug: string) => `/standorte/${slug}/`;
 
 /** A city and its published landing page (the newest, if there are several), or null when it has none. */
-export async function getCityPage(slug: string): Promise<{ city: City; page: LocalPage } | null> {
+export async function getCityPage(slug: string) {
   "use cache";
-  cacheLife("minutes");
-  const city = (await read<City>("cities", { select: "id,name,slug,state", slug: `eq.${slug}`, limit: "1" })).rows[0];
-  if (!city) return null;
-  const page = (
-    await read<LocalPage>("local_pages", {
-      select: "id,city_id,service_name,headline,intro,sections,seo_title,seo_description,published_at",
-      city_id: `eq.${city.id}`,
-      order: "published_at.desc",
-      limit: "1",
-    })
-  ).rows[0];
-  return page ? { city, page } : null;
+  return load(async (): Promise<{ city: City; page: LocalPage } | null> => {
+    const city = (await read<City>("cities", { select: "id,name,slug,state", slug: `eq.${slug}`, limit: "1" })).rows[0];
+    if (!city) return null;
+    const page = (
+      await read<LocalPage>("local_pages", {
+        select: "id,city_id,service_name,headline,intro,sections,seo_title,seo_description,published_at",
+        city_id: `eq.${city.id}`,
+        order: "published_at.desc",
+        limit: "1",
+      })
+    ).rows[0];
+    return page ? { city, page } : null;
+  });
 }
 
 /** Every city with a published landing page: its slug and the page's date (the static pages and the sitemap). */
 export async function allCityPages() {
   "use cache";
-  cacheLife("minutes");
-  const pages = (await read<{ city_id: string; published_at: string }>("local_pages", { select: "city_id,published_at", order: "published_at.desc" })).rows;
-  if (!pages.length) return [];
-  const cities = (await read<{ id: string; slug: string }>("cities", { select: "id,slug", id: `in.(${[...new Set(pages.map((p) => p.city_id))].join(",")})` })).rows;
-  return cities.map((c) => ({ slug: c.slug, published_at: pages.find((p) => p.city_id === c.id)!.published_at }));
+  return load(async () => {
+    const pages = (await read<{ city_id: string; published_at: string }>("local_pages", { select: "city_id,published_at", order: "published_at.desc" })).rows;
+    if (!pages.length) return [];
+    const cities = (await read<{ id: string; slug: string }>("cities", { select: "id,slug", id: `in.(${[...new Set(pages.map((p) => p.city_id))].join(",")})` })).rows;
+    return cities.map((c) => ({ slug: c.slug, published_at: pages.find((p) => p.city_id === c.id)!.published_at }));
+  });
 }
 
 /** The sections worth showing: each with a heading or a text, never an empty card. */

@@ -42,8 +42,9 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-// Only the old Framer folders, which hold no page of this site (the blog's posts are under /uncategorized/), and the
-// one removed glossary address; every live page is left alone. Keep in step with the gone entries in redirects.json.
+// The old Framer folders and the one removed glossary address. Since 2026-12-11 /blog/<slug>/ is also where the
+// Supabase articles live: an address that is not in the gone list passes straight through. Keep in step with the gone
+// entries in redirects.json.
 export const config = {
   matcher: ["/blog/:slug+", "/en/blog/:slug+", "/en/wikipedia/:slug+", "/wikipedia/uberwachtes-lernen-die-basis-moderner-ki-anwendungen/"],
 };
