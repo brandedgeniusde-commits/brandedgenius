@@ -45,6 +45,8 @@ type Step = (typeof Site.PROCESS.steps)[number];
   Sunburst at 2K through higgscheap (2048x1536), each screen checked for correctly spelled German. 01 and 05, which
   Roman liked, keep their scenes (the consultant showing the tablet; the developer with the project lead).
 */
+/* 2026-12-11: every step photo replaced with a candid, film-look office photo (Higgsfield Soul 2 through higgscheap,
+   2K), so the pictures read as real photography; screens in them are soft and carry no text. Same files, same 4:3. */
 const V11_IMG: Partial<Record<string, string>> = {
   "/media/process/analyse.webp": "/media/v11/process/r8-analyse.webp",
   "/media/process/filtern.webp": "/media/v11/process/r8-filtern.webp",

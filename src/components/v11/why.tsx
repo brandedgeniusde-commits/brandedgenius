@@ -428,7 +428,7 @@ export function WhySection() {
                           alt=""
                           fill
                           sizes="(min-width: 1024px) 25vw, 50vw"
-                          className="object-cover"
+                          className="photo-zoom object-cover"
                           style={{ objectPosition: media.position ?? "50% 50%" }}
                         />
                       ) : (

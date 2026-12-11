@@ -600,6 +600,20 @@
       animation: bg-photo-settle 1700ms var(--ease-out-expo) var(--rd, 0ms) backwards;
     }
 
+    /* 2026-12-11: photo tiles answer the pointer. A photo marked .photo-zoom eases in a little while its tile (the
+       element it sits in) is hovered or holds focus, and eases back when the pointer leaves. Mouse only, and only
+       with motion allowed, like everything in this block. Uses the scale property, so a reveal's settle still
+       runs on top of it. */
+    @media (hover: hover) {
+      img.photo-zoom {
+        transition: scale 1100ms var(--ease-out-expo);
+      }
+      :hover > img.photo-zoom,
+      :focus-within > img.photo-zoom {
+        scale: 1.05;
+      }
+    }
+
     /* Hairlines draw: across from the left, or down from the top. */
     [data-reveal="rule"] {
       transform-origin: 0 50%;
