@@ -12,6 +12,8 @@ import type { Project, ProjectSlug } from "@/content/pages/use-cases";
   Phones and tablets: two columns, the right one starting lower (a zig-zag).
   Each project keeps a slight height of its own (WEIGHT), so no two neighbours are cut to the same size.
   Round 7 (Roman: "make it smaller"): with the cover drawings gone, every poster is about a third shorter.
+  2026-12-11: each poster carries the project's picture above its text now, so they are taller again (the picture takes
+  the extra height; the text under it keeps its size).
 */
 
 export type Mode = "p" | "m" | "d";
@@ -30,7 +32,7 @@ const WEIGHT: Record<ProjectSlug, number> = {
 };
 
 const GAP: Record<Mode, number> = { p: 12, m: 20, d: 28 };
-const CAP = 390;
+const CAP = 540;
 const STAGGER = [-36, 0, 36];
 
 type Placed = { slug: ProjectSlug; t: number; h: number; c: number };
@@ -49,7 +51,7 @@ function desktop(list: Project[]): Placed[] {
   const gap = GAP.d;
   const cols = columns(list, k);
   const most = Math.max(...cols.map((col) => col.length));
-  const average = most >= 3 ? 330 : most === 2 ? 380 : 420;
+  const average = most >= 3 ? 470 : most === 2 ? 500 : 520;
   const length = most * average + (most - 1) * gap;
   const stagger = k === 3 ? STAGGER : k === 2 ? [0, 96] : [0];
   const shift = (3 - k) / 2;
@@ -73,7 +75,7 @@ function desktop(list: Project[]): Placed[] {
 function twoColumns(list: Project[], mode: "p" | "m"): Placed[] {
   const k = Math.min(2, list.length);
   const gap = GAP[mode];
-  const average = mode === "p" ? 210 : 320;
+  const average = mode === "p" ? 250 : 440;
   const offset = mode === "p" ? 80 : 132;
   const placed: Placed[] = [];
   columns(list, k).forEach((col, ci) => {

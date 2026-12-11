@@ -50,6 +50,8 @@ export const UC_CASE: Shape<typeof DE.UC_CASE> = {
   booking: "Book an initial consultation",
   contact: "Send a request",
   close: "Close",
+  illustration: "Illustrative image",
+  enlarge: "Enlarge image",
 };
 
 export const UC_ITEMS: Project[] = [
@@ -59,6 +61,7 @@ export const UC_ITEMS: Project[] = [
     name: "Mega Screen",
     short: "Mega Screen",
     tag: "LED displays · Event solutions",
+    imageAlt: "Concert with large LED screens above the stage and the crowd in the foreground",
     summary: "A digital solution that presents LED display and event offers in a professional way.",
     overview:
       "The challenge was to present complex LED display and event solutions in a well-organized way that is easy to follow. The many services and areas of use needed a clear structure, so prospects find the right solution fast and are led straight to getting in touch.",
@@ -72,6 +75,7 @@ export const UC_ITEMS: Project[] = [
     name: "WrapWerk Academy",
     short: "WrapWerk Academy",
     tag: "Vehicle wrapping · Window tinting",
+    imageAlt: "A masked-up car in a paint and wrap booth",
     summary: "A modern digital platform that presents expert knowledge, services and training for vehicle wrapping.",
     overview:
       "A modern digital learning and service platform for the WrapWerk Academy. It brings expert knowledge, training and professional services for vehicle wrapping and window tinting together in one clear place.",
@@ -85,6 +89,7 @@ export const UC_ITEMS: Project[] = [
     name: "LedBow Germany",
     short: "LedBow Germany",
     tag: "Crypto education · Investment strategies",
+    imageAlt: "A trainer explains a topic to a small group at a table",
     summary: "A structured digital presence for cryptocurrency education.",
     overview:
       "A structured digital presence for cryptocurrency education. It makes complex information easy to understand and builds it into a clear path for customers to follow.",
@@ -98,6 +103,7 @@ export const UC_ITEMS: Project[] = [
     name: "Cryptotransfer",
     short: "Cryptotransfer",
     tag: "Digital processes · User flow",
+    imageAlt: "A hand holding a smartphone above a table",
     summary: "A structured digital solution for a technology-driven business model.",
     overview: "A structured digital solution for a technology-driven business model, with a focus on plain communication and clear next steps.",
     challenge: "Technology-driven processes needed a user flow that is transparent, secure and easy to understand.",
@@ -110,6 +116,7 @@ export const UC_ITEMS: Project[] = [
     name: "Elysium Agency",
     short: "Elysium Agency",
     tag: "Brand identity · Digital presence",
+    imageAlt: "Sketchbook with app wireframes on a wooden desk next to a keyboard",
     summary: "A modern brand and web presence that connects positioning, user experience and customer inquiries.",
     overview: "A modern brand and web presence that connects positioning, user experience and customer inquiries.",
     challenge: "Premium services and creative skill needed an online showcase that is convincing, modern and built to win inquiries.",
@@ -122,6 +129,7 @@ export const UC_ITEMS: Project[] = [
     name: "K&M Electronics",
     short: "K&M Electronics",
     tag: "Technical services · Web presence",
+    imageAlt: "Close-up of an assembled circuit board",
     summary: "A clear digital overview of technical products and services.",
     overview: "A clear digital overview of technical products and services that makes customer communication easier to follow.",
     challenge: "Complex technical product features had to be quick to compare and easy to understand for business customers.",
@@ -134,6 +142,7 @@ export const UC_ITEMS: Project[] = [
     name: "Martin Wildt – Real Estate Standing",
     short: "Martin Wildt",
     tag: "Real estate · Positioning",
+    imageAlt: "Modern house with large lit windows at dusk",
     summary: "A professional digital showcase of real estate expertise.",
     overview: "A professional digital showcase of real estate expertise, with clear positioning and a user flow that builds trust.",
     challenge: "A high-end real estate portfolio called for a digital presence that builds trust and stays discreet.",
