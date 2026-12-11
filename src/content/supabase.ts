@@ -18,7 +18,8 @@ import { BLOG, type WpPost } from "./wp";
 
 const URL_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, "");
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-const BUCKET = process.env.SUPABASE_STORAGE_BUCKET;
+/** The public Storage bucket blog_posts.featured_image_path is relative to. */
+const BUCKET = "blog-images";
 export const SUPABASE_ON = Boolean(URL_BASE && KEY);
 
 /** One read from the REST API; with `count`, also the number of rows the filter matches (for the blog's pages). */
@@ -34,9 +35,9 @@ async function read<T>(table: string, query: Record<string, string>, count = fal
   return { rows, total: count ? Number(res.headers.get("content-range")?.split("/")[1] ?? rows.length) : rows.length };
 }
 
-/** A Storage path as its public address (the bucket must be public). No bucket configured: no picture. */
+/** A Storage path as its public address in the blog-images bucket (a public bucket). */
 export const storageUrl = (path: string | null) =>
-  path && URL_BASE && BUCKET ? `${URL_BASE}/storage/v1/object/public/${BUCKET}/${path.replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/")}` : null;
+  path && URL_BASE ? `${URL_BASE}/storage/v1/object/public/${BUCKET}/${path.replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/")}` : null;
 
 /* ---------- blog_posts ---------- */
 
