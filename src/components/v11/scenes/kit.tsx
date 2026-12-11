@@ -224,6 +224,8 @@ export function Wire({ d, done = 0, width = 1.25 }: { d: string; done?: number; 
     <>
       <path d={d} fill="none" stroke={ink(0.2)} strokeWidth={width} strokeLinecap="round" />
       {done > 0.01 ? <path d={d} fill="none" stroke={SKY} strokeOpacity={0.6 * done} strokeWidth={width} strokeLinecap="round" /> : null}
+      {/* 2026-12-11: a finished wire keeps carrying small lights (v11.css; still with reduced motion). */}
+      {done > 0.95 ? <path d={d} pathLength={1} fill="none" stroke="#eaf6ff" strokeWidth={width * 1.6} strokeLinecap="round" className="v11-trace-flow" /> : null}
     </>
   );
 }

@@ -78,7 +78,7 @@ export function KwChallenges() {
 
         <ol ref={list} role="list" className="mt-12 grid gap-4 sm:grid-cols-2 md:mt-16 lg:mt-20 lg:gap-5 xl:grid-cols-4">
           {KW_CHALLENGES.items.map((item, i) => (
-            <li key={item.title} data-tile={i} data-turned={turned[i] ? "" : undefined} className="kw-flip">
+            <li key={item.title} data-tile={i} data-tilt data-turned={turned[i] ? "" : undefined} className="kw-flip">
               <div className="kw-flip-card">
                 <div className="kw-face kw-face-front">
                   {/* 2026-12-10: the "01" corner number came off (client feedback: too robotic). */}

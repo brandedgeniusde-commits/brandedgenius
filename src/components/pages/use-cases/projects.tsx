@@ -110,6 +110,9 @@ function Poster({ project, open, boxes, order, hidden, moved }: { project: Proje
     "--dh": `${boxes.d.h}px`,
     "--dc": boxes.d.c,
     "--n": order,
+    // The column on a desktop wall, for the cards' entrance (each column turns in from its own side).
+    "--col": boxes.d.c,
+    "--side": Number(boxes.d.c) - 1,
   } as CSSProperties;
 
   return (

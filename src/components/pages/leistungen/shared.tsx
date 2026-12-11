@@ -1,7 +1,7 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
-import { useCallback, useEffect, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { Heading, TextLink } from "@/components/system/primitives";
 import { useCopy } from "@/i18n/client";
 import { cn } from "@/lib/utils";
@@ -71,6 +71,13 @@ export function useSeenOnce(ref: RefObject<Element | null>, share = 0.45) {
  * block (the client: "too much text").
  */
 export function UsePills({ label, items, className, center = false }: { label: string; items: readonly string[]; className?: string; center?: boolean }) {
+  /*
+    2026-12-11 ("make them a running flow in horizontal way"): with motion allowed the pills run as an endless flow,
+    two rows in opposite directions once there are six or more (one row otherwise), slowing to a stop under the
+    pointer, faded at both ends. The plain list stays in the markup for screen readers and is what shows with
+    reduced motion.
+  */
+  const rows = items.length >= 6 ? [items.filter((_, i) => i % 2 === 0), items.filter((_, i) => i % 2 === 1)] : [items];
   return (
     <div className={cn("min-w-0", className)}>
       <p className={cn("text-[14px] leading-snug text-silver", center && "text-center")}>{label}</p>
@@ -79,7 +86,7 @@ export function UsePills({ label, items, className, center = false }: { label: s
         data-reveal-group
         data-rd="1"
         data-lenis-prevent-horizontal
-        className={cn("ls-use-row mt-3 flex gap-2 sm:flex-wrap", center && "sm:justify-center")}
+        className={cn("ls-use-row ls-use-list mt-3 flex gap-2 sm:flex-wrap", center && "sm:justify-center")}
       >
         {items.map((item) => (
           <li key={item} className="ls-use">
@@ -87,6 +94,22 @@ export function UsePills({ label, items, className, center = false }: { label: s
           </li>
         ))}
       </ul>
+      <div aria-hidden data-reveal="up" data-rd="1" className="ls-flow mt-3">
+        {rows.map((row, r) => (
+          <div key={r} className="ls-flow-row" data-reverse={r % 2 ? "" : undefined} style={{ "--flow-time": `${Math.max(18, row.length * 6)}s` } as CSSProperties}>
+            {[0, 1].map((copy) => (
+              <div key={copy} className="ls-flow-track">
+                {row.map((item) => (
+                  <span key={item} className="ls-use ls-flow-pill">
+                    <span aria-hidden className="ls-flow-dot" />
+                    {item}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

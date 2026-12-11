@@ -284,3 +284,83 @@
     top: 112px;
   }
 }
+
+/*
+  2026-12-11: the process dial, livelier (process-dial.tsx). A dashed orbit between the ring and the step names turns
+  slowly with two lights riding it; a radar light sweeps inside the bezel; the marker at twelve o'clock sends out
+  pulses. All still with reduced motion (the orbit and sweep hidden).
+*/
+.uu-dial-orbit,
+.uu-dial-sweep {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .uu-dial-orbit {
+    display: block;
+    position: absolute;
+    inset: 9%;
+    border-radius: 50%;
+    border: 1px dashed rgb(105 191 248 / 0.22);
+    pointer-events: none;
+    animation: uu-turn-back 60s linear infinite;
+  }
+  .uu-dial-sat {
+    position: absolute;
+    left: 50%;
+    top: -4px;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: #dcecff;
+    box-shadow:
+      0 0 10px 2px rgb(105 191 248 / 0.9),
+      0 0 24px 6px rgb(26 111 224 / 0.5);
+  }
+  .uu-dial-sat-b {
+    top: auto;
+    bottom: -3px;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    opacity: 0.7;
+  }
+  .uu-dial-sweep {
+    display: block;
+    position: absolute;
+    inset: 23%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: conic-gradient(from 0deg, rgb(105 191 248 / 0) 0deg, rgb(105 191 248 / 0) 290deg, rgb(105 191 248 / 0.16) 350deg, rgb(105 191 248 / 0.35) 360deg);
+    -webkit-mask-image: radial-gradient(closest-side, transparent 55%, #000 72%, #000 98%, transparent 100%);
+    mask-image: radial-gradient(closest-side, transparent 55%, #000 72%, #000 98%, transparent 100%);
+    animation: uu-turn 7s linear infinite;
+  }
+  .uu-dial-marker::before,
+  .uu-dial-marker::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    border: 1.5px solid rgb(105 191 248 / 0.9);
+    pointer-events: none;
+    animation: uu-marker-pulse 2.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  }
+  .uu-dial-marker::after {
+    animation-delay: 1.3s;
+  }
+}
+@keyframes uu-marker-pulse {
+  from {
+    scale: 1;
+    opacity: 0.9;
+  }
+  to {
+    scale: 4;
+    opacity: 0;
+  }
+}

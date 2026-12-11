@@ -93,7 +93,13 @@ export function KwResults() {
                   <stop offset="1" stopColor="#69bff8" />
                 </linearGradient>
               </defs>
-              <circle cx={C} cy={C} r={DIAL} fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth={7} pathLength={360} strokeDasharray="0.5 5.5" />
+              <circle cx={C} cy={C} r={DIAL} fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth={7} pathLength={360} strokeDasharray="0.5 5.5" className="kw-dial-ticks" />
+              {/* 2026-12-11: a comet circling the dial's tick ring, and a slow light sweeping the inner ring. */}
+              <g className="kw-dial-comet">
+                <circle cx={C} cy={C - DIAL} r={4} fill="#dcecff" />
+                <circle cx={C} cy={C - DIAL} r={12} fill="rgb(105 191 248 / 0.35)" />
+              </g>
+              <circle cx={C} cy={C} r={R - 36} fill="none" stroke="#69bff8" strokeOpacity={0.5} strokeWidth={1.5} pathLength={100} strokeDasharray="12 88" strokeLinecap="round" className="kw-dial-sweep" />
               <circle cx={C} cy={C} r={R - 36} fill="none" stroke="rgb(255 255 255 / 0.05)" strokeWidth={1} />
               <circle cx={C} cy={C} r={R} fill="none" stroke="rgb(255 255 255 / 0.1)" strokeWidth={1.5} />
               <g transform={`rotate(-90 ${C} ${C})`}>

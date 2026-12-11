@@ -206,8 +206,16 @@ export function UberProcess() {
                 })}
               </motion.div>
 
+              {/* 2026-12-11: a slow orbit with two satellites between the ring and the names, and a radar light
+                  sweeping inside the bezel (still with reduced motion: uber-uns.css). */}
+              <span aria-hidden className="uu-dial-orbit">
+                <span className="uu-dial-sat" />
+                <span className="uu-dial-sat uu-dial-sat-b" />
+              </span>
+              <span aria-hidden className="uu-dial-sweep" />
+
               {/* The fixed marker at twelve o'clock. */}
-              <span aria-hidden className="absolute top-[14.33%] left-1/2 -translate-x-1/2 -translate-y-1/2">
+              <span aria-hidden className="uu-dial-marker absolute top-[14.33%] left-1/2 -translate-x-1/2 -translate-y-1/2">
                 <span className="block size-[14px] rounded-full border-2 border-white bg-sky shadow-[0_0_0_6px_rgb(105_191_248/0.18),0_0_28px_4px_rgb(105_191_248/0.65)]" />
               </span>
 

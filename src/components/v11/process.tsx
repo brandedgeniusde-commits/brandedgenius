@@ -45,6 +45,8 @@ type Step = (typeof Site.PROCESS.steps)[number];
   Sunburst at 2K through higgscheap (2048x1536), each screen checked for correctly spelled German. 01 and 05, which
   Roman liked, keep their scenes (the consultant showing the tablet; the developer with the project lead).
 */
+/* 2026-12-11: every step photo replaced with a candid, film-look office photo (Higgsfield Soul 2 through higgscheap,
+   2K), so the pictures read as real photography; screens in them are soft and carry no text. Same files, same 4:3. */
 const V11_IMG: Partial<Record<string, string>> = {
   "/media/process/analyse.webp": "/media/v11/process/r8-analyse.webp",
   "/media/process/filtern.webp": "/media/v11/process/r8-filtern.webp",
@@ -183,6 +185,9 @@ function Line({ fill }: { fill: MotionValue<number> }) {
         style={{ scaleY: fill }}
         className="absolute inset-y-0 left-[19px] w-[2px] origin-top rounded-full bg-linear-to-t from-sky to-royal shadow-[0_0_14px_rgb(105_191_248/0.35)] will-change-transform"
       />
+      {/* 2026-12-11: sparks of light run down the rail (v11.css). */}
+      <span className="v11-rail-spark" />
+      <span className="v11-rail-spark v11-rail-spark-b" />
     </div>
   );
 }
@@ -263,6 +268,7 @@ const ProcessStep = memo(function ProcessStep({
       <div
         data-reveal="photo"
         data-parallax
+        data-tilt
         className={cn(
           "frame aspect-[4/3] w-full max-w-[520px] lg:row-start-1 lg:self-center",
           photoLeft ? "lg:col-start-1" : "lg:col-start-2"

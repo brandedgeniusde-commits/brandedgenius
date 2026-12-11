@@ -466,9 +466,62 @@
     translate: 0 0;
   }
 }
+/*
+  2026-12-11, motion v7 ("new animations, high level, like a brand new website"): new entrances, each from its own
+  direction instead of everything rising. Headings flip up word by word out of a blur; single blocks focus in from a
+  blur while they settle down to size; groups sweep in from alternating sides (a zip); photos open like a curtain from
+  the centre while the picture settles out of a flash of light. Same gates as before (scripting, motion allowed).
+*/
+@keyframes bg-reveal-focus {
+  from {
+    opacity: 0;
+    scale: 1.05;
+    translate: 0 10px;
+    filter: blur(12px);
+  }
+  60% {
+    filter: blur(0);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}
+@keyframes bg-reveal-zip {
+  from {
+    opacity: 0;
+    translate: calc(var(--zip, -1) * 64px) 26px;
+    rotate: calc(var(--zip, -1) * 2.5deg);
+    filter: blur(8px);
+  }
+  55% {
+    filter: blur(0);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+    filter: blur(0);
+  }
+}
+@keyframes bg-photo-flash {
+  from {
+    scale: calc(var(--photo-scale, 1) + 0.22);
+    filter: brightness(1.7) saturate(0.6) blur(6px);
+  }
+  50% {
+    filter: brightness(1.05) saturate(1) blur(0);
+  }
+  to {
+    scale: var(--photo-scale, 1);
+    filter: none;
+  }
+}
 @keyframes bg-reveal-photo {
   from {
-    clip-path: inset(100% 0 0 0 round var(--radius-panel));
+    clip-path: inset(10% 50% 10% 50% round var(--radius-panel));
   }
   to {
     clip-path: inset(0 0 0 0 round var(--radius-panel));
@@ -526,17 +579,29 @@
 @layer components {
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     /* Headings: each word in a mask (.rw) a little taller than its line, so accents and descenders are never cut. */
+    /* v7: each word flips up towards the reader out of a blur (perspective per word, so no parent changes). */
     [data-reveal="heading"] .rw {
       display: inline-block;
-      clip-path: inset(-0.35em -0.2em -0.35em -0.2em);
+      perspective: 700px;
     }
     [data-reveal="heading"] .rw > span {
       display: inline-block;
-      translate: 0 calc(100% + 0.6em);
-      transition: translate 1000ms var(--ease-out-expo) calc(var(--i, 0) * 40ms);
+      transform-origin: 50% 100%;
+      opacity: 0;
+      translate: 0 0.5em;
+      rotate: x -80deg;
+      filter: blur(10px);
+      transition:
+        translate 1100ms var(--ease-out-expo) calc(var(--i, 0) * 55ms),
+        rotate 1100ms var(--ease-out-expo) calc(var(--i, 0) * 55ms),
+        opacity 700ms ease-out calc(var(--i, 0) * 55ms),
+        filter 800ms ease-out calc(var(--i, 0) * 55ms);
     }
     [data-reveal="heading"][data-shown] .rw > span {
+      opacity: 1;
       translate: 0 0;
+      rotate: x 0deg;
+      filter: blur(0);
     }
     /*
       The phrase's own gradient (100deg, #f1f1ee, #dcecff at 38%, #69bff8) on a layer 2.5 times as wide: its first
@@ -560,12 +625,19 @@
     [data-reveal-group]:not([data-shown]) > * {
       opacity: 0;
     }
-    [data-reveal="up"][data-shown],
+    [data-reveal="up"][data-shown] {
+      animation: bg-reveal-focus 1200ms var(--ease-out-expo) var(--rd, 120ms) backwards;
+    }
     [data-reveal="tick"][data-shown] {
-      animation: bg-reveal-up 900ms var(--ease-out-expo) var(--rd, 120ms) backwards;
+      --zip: -1;
+      animation: bg-reveal-zip 900ms var(--ease-out-expo) var(--rd, 120ms) backwards;
     }
     [data-reveal-group][data-shown] > * {
-      animation: bg-reveal-up 900ms var(--ease-out-expo) calc(var(--rd, 0ms) + var(--n, 0) * 90ms) backwards;
+      animation: bg-reveal-zip 1100ms var(--ease-out-expo) calc(var(--rd, 0ms) + var(--n, 0) * 110ms) backwards;
+    }
+    /* The zip: odd children come from the left, even ones from the right. */
+    [data-reveal-group] > :nth-child(even) {
+      --zip: 1;
     }
     [data-reveal-group] > :nth-child(2) {
       --n: 1;
@@ -591,13 +663,27 @@
 
     /* Photos open from the bottom edge while the picture settles. */
     [data-reveal="photo"]:not([data-shown]) {
-      clip-path: inset(100% 0 0 0);
+      clip-path: inset(10% 50% 10% 50%);
     }
     [data-reveal="photo"][data-shown] {
-      animation: bg-reveal-photo 1100ms var(--ease-out-expo) var(--rd, 0ms) backwards;
+      animation: bg-reveal-photo 1300ms var(--ease-out-expo) var(--rd, 0ms) backwards;
     }
     [data-reveal="photo"][data-shown] img {
-      animation: bg-photo-settle 1700ms var(--ease-out-expo) var(--rd, 0ms) backwards;
+      animation: bg-photo-flash 1800ms var(--ease-out-expo) var(--rd, 0ms) backwards;
+    }
+
+    /* 2026-12-11: photo tiles answer the pointer. A photo marked .photo-zoom eases in a little while its tile (the
+       element it sits in) is hovered or holds focus, and eases back when the pointer leaves. Mouse only, and only
+       with motion allowed, like everything in this block. Uses the scale property, so a reveal's settle still
+       runs on top of it. */
+    @media (hover: hover) {
+      img.photo-zoom {
+        transition: scale 1100ms var(--ease-out-expo);
+      }
+      :hover > img.photo-zoom,
+      :focus-within > img.photo-zoom {
+        scale: 1.05;
+      }
     }
 
     /* Hairlines draw: across from the left, or down from the top. */
@@ -655,7 +741,7 @@
       }
       [data-parallax][data-reveal="photo"][data-shown] img {
         animation:
-          bg-photo-settle 1700ms var(--ease-out-expo) var(--rd, 0ms) backwards,
+          bg-photo-flash 1800ms var(--ease-out-expo) var(--rd, 0ms) backwards,
           bg-photo-drift linear both;
         animation-timeline: auto, view();
       }

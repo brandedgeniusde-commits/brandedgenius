@@ -141,7 +141,7 @@ function FormatPhoto({ item }: { item: Format }) {
   const { KW_MEDIA } = useCopy().kiWorkshop;
   const sizes = "(min-width: 1280px) 490px, (min-width: 1024px) 38vw, calc(100vw - 40px)";
   const src = KW_MEDIA[item.key];
-  return <Image src={src} alt={item.alt} fill quality={85} sizes={sizes} className="object-cover object-[50%_38%]" />;
+  return <Image src={src} alt={item.alt} fill quality={85} sizes={sizes} className="photo-zoom object-cover object-[50%_38%]" />;
 }
 
 export function KwFormats() {

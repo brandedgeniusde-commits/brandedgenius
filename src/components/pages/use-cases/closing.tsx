@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
+import { motion, useMotionValue, useMotionValueEvent, useTransform, type MotionStyle, type MotionValue } from "motion/react";
 import { useEffect, useRef } from "react";
 import { Container, Heading, PrimaryLink, SecondaryLink, Section } from "@/components/system/primitives";
 import { useSectionProgress } from "@/components/system/use-section-progress";
@@ -165,7 +165,7 @@ function Mark({ slug, spot, size, index, p }: { slug: ProjectSlug; spot: Spot; s
   const opacity = useTransform(() => clamp01(p.get() * 5 - (3 - Math.abs(index - 3)) * 0.35));
   const k = size / 56;
   return (
-    <motion.g style={{ opacity }}>
+    <motion.g style={{ opacity, "--i": index } as unknown as MotionStyle} className="uc-mark">
       <g transform={`translate(${spot.x} ${spot.y}) scale(${k})`} fill="none" stroke="#dcecff" strokeOpacity="0.7" strokeWidth={1.3 / k} strokeLinecap="round" strokeLinejoin="round">
         <circle r="27" fill="#0a1d44" fillOpacity="0.6" stroke="#ffffff" strokeOpacity="0.12" />
         {MARKS[slug]}

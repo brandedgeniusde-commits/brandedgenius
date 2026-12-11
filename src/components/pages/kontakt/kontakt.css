@@ -108,3 +108,77 @@
     margin-top: -152px;
   }
 }
+
+/*
+  2026-12-11: the direct line comes alive in step with its running line. As the line passes a row, the row lights
+  from the left, its number glows and swells, and its words lean in a little; under the pointer a row slides in and
+  lights at once.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  .kt-step::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgb(26 111 224 / 0.2), rgb(26 111 224 / 0) 70%);
+    opacity: 0;
+    animation: kt-row-glow 8s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+    animation-delay: calc(var(--kt-i, 0) * 2s);
+    pointer-events: none;
+  }
+  .kt-step {
+    isolation: isolate;
+    transition: padding-left 0.5s var(--ease-out-expo);
+  }
+  .kt-step > .num {
+    display: inline-block;
+    animation: kt-num 8s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+    animation-delay: calc(var(--kt-i, 0) * 2s);
+  }
+  .kt-step > p {
+    animation: kt-lean 8s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+    animation-delay: calc(var(--kt-i, 0) * 2s);
+  }
+  .kt-step:hover {
+    padding-left: 10px;
+  }
+  .kt-step:hover::before {
+    animation: none;
+    opacity: 1;
+  }
+}
+@keyframes kt-row-glow {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  22% {
+    opacity: 1;
+  }
+  34%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kt-num {
+  0%,
+  30%,
+  100% {
+    scale: 1;
+    text-shadow: none;
+  }
+  14% {
+    scale: 1.45;
+    text-shadow: 0 0 14px rgb(105 191 248 / 0.95);
+  }
+}
+@keyframes kt-lean {
+  0%,
+  32%,
+  100% {
+    translate: 0 0;
+  }
+  14% {
+    translate: 6px 0;
+  }
+}

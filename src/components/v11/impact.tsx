@@ -43,6 +43,8 @@ import { CountUp } from "./count";
    management dashboard, orders rising while the team stays the same); the lower third stays dark for the title.
    Round 8 (the developer, 2026-11-25: "redo all images"): all four made again with GPT Image 2.5 Sunburst at 2K
    through higgscheap (1536x2048), the same ideas, every screen label in German. */
+/* 2026-12-11: the four benefit photos and the worked example's backdrop replaced with candid, film-look photos
+   (Higgsfield Soul 2 through higgscheap, 2K), same files and formats. They zoom gently on hover (.photo-zoom). */
 const BENEFIT_PHOTOS: Record<string, { src: string; position?: string }> = {
   effizienz: { src: "/media/v11/impact/r8-effizienz.webp" },
   reaktionszeit: { src: "/media/v11/impact/r8-reaktionszeit.webp" },
@@ -124,7 +126,7 @@ export function ImpactSection() {
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 25vw, 50vw"
-                    className="object-cover"
+                    className="photo-zoom object-cover"
                     style={{ objectPosition: photo.position ?? "50% 50%" }}
                   />
                 )}
