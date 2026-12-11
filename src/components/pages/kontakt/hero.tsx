@@ -1,4 +1,3 @@
-import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import Script from "next/script";
 import type { CSSProperties } from "react";
 import { BorderBeam } from "@/components/ui/border-beam";
@@ -27,8 +26,8 @@ import { getCopy } from "@/i18n/server";
 */
 export async function KontaktHero() {
   const copy = await getCopy();
-  const { KONTAKT_HERO: h, KONTAKT_DETAILS: d, KONTAKT_FORM } = copy.kontakt;
-  const { CONTACT, LINKS } = copy.site;
+  const { KONTAKT_HERO: h, KONTAKT_FORM } = copy.kontakt;
+  const { LINKS } = copy.site;
   return (
     <>
       <section id="anfrage-start" className="relative pt-32 pb-14 md:pt-40 md:pb-20">
@@ -71,44 +70,6 @@ export async function KontaktHero() {
                 <span className="text-white/60">{h.responseLabel}</span>
                 <span className="font-medium text-white">{h.responseValue}</span>
               </p>
-
-              {/* 2026-12-10 (client feedback): the public contact details from the Impressum: phone, e-mail and the
-                  street address, with a link that opens the address on Google Maps. No embedded map: that would load
-                  Google before any consent. */}
-              <div className="mt-10">
-                <h2 className="text-[15px] font-medium text-white/60">{d.title}</h2>
-                <ul className="mt-4 space-y-3 text-[15px]">
-                  <li className="flex items-center gap-3">
-                    <Phone aria-hidden strokeWidth={1.5} className="size-4 shrink-0 text-sky" />
-                    <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="text-white transition-colors duration-200 hover:text-sky">
-                      {CONTACT.phone}
-                    </a>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <Mail aria-hidden strokeWidth={1.5} className="size-4 shrink-0 text-sky" />
-                    <a href={`mailto:${CONTACT.email}`} className="text-white transition-colors duration-200 hover:text-sky">
-                      {CONTACT.email}
-                    </a>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <MapPin aria-hidden strokeWidth={1.5} className="mt-1 size-4 shrink-0 text-sky" />
-                    <span className="text-white/85">
-                      {d.company} · {d.person}
-                      <br />
-                      {d.street}, {d.city}, {d.country}
-                    </span>
-                  </li>
-                </ul>
-                <a
-                  href={d.mapHref}
-                  target="_blank"
-                  rel="noopener"
-                  className="group mt-4 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-white transition-colors duration-200 hover:text-sky"
-                >
-                  {d.mapCta}
-                  <ArrowUpRight aria-hidden className="size-4 transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-              </div>
             </div>
           </div>
         </Container>

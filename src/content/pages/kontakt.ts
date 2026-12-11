@@ -31,25 +31,6 @@ export const KONTAKT_HERO = {
   formText: "Teilen Sie uns die wichtigsten Informationen mit. Wir prüfen Ihre Anfrage und besprechen gemeinsam die nächsten sinnvollen Schritte.",
 };
 
-/*
-  2026-12-10 (client feedback): the public contact details from the Impressum (brandedgenius.de/impressum/), on the
-  Kontakt page beside "Direkter Draht". Nothing here is new data: name, address, phone and e-mail all stand word for
-  word on the Impressum. The maps link opens the address on Google Maps in a new tab; an embedded map is left out on
-  purpose (it would load Google before any consent, which the Datenschutzerklärung does not cover).
-*/
-export const KONTAKT_DETAILS = {
-  title: "Direkter Kontakt",
-  company: "Branded Genius",
-  person: "Roman Tränkle",
-  street: "Luisenstr. 65",
-  city: "75172 Pforzheim",
-  country: "Deutschland",
-  phoneLabel: "Telefon",
-  emailLabel: "E-Mail",
-  mapCta: "Auf Google Maps öffnen",
-  mapHref: "https://www.google.com/maps/search/?api=1&query=Luisenstr.%2065%2C%2075172%20Pforzheim",
-};
-
 /** His hosted contact form (LeadConnector), embedded on this page; the id is the one in LINKS.contact. */
 export const KONTAKT_FORM = {
   id: "JemoFrrJQ5D665FZaVM0",
