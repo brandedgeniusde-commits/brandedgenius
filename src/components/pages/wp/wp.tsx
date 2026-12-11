@@ -1,6 +1,7 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { Container } from "@/components/system/primitives";
-import { BLOG, LISTS, WIKI, germanDate, related, type WpLegal, type WpPost } from "@/content/wp";
+import { LISTS, WIKI, germanDate, type WpLegal, type WpPost } from "@/content/wp";
 import { breadcrumbGraph, ldJson, postGraph } from "@/lib/seo";
 import "./wp.css";
 
@@ -21,7 +22,7 @@ const LIST_OF = {
  * also written as BreadcrumbList structured data (technical SEO, 2026-12-10); posts leave it out, as postGraph already
  * carries theirs.
  */
-function Crumbs({ items, here }: { items: { name: string; path?: string }[]; here?: string }) {
+export function Crumbs({ items, here }: { items: { name: string; path?: string }[]; here?: string }) {
   return (
     <>
       <nav aria-label="Brotkrumen" className="wp-crumbs">
@@ -41,9 +42,23 @@ function Crumbs({ items, here }: { items: { name: string; path?: string }[]; her
   );
 }
 
-export function PostArticle({ post }: { post: WpPost }) {
+/** An article as the template needs it: a WordPress post, or a Supabase article mapped to the same fields. */
+export type ArticleData = {
+  cat: WpPost["cat"];
+  path: string;
+  title: string;
+  h1: string;
+  description: string | null;
+  date: string;
+  modified: string;
+  image: { src: string; alt: string; width: number | null; height: number | null } | null;
+};
+/** A row of a list: the blog, the glossary, the posts after an article. */
+export type Row = { key: string; path: string; title: string; excerpt: string; date?: string; image?: { src: string; alt: string } | null };
+
+/** The article (its body is passed in: the WordPress HTML or the rendered Markdown), then a few more from its list. */
+export function PostArticle({ post, more, children }: { post: ArticleData; more: Row[]; children: ReactNode }) {
   const list = LIST_OF[post.cat];
-  const next = related(post);
   return (
     <>
       <article className="wp-page">
@@ -56,7 +71,7 @@ export function PostArticle({ post }: { post: WpPost }) {
               <time dateTime={post.date}>{germanDate(post.date)}</time>
             </p>
             {post.image ? (
-              <figure className="wp-figure">
+              <figure className="wp-figure wp-img-fallback">
                 <Image
                   src={post.image.src}
                   alt={post.image.alt || post.title}
@@ -67,31 +82,22 @@ export function PostArticle({ post }: { post: WpPost }) {
                 />
               </figure>
             ) : null}
-            <div className="wp-prose" dangerouslySetInnerHTML={{ __html: post.html }} />
+            {children}
           </div>
 
-          <section aria-labelledby="wp-more" className="wp-column wp-more">
-            <h2 id="wp-more" className="wp-more-title">
-              {list.more}
-            </h2>
-            <ul role="list" className="wp-list">
-              {next.map((p) => (
-                <li key={p.id}>
-                  <a href={p.path} className="wp-row">
-                    <span className="wp-row-text">
-                      <span className="wp-row-title">{p.title}</span>
-                      <span className="wp-row-excerpt">{p.description ?? p.excerpt}</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-6">
-              <a href={list.path} className="wp-link">
-                {list.all}
-              </a>
-            </p>
-          </section>
+          {more.length ? (
+            <section aria-labelledby="wp-more" className="wp-column wp-more">
+              <h2 id="wp-more" className="wp-more-title">
+                {list.more}
+              </h2>
+              <RowList rows={more} />
+              <p className="mt-6">
+                <a href={list.path} className="wp-link">
+                  {list.all}
+                </a>
+              </p>
+            </section>
+          ) : null}
         </Container>
       </article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(postGraph(post, { name: list.name, path: list.path })) }} />
@@ -99,35 +105,69 @@ export function PostArticle({ post }: { post: WpPost }) {
   );
 }
 
-export function BlogList() {
-  const page = LISTS.blog;
+/** Hairline rows: title and excerpt, with the date and the picture where the row has them. */
+function RowList({ rows, blog = false }: { rows: Row[]; blog?: boolean }) {
+  const Tag = blog ? "ol" : "ul";
+  return (
+    <Tag role="list" className={blog ? "wp-list wp-list-blog" : "wp-list"}>
+      {rows.map((p, i) => (
+        <li key={p.key}>
+          <a href={p.path} className="wp-row">
+            <span className="wp-row-text">
+              {p.date ? (
+                <time dateTime={p.date} className="wp-row-date">
+                  {germanDate(p.date)}
+                </time>
+              ) : null}
+              <span className="wp-row-title">{p.title}</span>
+              {p.excerpt ? <span className="wp-row-excerpt">{p.excerpt}</span> : null}
+            </span>
+            {blog ? (
+              // Without a picture (or when its file is missing) the frame shows the brand's own ground instead.
+              <span className="wp-row-img wp-img-fallback">
+                {p.image ? <Image src={p.image.src} alt="" fill sizes="(min-width: 768px) 240px, calc(100vw - 40px)" loading={i < 3 ? "eager" : "lazy"} className="object-cover" /> : null}
+              </span>
+            ) : null}
+          </a>
+        </li>
+      ))}
+    </Tag>
+  );
+}
+
+/** The blog list, one page of it (12 rows), with links to the newer and older pages. */
+export function BlogList({ rows, page, pages }: { rows: Row[]; page: number; pages: number }) {
+  const list = LISTS.blog;
+  const pageHref = (n: number) => (n === 1 ? list.path : `${list.path}seite/${n}/`);
   return (
     <section className="wp-page">
       <Container>
         <div className="wp-column wp-column-wide">
-          <Crumbs items={[{ name: "Startseite", path: "/" }, { name: "Blogs" }]} here={page.path} />
-          <h1 className="wp-title wp-title-xl">{page.h1}</h1>
-          <p className="wp-intro">{page.intro}</p>
-          <ol role="list" className="wp-list wp-list-blog">
-            {BLOG.map((p, i) => (
-              <li key={p.id}>
-                <a href={p.path} className="wp-row">
-                  <span className="wp-row-text">
-                    <time dateTime={p.date} className="wp-row-date">
-                      {germanDate(p.date)}
-                    </time>
-                    <span className="wp-row-title">{p.title}</span>
-                    <span className="wp-row-excerpt">{p.description ?? p.excerpt}</span>
-                  </span>
-                  {p.image ? (
-                    <span className="wp-row-img">
-                      <Image src={p.image.src} alt="" fill sizes="(min-width: 768px) 240px, calc(100vw - 40px)" loading={i < 3 ? "eager" : "lazy"} className="object-cover" />
-                    </span>
-                  ) : null}
+          <Crumbs items={[{ name: "Startseite", path: "/" }, { name: "Blogs" }]} here={list.path} />
+          <h1 className="wp-title wp-title-xl">{list.h1}</h1>
+          {page === 1 ? <p className="wp-intro">{list.intro}</p> : <p className="wp-intro">Seite {page} von {pages}</p>}
+          <RowList rows={rows} blog />
+          {pages > 1 ? (
+            <nav aria-label="Seiten" className="wp-pager">
+              {page > 1 ? (
+                <a href={pageHref(page - 1)} rel="prev" className="wp-link">
+                  Neuere Beiträge
                 </a>
-              </li>
-            ))}
-          </ol>
+              ) : (
+                <span />
+              )}
+              <span className="wp-pager-count">
+                Seite {page} von {pages}
+              </span>
+              {page < pages ? (
+                <a href={pageHref(page + 1)} rel="next" className="wp-link">
+                  Ältere Beiträge
+                </a>
+              ) : (
+                <span />
+              )}
+            </nav>
+          ) : null}
         </div>
       </Container>
     </section>
@@ -170,18 +210,7 @@ export function Glossary() {
               <h2 id={`wp-letter-${letter}`} className="wp-letter">
                 {letter}
               </h2>
-              <ul role="list" className="wp-list">
-                {items.map((p) => (
-                  <li key={p.id}>
-                    <a href={p.path} className="wp-row">
-                      <span className="wp-row-text">
-                        <span className="wp-row-title">{p.title}</span>
-                        <span className="wp-row-excerpt">{p.description ?? p.excerpt}</span>
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <RowList rows={items.map((p) => ({ key: String(p.id), path: p.path, title: p.title, excerpt: p.description ?? p.excerpt }))} />
             </section>
           ))}
         </div>

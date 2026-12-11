@@ -341,3 +341,57 @@
 .wp-letter + .wp-list {
   margin-top: 16px;
 }
+
+/* A picture's frame before (or without) its picture: the brand's navy with a royal glow and a sky edge, so a row or
+   an article whose image is missing in Storage still reads as designed. */
+.wp-img-fallback {
+  background:
+    radial-gradient(120% 90% at 85% 10%, rgb(105 191 248 / 0.22), transparent 60%),
+    radial-gradient(90% 80% at 10% 100%, rgb(0 75 160 / 0.55), transparent 70%),
+    #0a1a3d;
+}
+
+/* The blog's pages. */
+.wp-pager {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+.wp-pager > :last-child {
+  justify-self: end;
+}
+.wp-pager-count {
+  font-size: 14px;
+  color: rgb(241 241 238 / 0.55);
+}
+.wp-pager a:focus-visible {
+  outline: 2px solid var(--color-sky);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+@media (max-width: 480px) {
+  .wp-pager {
+    grid-template-columns: 1fr 1fr;
+  }
+  .wp-pager-count {
+    display: none;
+  }
+}
+
+/* A city page's stored sections (standorte/city.tsx): hairline between them, the article type inside. */
+.city-section + .city-section {
+  margin-top: 56px;
+  padding-top: 56px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+.city-heading {
+  margin-top: 0;
+}
+.city-heading + .city-prose {
+  margin-top: 20px;
+}
+.city-section > .city-prose:first-child {
+  margin-top: 0;
+}
