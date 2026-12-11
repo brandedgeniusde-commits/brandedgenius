@@ -1,5 +1,4 @@
 import { cacheLife } from "next/cache";
-import { BLOG, type WpPost } from "./wp";
 
 /*
   The articles and city pages n8n publishes to the project's Supabase (tables blog_posts, cities, local_pages), read
@@ -50,36 +49,29 @@ const POST_COLUMNS = `${LIST_COLUMNS},body_markdown,seo_title,seo_description`;
 /** The blog's articles keep the address pattern of the client's WordPress posts. */
 export const postPath = (slug: string) => `/uncategorized/${slug}/`;
 
-/** A row of the blog list (a Supabase article or one of the WordPress articles). */
+/** A row of the blog list. */
 export type ListItem = { key: string; path: string; title: string; excerpt: string; date: string; image: { src: string; alt: string } | null };
 
 const fromRow = (p: PostRow): ListItem => {
   const src = storageUrl(p.featured_image_path);
   return { key: `sb-${p.id}`, path: postPath(p.slug), title: p.title, excerpt: p.excerpt ?? "", date: p.published_at, image: src ? { src, alt: p.featured_image_alt ?? "" } : null };
 };
-const fromWp = (p: WpPost): ListItem => ({ key: `wp-${p.id}`, path: p.path, title: p.title, excerpt: p.description ?? p.excerpt, date: p.date, image: p.image });
 
 export const BLOG_PAGE_SIZE = 12;
 
 /**
-  One page of the blog, newest first: the Supabase articles and the WordPress articles together. A WordPress article
-  whose slug is also in Supabase is shown once, as the Supabase one (the same address serves the Supabase version).
-  shortcut: page n reads the newest n × 12 list rows (never a body) to merge them in date order; switch to a date
-  cursor if the blog ever grows to many hundreds of pages.
+  One page of the blog, newest first: the Supabase articles only (2026-12-11, the client: the WordPress articles leave
+  the list; their pages stay at their addresses). Reads just that page's rows, and how many there are in all.
 */
 export async function blogPage(page: number) {
   "use cache";
   cacheLife("minutes");
-  const end = page * BLOG_PAGE_SIZE;
-  const [posts, twins] = await Promise.all([
-    read<PostRow>("blog_posts", { select: LIST_COLUMNS, order: "published_at.desc", limit: String(end) }, true),
-    read<{ slug: string }>("blog_posts", { select: "slug", slug: `in.(${BLOG.map((p) => p.slug).join(",")})` }),
-  ]);
-  const replaced = new Set(twins.rows.map((r) => r.slug));
-  const wp = BLOG.filter((p) => !replaced.has(p.slug));
-  const all = [...posts.rows.map(fromRow), ...wp.map(fromWp)].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
-  const total = posts.total + wp.length;
-  return { items: all.slice(end - BLOG_PAGE_SIZE, end), pages: Math.max(1, Math.ceil(total / BLOG_PAGE_SIZE)) };
+  const { rows, total } = await read<PostRow>(
+    "blog_posts",
+    { select: LIST_COLUMNS, order: "published_at.desc", offset: String((page - 1) * BLOG_PAGE_SIZE), limit: String(BLOG_PAGE_SIZE) },
+    true
+  );
+  return { items: rows.map(fromRow), pages: Math.max(1, Math.ceil(total / BLOG_PAGE_SIZE)) };
 }
 
 /** Up to three of the newest articles, never the one being read. */

@@ -146,7 +146,7 @@ export function BlogList({ rows, page, pages }: { rows: Row[]; page: number; pag
           <Crumbs items={[{ name: "Startseite", path: "/" }, { name: "Blogs" }]} here={list.path} />
           <h1 className="wp-title wp-title-xl">{list.h1}</h1>
           {page === 1 ? <p className="wp-intro">{list.intro}</p> : <p className="wp-intro">Seite {page} von {pages}</p>}
-          <RowList rows={rows} blog />
+          {rows.length ? <RowList rows={rows} blog /> : <p className="wp-intro wp-empty">Noch keine Beiträge veröffentlicht. Schauen Sie bald wieder vorbei.</p>}
           {pages > 1 ? (
             <nav aria-label="Seiten" className="wp-pager">
               {page > 1 ? (

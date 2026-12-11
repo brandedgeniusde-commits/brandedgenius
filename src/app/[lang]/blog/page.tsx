@@ -1,7 +1,7 @@
 import { ListRoute, listMetadata } from "@/components/pages/wp/routes";
 
-// brandedgenius.de/blog/: the blog articles, newest first: the client's from his WordPress site (2026-11-24) and the
-// ones n8n publishes to Supabase (2026-12-11), 12 to a page (later pages: blog/seite/[page]).
+// brandedgenius.de/blog/: the articles n8n publishes to Supabase, newest first, 12 to a page (later pages:
+// blog/seite/[page]). 2026-12-11: the WordPress articles left the list; their pages stay at their addresses.
 export const generateMetadata = () => listMetadata("blog");
 
 export default function BlogPage() {
