@@ -8,27 +8,30 @@ import { cacheLife } from "next/cache";
   The grants allow only the public columns, so every query names its columns (never select=*) and filters on public
   columns only; Row Level Security already returns only rows that are published and due. Every read is cached for a
   few minutes ("minutes": refreshed at most a minute after it was read), so a row n8n publishes shows within a minute or
-  two, without a new deploy.
+  two, without a new deploy. That is the only cache: the request itself is never stored (no-store), because Next.js
+  would otherwise keep each Supabase answer for 15 minutes in its data cache, which Vercel carries from one deployment
+  and build to the next, so a fresh build could still serve the answer from before a row was published.
 
-  Not configured (no URL or key, e.g. a local build): every read is empty and the site serves its WordPress articles as
-  before. Configured but failing (network, a refused query): the read throws, so a broken connection is an error page
-  (or a failed build), never a list that silently lost its posts.
+  An empty table is an empty list ("Noch keine Beiträge"). Anything else is an error, never an empty list: the keys
+  missing where the site was built (the NEXT_PUBLIC_ values are fixed at build time), a network failure or a refused
+  query. The read throws, so it fails the build or shows the error page, and its message says which.
 */
 
 const URL_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, "");
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 /** The public Storage bucket blog_posts.featured_image_path is relative to. */
 const BUCKET = "blog-images";
-export const SUPABASE_ON = Boolean(URL_BASE && KEY);
 
 /** One read from the REST API; with `count`, also the number of rows the filter matches (for the blog's pages). */
 async function read<T>(table: string, query: Record<string, string>, count = false): Promise<{ rows: T[]; total: number }> {
-  if (!SUPABASE_ON) return { rows: [], total: 0 };
-  const headers: Record<string, string> = { apikey: KEY! };
+  if (!URL_BASE || !KEY) {
+    throw new Error("Supabase is not configured: set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (.env.local, or the Vercel environment) and build again.");
+  }
+  const headers: Record<string, string> = { apikey: KEY };
   // A legacy anon key is a JWT and also goes in Authorization; a publishable key (sb_publishable_...) goes in apikey only.
-  if (KEY!.startsWith("eyJ")) headers.Authorization = `Bearer ${KEY}`;
+  if (KEY.startsWith("eyJ")) headers.Authorization = `Bearer ${KEY}`;
   if (count) headers.Prefer = "count=exact";
-  const res = await fetch(`${URL_BASE}/rest/v1/${table}?${new URLSearchParams(query)}`, { headers });
+  const res = await fetch(`${URL_BASE}/rest/v1/${table}?${new URLSearchParams(query)}`, { headers, cache: "no-store" });
   if (!res.ok) throw new Error(`Supabase ${table}: ${res.status} ${await res.text()}`);
   const rows = (await res.json()) as T[];
   return { rows, total: count ? Number(res.headers.get("content-range")?.split("/")[1] ?? rows.length) : rows.length };
