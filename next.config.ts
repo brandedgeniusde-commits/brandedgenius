@@ -44,8 +44,12 @@ const postRewrites = (cat: string, slugs: string[]) =>
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
-  // 85 for the content photos: the dark scenes band at the default 75.
-  images: { qualities: [75, 85] },
+  // 85 for the content photos: the dark scenes band at the default 75. 2026-12-11: the Supabase articles' pictures come
+  // from the project's public Storage (src/content/supabase.ts).
+  images: {
+    qualities: [75, 85],
+    remotePatterns: process.env.NEXT_PUBLIC_SUPABASE_URL ? [new URL(`${process.env.NEXT_PUBLIC_SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/object/public/**`)] : [],
+  },
   partialPrefetching: true,
   // 2026-11-24 (the move from the client's WordPress site): every address ends in a slash, as his site served them,
   // so each old address is the very same address here and his rankings and links carry over without a redirect.
@@ -87,7 +91,8 @@ const nextConfig: NextConfig = {
       // German folder name leads to its English address. One address per page and language.
       { source: "/de/", destination: "/", permanent: true },
       { source: `/de/:page(${GERMAN})/`, destination: "/:page/", permanent: true },
-      { source: "/de/:cat(uncategorized|wikipedia)/:slug/", destination: "/:cat/:slug/", permanent: true },
+      { source: "/de/:cat(uncategorized|wikipedia|standorte)/:slug/", destination: "/:cat/:slug/", permanent: true },
+      { source: "/de/blog/seite/:n/", destination: "/blog/seite/:n/", permanent: true },
       ...Object.entries(EN_SLUGS).map(([en, folder]) => ({ source: `/en/${folder}/`, destination: `/en/${en}/`, permanent: true })),
       ...OLD_ADDRESSES,
     ];
@@ -99,10 +104,18 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         { source: "/", destination: "/de" },
         { source: `/:page(${GERMAN})/`, destination: "/de/:page/" },
-        // 2026-11-24: the client's posts at their old addresses (only the slugs that exist, see POST_SLUGS).
-        ...Object.entries(POST_SLUGS).flatMap(([cat, slugs]) => postRewrites(cat, slugs)),
-        // The posts are German only. An English post address that is not one of the old ones redirected above is no page.
-        { source: "/en/:cat(uncategorized|wikipedia)/:slug/", destination: "/404/not-found" },
+        // 2026-11-24: the client's glossary at its old addresses (only the slugs that exist, see POST_SLUGS).
+        ...postRewrites("wikipedia", POST_SLUGS.wikipedia),
+        // 2026-12-11: the blog's articles, his WordPress ones and the ones n8n publishes to Supabase, which this file
+        // cannot list. Their route renders a new slug in full before it answers (ensureStatic), so an address that is
+        // no article gets a real 404. The same for the blog's later pages and the city pages (src/content/supabase.ts).
+        { source: "/uncategorized/:slug/", destination: "/de/uncategorized/:slug/" },
+        { source: "/blog/seite/:n/", destination: "/de/blog/seite/:n/" },
+        { source: "/standorte/:slug/", destination: "/de/standorte/:slug/" },
+        // The posts and city pages are German only. An English address that is not one of the old ones redirected
+        // above is no page.
+        { source: "/en/:cat(uncategorized|wikipedia|standorte)/:slug/", destination: "/404/not-found" },
+        { source: "/en/blog/seite/:n/", destination: "/404/not-found" },
         ...Object.entries(EN_SLUGS).map(([en, folder]) => ({ source: `/en/${en}/`, destination: `/en/${folder}/` })),
         // Any other one-segment address would be taken for a language by app/[lang] and end in a blank error page:
         // send it to an address no route matches, so app/global-not-found.tsx answers with its 404. (The languages

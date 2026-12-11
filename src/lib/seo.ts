@@ -149,7 +149,7 @@ export function postGraph(post: { path: string; title: string; description: stri
         author: { "@id": PERSON_ID, name: "Roman Tränkle" },
         publisher: { "@id": ORG_ID },
         mainEntityOfPage: url,
-        image: post.image ? `${SITE_URL}${post.image.src}` : `${SITE_URL}${SHARE_IMAGE.url}`,
+        image: new URL(post.image?.src ?? SHARE_IMAGE.url, SITE_URL).href,
         inLanguage: "de-DE",
       },
       {
