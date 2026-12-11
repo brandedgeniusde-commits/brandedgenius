@@ -254,9 +254,10 @@
   }
 
   /*
-    Round 7: the poster is one column: his number and industry line at its head, his name as its mark in the middle
-    (the client's logo takes this place once he sends them), his line and "Case Study öffnen" at its foot. Nothing in
-    it moves but the lift on hover.
+    Round 7: the poster is one column. 2026-12-11: the project's picture fills its upper part, with his industry line
+    on it as a chip; his name, his line and "Case Study öffnen" sit below. The picture takes whatever height the poster
+    has over the text, so the staggered wall (poster-layout.ts) keeps its heights. Nothing moves but the lift and the
+    picture's slow zoom on hover.
   */
   .uc-card {
     position: relative;
@@ -266,7 +267,6 @@
     height: 100%;
     overflow: hidden;
     border-radius: 18px;
-    padding: 13px 14px 14px;
     background:
       radial-gradient(120% 70% at 100% 0%, rgb(26 111 224 / 0.24), rgb(26 111 224 / 0) 60%),
       linear-gradient(172deg, #0c2658 0%, #08193f 55%, #061331 100%);
@@ -280,7 +280,6 @@
   @media (min-width: 768px) {
     .uc-card {
       border-radius: 24px;
-      padding: 22px 24px 20px;
     }
   }
   .uc-card::after {
@@ -299,37 +298,52 @@
     outline: 2px solid var(--color-sky);
     outline-offset: 4px;
   }
-  .uc-card-head {
+  .uc-card-media {
     position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
+    flex: 1 1 auto;
+    min-height: 96px;
+    overflow: hidden;
+    background: #081a40;
   }
-  .uc-card-head .num {
-    font-size: 13px;
-    line-height: 1.4;
-    color: rgb(241 241 238 / 0.72);
+  .uc-card-img {
+    object-fit: cover;
+    transition: scale 1.2s var(--ease-out-expo);
+  }
+  /* The picture runs into the card's colour at its foot, so the text below sits on one surface with it. */
+  .uc-card-media::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 38%;
+    background: linear-gradient(180deg, rgb(7 23 53 / 0), rgb(7 23 53 / 0.85));
+    pointer-events: none;
+  }
+  .uc-card-chip {
+    position: absolute;
+    z-index: 1;
+    top: 14px;
+    left: 14px;
+    max-width: calc(100% - 28px);
+    align-items: center;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    line-height: 1.3;
+    color: rgb(241 241 238 / 0.92);
+    background: rgb(4 12 30 / 0.55);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(8px);
   }
   .uc-card-tag {
-    font-size: 13px;
-    line-height: 1.45;
+    font-size: 12.5px;
+    line-height: 1.4;
     color: rgb(241 241 238 / 0.6);
   }
-  .uc-card-head .uc-card-tag {
-    max-width: 64%;
-    text-align: right;
-  }
-  .uc-card-mark {
+  .uc-card-body {
     position: relative;
     z-index: 2;
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 0;
-    padding: 10px 0 2px;
+    flex: none;
+    padding: 10px 12px 12px;
   }
   .uc-card-name {
     font-size: 18px;
@@ -339,11 +353,12 @@
     color: #fff;
     text-wrap: balance;
   }
-  .uc-card-foot {
-    position: relative;
-    z-index: 2;
-  }
   .uc-card-line {
+    margin-top: 8px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
     font-size: 15px;
     line-height: 1.55;
     color: rgb(241 241 238 / 0.72);
@@ -381,29 +396,20 @@
   .uc-card-open svg {
     transition: translate 0.35s var(--ease-out-expo);
   }
-  @media (max-width: 767px) {
-    /* On phones the number sits where the arrow is not. */
-    .uc-card-head {
-      padding-right: 34px;
-    }
-  }
   @media (min-width: 768px) {
-    .uc-card-head .num {
-      font-size: 15px;
-    }
     .uc-card-name {
-      font-size: 25px;
+      font-size: 23px;
     }
     /* Room under his line for the hairline and "Case Study öffnen". */
-    .uc-card-foot {
-      padding-bottom: 44px;
+    .uc-card-body {
+      padding: 16px 24px 64px;
     }
-    .uc-card-foot::after {
+    .uc-card-body::after {
       content: "";
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 32px;
+      left: 24px;
+      right: 24px;
+      bottom: 52px;
       height: 1px;
       background: rgb(255 255 255 / 0.1);
     }
@@ -421,7 +427,7 @@
   }
   @media (min-width: 1024px) {
     .uc-card-name {
-      font-size: 29px;
+      font-size: 26px;
     }
   }
   @media (hover: hover) and (pointer: fine) {
@@ -436,6 +442,9 @@
     }
     .uc-card:hover .uc-card-open {
       color: #fff;
+    }
+    .uc-card:hover .uc-card-img {
+      scale: 1.045;
     }
     .uc-card:hover .uc-card-open svg {
       translate: 2px -2px;
@@ -479,7 +488,106 @@
     scrollbar-color: rgb(255 255 255 / 0.18) transparent;
   }
   .uc-case-body {
-    padding: 56px 56px 64px;
+    padding: 36px 56px 64px;
+  }
+  /* 2026-12-11: the project's picture across the panel's top; a click shows it full size (.uc-zoom). */
+  .uc-case-media {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
+    background: #081a40;
+    cursor: zoom-in;
+  }
+  .uc-case-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 1.2s var(--ease-out-expo);
+  }
+  .uc-case-media::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 45%;
+    background: linear-gradient(180deg, rgb(8 27 64 / 0), rgb(9 30 70 / 0.9));
+    pointer-events: none;
+  }
+  .uc-case-media-note,
+  .uc-case-media-zoom {
+    position: absolute;
+    z-index: 1;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    color: rgb(241 241 238 / 0.85);
+    background: rgb(4 12 30 / 0.55);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(8px);
+  }
+  .uc-case-media-note {
+    left: 16px;
+    padding: 5px 10px;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .uc-case-media-zoom {
+    right: 16px;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    transition: background-color 0.25s ease;
+  }
+  .uc-case-media-zoom svg {
+    width: 16px;
+    height: 16px;
+  }
+  .uc-case-media:focus-visible {
+    outline: 2px solid var(--color-sky);
+    outline-offset: -4px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .uc-case-media:hover .uc-case-img {
+      scale: 1.03;
+    }
+    .uc-case-media:hover .uc-case-media-zoom {
+      background-color: rgb(105 191 248 / 0.3);
+    }
+  }
+  /* The picture full size, over the case view. */
+  .uc-zoom {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    padding: 64px 24px 32px;
+    background: rgb(2 6 16 / 0.96);
+    cursor: zoom-out;
+  }
+  .uc-zoom-figure {
+    display: grid;
+    gap: 14px;
+    justify-items: center;
+    width: min(100%, 1600px);
+  }
+  .uc-zoom-img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(100dvh - 150px);
+    border-radius: 16px;
+    box-shadow: 0 40px 100px -30px rgb(0 0 0 / 0.9);
+  }
+  .uc-zoom-figure figcaption {
+    font-size: 14px;
+    line-height: 1.4;
+    color: rgb(241 241 238 / 0.65);
+  }
+  .uc-zoom-close {
+    position: fixed;
   }
   .uc-case-title {
     padding-right: 40px;
@@ -608,7 +716,10 @@
       border-radius: 0;
     }
     .uc-case-body {
-      padding: 64px 20px 48px;
+      padding: 28px 20px 48px;
+    }
+    .uc-case-media {
+      aspect-ratio: 3 / 2;
     }
     .uc-case-title {
       padding-right: 0;
@@ -620,7 +731,10 @@
   }
   @media (min-width: 768px) and (max-width: 1023px) {
     .uc-case-body {
-      padding: 72px 40px 56px;
+      padding: 36px 40px 56px;
+    }
+    .uc-case-media {
+      aspect-ratio: 2 / 1;
     }
   }
 

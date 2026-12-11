@@ -16,6 +16,11 @@ export type Project = {
   tag: string;
   /** The poster's one line: his project card's first sentence, shortened only by leaving words out. */
   summary: string;
+  /**
+   * 2026-12-11: the description of the project's picture (/media/cases/<slug>.webp). The pictures are illustrative
+   * photos of each project's field, not of the client's own work, and the case view labels them so (UC_CASE.illustration).
+   */
+  imageAlt: string;
   /** The popup: PROJEKTÜBERSICHT, AUSGANGSSITUATION & HERAUSFORDERUNG, LÖSUNGSANSATZ & UMSETZUNGSSCHWERPUNKTE. */
   overview: string;
   challenge: string;
@@ -68,6 +73,9 @@ export const UC_CASE = {
   contact: "Anfrage stellen",
   /** Not his: the close button's accessible name (the button shows only a cross). */
   close: "Schließen",
+  /** 2026-12-11: the caption under the picture (an illustrative photo), and the button that shows it full size. */
+  illustration: "Symbolbild",
+  enlarge: "Bild vergrößern",
 };
 
 export const UC_ITEMS: Project[] = [
@@ -77,6 +85,7 @@ export const UC_ITEMS: Project[] = [
     name: "Mega Screen",
     short: "Mega Screen",
     tag: "LED-Displays · Eventlösungen",
+    imageAlt: "Große LED-Videowand bei einer Abendveranstaltung, im Vordergrund ein Techniker am Steuerpult",
     summary: "Eine digitale Lösung für die professionelle Präsentation von LED-Display- und Eventangeboten.",
     overview:
       "Die Herausforderung bestand darin, komplexe LED-Display- und Eventlösungen übersichtlich und verständlich zu präsentieren. Unterschiedliche Leistungen und Einsatzbereiche sollten klar strukturiert werden, damit Interessenten schnell die passende Lösung finden und gezielt zur Kontaktaufnahme geführt werden.",
@@ -90,6 +99,7 @@ export const UC_ITEMS: Project[] = [
     name: "WrapWerk Academy",
     short: "WrapWerk Academy",
     tag: "Fahrzeugfolierung · Window Tinting",
+    imageAlt: "Ein Folierer bringt dunkelblaue Folie auf einen Kotflügel auf, Schulungsteilnehmer schauen zu",
     summary: "Eine moderne digitale Plattform, die Fachwissen, Dienstleistungen und Weiterbildungsangebote rund um Fahrzeugfolierung präsentiert.",
     overview:
       "Eine moderne digitale Lern- und Serviceplattform für die WrapWerk Academy, die Fachwissen, Schulungen und professionelle Dienstleistungen rund um Fahrzeugfolierung und Scheibentönung übersichtlich an einem Ort bündelt.",
@@ -103,6 +113,7 @@ export const UC_ITEMS: Project[] = [
     name: "LedBow Germany",
     short: "LedBow Germany",
     tag: "Krypto-Bildung · Investmentstrategien",
+    imageAlt: "Abendseminar: Ein Trainer erklärt einen Kursverlauf auf einem großen Bildschirm",
     summary: "Eine strukturierte digitale Präsenz für Bildungsangebote aus dem Bereich Kryptowährungen.",
     overview:
       "Eine strukturierte digitale Präsenz für Bildungsangebote aus dem Bereich Kryptowährungen. Komplexe Informationen werden verständlich aufbereitet und in eine nachvollziehbare Customer Journey integriert.",
@@ -116,6 +127,7 @@ export const UC_ITEMS: Project[] = [
     name: "Cryptotransfer",
     short: "Cryptotransfer",
     tag: "Digitale Prozesse · Nutzerführung",
+    imageAlt: "Hände halten ein Smartphone mit einem schlichten Fortschritts-Bildschirm",
     summary: "Eine strukturierte digitale Lösung für ein technologieorientiertes Geschäftsmodell.",
     overview:
       "Eine strukturierte digitale Lösung für ein technologieorientiertes Geschäftsmodell mit Fokus auf verständliche Kommunikation und klare nächste Schritte.",
@@ -129,6 +141,7 @@ export const UC_ITEMS: Project[] = [
     name: "Elysium Agency",
     short: "Elysium Agency",
     tag: "Markenauftritt · Digitale Präsenz",
+    imageAlt: "Design-Arbeitsplatz mit Markenentwürfen, Farbmustern und einem Website-Layout am Bildschirm",
     summary: "Eine moderne Marken- und Webpräsenz, die Positionierung, Nutzererlebnis und Kundenanfragen miteinander verbindet.",
     overview: "Eine moderne Marken- und Webpräsenz, die Positionierung, Nutzererlebnis und Kundenanfragen miteinander verbindet.",
     challenge: "Premium-Dienstleistungen und Kreativkompetenz sollten online überzeugend, modern und anfrageorientiert inszeniert werden.",
@@ -141,6 +154,7 @@ export const UC_ITEMS: Project[] = [
     name: "K&M Electronics",
     short: "K&M Electronics",
     tag: "Technische Leistungen · Webpräsenz",
+    imageAlt: "Werkbank eines Elektronikers: Lötarbeiten an einer Platine unter der Lupenleuchte",
     summary: "Eine übersichtliche digitale Darstellung technischer Produkte und Leistungen.",
     overview: "Eine übersichtliche digitale Darstellung technischer Produkte und Leistungen für eine verständlichere Kundenkommunikation.",
     challenge: "Komplexe technische Produktmerkmale mussten für Geschäftskunden schnell vergleichbar und verständlich aufbereitet werden.",
@@ -153,6 +167,7 @@ export const UC_ITEMS: Project[] = [
     name: "Martin Wildt – Real Estate Standing",
     short: "Martin Wildt",
     tag: "Immobilien · Positionierung",
+    imageAlt: "Moderne Villa zur blauen Stunde mit beleuchteter Glasfront",
     summary: "Eine professionelle digitale Präsentation von Immobilienkompetenz.",
     overview: "Eine professionelle digitale Präsentation von Immobilienkompetenz mit klarer Positionierung und vertrauensbildender Nutzerführung.",
     challenge: "Ein anspruchsvolles Immobilienportfolio verlangte nach einem vertrauensstiftenden und diskreten digitalen Auftritt.",

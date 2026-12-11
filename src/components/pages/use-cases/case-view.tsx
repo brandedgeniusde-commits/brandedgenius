@@ -1,12 +1,14 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import { Check, Maximize2, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useId, useRef, useSyncExternalStore } from "react";
+import Image from "next/image";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { PrimaryLink, SecondaryLink } from "@/components/system/primitives";
 import type { Project } from "@/content/pages/use-cases";
 import { useCopy } from "@/i18n/client";
+import { CASE_IMAGE, caseImage } from "./case-image";
 import { caseStore } from "./case-store";
 
 /*
@@ -21,6 +23,9 @@ import { caseStore } from "./case-store";
   gets `overflow-hidden`, which SmoothScroll reads to stop Lenis, and the panel's own scroller is marked
   `data-lenis-prevent`. It is rendered into <body> inside a `.v11` box, so the site's v11 tokens and buttons apply.
   Round 5 (DE/EN): copy by language (the portal keeps the page's language context).
+  2026-12-11: the project's picture opens the panel, across its full width, captioned "Symbolbild" (an illustrative
+  photo, case-image.ts). A click on it shows it full size over everything (the zoom view); Escape, the cross or a
+  click anywhere closes the zoom view first and the case view after it.
 */
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -64,6 +69,19 @@ function CaseDialog({ project }: { project: Project }) {
   const closer = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const close = () => caseStore.close();
+  const [zoom, setZoom] = useState(false);
+  const zoomed = useRef(false);
+  const zoomView = useRef<HTMLDivElement>(null);
+  const zoomCloser = useRef<HTMLButtonElement>(null);
+  const media = useRef<HTMLButtonElement>(null);
+  const src = caseImage(project.slug);
+
+  // The zoom view takes the focus while it is open and gives it back to the picture after.
+  useEffect(() => {
+    zoomed.current = zoom;
+    if (zoom) zoomCloser.current?.focus({ preventScroll: true });
+    else if (document.activeElement === document.body || zoomView.current?.contains(document.activeElement)) media.current?.focus({ preventScroll: true });
+  }, [zoom]);
 
   useEffect(() => {
     const body = document.body;
@@ -75,9 +93,10 @@ function CaseDialog({ project }: { project: Project }) {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        caseStore.close();
+        if (zoomed.current) setZoom(false);
+        else caseStore.close();
       } else if (event.key === "Tab") {
-        keepFocus(event, panel.current);
+        keepFocus(event, zoomed.current ? zoomView.current : panel.current);
       }
     };
     document.addEventListener("keydown", onKey);
@@ -127,6 +146,15 @@ function CaseDialog({ project }: { project: Project }) {
         </button>
 
         <div className="uc-case-scroll" data-lenis-prevent>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.08, ease: "easeOut" }}>
+            <button ref={media} type="button" onClick={() => setZoom(true)} aria-label={`${UC_CASE.enlarge}: ${project.imageAlt}`} className="uc-case-media">
+              <Image src={src} alt="" width={CASE_IMAGE.width} height={CASE_IMAGE.height} sizes="(min-width: 1024px) 780px, 100vw" priority className="uc-case-img" />
+              <span className="uc-case-media-note">{UC_CASE.illustration}</span>
+              <span aria-hidden className="uc-case-media-zoom">
+                <Maximize2 strokeWidth={1.5} />
+              </span>
+            </button>
+          </motion.div>
           <div className="uc-case-body">
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.12, ease: EASE }}>
               <h2 id={titleId} className="uc-case-title">
@@ -167,6 +195,39 @@ function CaseDialog({ project }: { project: Project }) {
           </div>
         </div>
       </motion.div>
+
+      <AnimatePresence>
+        {zoom && (
+          <motion.div
+            ref={zoomView}
+            role="dialog"
+            aria-modal="true"
+            aria-label={project.imageAlt}
+            className="uc-zoom"
+            onClick={() => setZoom(false)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
+          >
+            <button ref={zoomCloser} type="button" onClick={() => setZoom(false)} aria-label={UC_CASE.close} className="uc-case-close uc-zoom-close">
+              <X aria-hidden strokeWidth={1.5} />
+            </button>
+            <motion.figure
+              className="uc-zoom-figure"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.5, ease: EASE }}
+            >
+              <Image src={src} alt={project.imageAlt} width={CASE_IMAGE.width} height={CASE_IMAGE.height} sizes="92vw" className="uc-zoom-img" />
+              <figcaption>
+                {project.name} · {UC_CASE.illustration}
+              </figcaption>
+            </motion.figure>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

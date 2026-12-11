@@ -2,11 +2,13 @@
 
 import { ArrowUpRight } from "lucide-react";
 import { motion } from "motion/react";
+import Image from "next/image";
 import { useMemo, useState, type CSSProperties } from "react";
 import { Container, Heading, Section } from "@/components/system/primitives";
 import type { FilterId, Project } from "@/content/pages/use-cases";
 import { useCopy } from "@/i18n/client";
 import { cn } from "@/lib/utils";
+import { caseImage } from "./case-image";
 import { caseStore } from "./case-store";
 import { CaseView } from "./case-view";
 import { layoutFor, type Boxes, type Layout } from "./poster-layout";
@@ -114,16 +116,22 @@ function Poster({ project, open, boxes, order, hidden, moved }: { project: Proje
     <div className="uc-poster" style={place} data-hidden={hidden ? "" : undefined} inert={hidden}>
       {/* Once the wall has been filtered, a poster coming back is shown at once (the wall fades it in itself). */}
       <article className="uc-card" data-reveal="up" data-shown={moved ? "" : undefined}>
-        <div className="uc-card-head">
-          <span className="num">{project.number}</span>
-          <span className="uc-card-tag hidden md:block">{project.tag}</span>
+        {/* 2026-12-11: the project's picture fills the poster's upper part (it takes whatever height the poster has
+            left over the text), its industry line on it; the name, his line and "Case Study öffnen" below. */}
+        <div className="uc-card-media">
+          <Image
+            src={caseImage(project.slug)}
+            alt={project.imageAlt}
+            fill
+            sizes="(min-width: 1280px) 400px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 48vw"
+            className="uc-card-img"
+          />
+          <span className="uc-card-chip hidden md:inline-flex">{project.tag}</span>
         </div>
-        <div className="uc-card-mark">
+        <div className="uc-card-body">
           <h3 className="uc-card-name">{project.name}</h3>
-          <p className="uc-card-tag mt-1.5 md:hidden">{project.tag}</p>
-        </div>
-        <div className="uc-card-foot hidden md:block">
-          <p className="uc-card-line">{project.summary}</p>
+          <p className="uc-card-tag mt-1 md:hidden">{project.tag}</p>
+          <p className="uc-card-line hidden md:block">{project.summary}</p>
         </div>
         {/* The whole poster is this button's target (its ::after covers the card). */}
         <button
