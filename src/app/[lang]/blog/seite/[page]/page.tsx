@@ -6,7 +6,8 @@ type Props = { params: Promise<{ page: string }> };
 
 // brandedgenius.de/blog/seite/<n>/: the blog list's later pages (page 1 is /blog/ itself).
 export async function generateStaticParams({ params }: { params: { lang: string } }) {
-  const { pages } = await blogPage(1);
+  const list = await blogPage(1);
+  const pages = list.ok ? list.data.pages : 1;
   // At least one entry (Cache Components); a page that does not exist answers 404.
   return params.lang === "de" && pages > 1 ? Array.from({ length: pages - 1 }, (_, i) => ({ page: String(i + 2) })) : [{ page: "2" }];
 }

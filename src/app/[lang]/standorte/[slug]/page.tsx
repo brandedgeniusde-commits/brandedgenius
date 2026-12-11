@@ -9,7 +9,8 @@ type Props = { params: Promise<{ slug: string }> };
   its languages (/en/), and every one-segment address that is no page is answered with the 404 (next.config.ts).
 */
 export async function generateStaticParams({ params }: { params: { lang: string } }) {
-  const slugs = params.lang === "de" ? (await allCityPages()).map((c) => ({ slug: c.slug })) : [];
+  const cities = params.lang === "de" ? await allCityPages() : null;
+  const slugs = cities?.ok ? cities.data.map((c) => ({ slug: c.slug })) : [];
   // At least one entry (Cache Components); a city without a published page answers 404.
   return slugs.length ? slugs : [{ slug: "berlin" }];
 }

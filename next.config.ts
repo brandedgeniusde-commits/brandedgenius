@@ -91,10 +91,13 @@ const nextConfig: NextConfig = {
       // German folder name leads to its English address. One address per page and language.
       { source: "/de/", destination: "/", permanent: true },
       { source: `/de/:page(${GERMAN})/`, destination: "/:page/", permanent: true },
-      { source: "/de/:cat(uncategorized|wikipedia|standorte)/:slug/", destination: "/:cat/:slug/", permanent: true },
+      { source: "/de/:cat(blog|wikipedia|standorte)/:slug/", destination: "/:cat/:slug/", permanent: true },
       { source: "/de/blog/seite/:n/", destination: "/blog/seite/:n/", permanent: true },
       ...Object.entries(EN_SLUGS).map(([en, folder]) => ({ source: `/en/${folder}/`, destination: `/en/${en}/`, permanent: true })),
       ...OLD_ADDRESSES,
+      // 2026-12-11: the blog's articles moved from WordPress's /uncategorized/ to /blog/ and come from Supabase only.
+      // An old article address leads to the same slug there: the Supabase article if one is published, else the 404.
+      { source: "/uncategorized/:slug/", destination: "/blog/:slug/", permanent: true },
     ];
   },
   // Round 5 (DE/EN): the pages live in app/[lang]. The German addresses are served from /de/..., the English slugs
@@ -106,15 +109,15 @@ const nextConfig: NextConfig = {
         { source: `/:page(${GERMAN})/`, destination: "/de/:page/" },
         // 2026-11-24: the client's glossary at its old addresses (only the slugs that exist, see POST_SLUGS).
         ...postRewrites("wikipedia", POST_SLUGS.wikipedia),
-        // 2026-12-11: the blog's articles, his WordPress ones and the ones n8n publishes to Supabase, which this file
-        // cannot list. Their route renders a new slug in full before it answers (ensureStatic), so an address that is
-        // no article gets a real 404. The same for the blog's later pages and the city pages (src/content/supabase.ts).
-        { source: "/uncategorized/:slug/", destination: "/de/uncategorized/:slug/" },
+        // 2026-12-11: the blog's articles, which n8n publishes to Supabase and this file cannot list. Their route renders
+        // a new slug in full before it answers (ensureStatic), so an address that is no article gets a real 404. The
+        // same for the blog's later pages and the city pages (src/content/supabase.ts).
+        { source: "/blog/:slug/", destination: "/de/blog/:slug/" },
         { source: "/blog/seite/:n/", destination: "/de/blog/seite/:n/" },
         { source: "/standorte/:slug/", destination: "/de/standorte/:slug/" },
         // The posts and city pages are German only. An English address that is not one of the old ones redirected
         // above is no page.
-        { source: "/en/:cat(uncategorized|wikipedia|standorte)/:slug/", destination: "/404/not-found" },
+        { source: "/en/:cat(blog|wikipedia|standorte)/:slug/", destination: "/404/not-found" },
         { source: "/en/blog/seite/:n/", destination: "/404/not-found" },
         ...Object.entries(EN_SLUGS).map(([en, folder]) => ({ source: `/en/${en}/`, destination: `/en/${folder}/` })),
         // Any other one-segment address would be taken for a language by app/[lang] and end in a blank error page:

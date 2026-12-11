@@ -3,7 +3,7 @@ import { KW_FORMATS } from "@/content/pages/ki-workshop";
 import { UU_EXPERTISE, UU_PROCESS } from "@/content/pages/uber-uns";
 import { UC_ITEMS, UC_PROJECTS } from "@/content/pages/use-cases";
 import { NAV } from "@/content/site";
-import { BLOG, LEGAL, LISTS, WIKI } from "@/content/wp";
+import { LEGAL, LISTS, WIKI } from "@/content/wp";
 import { PAGES, type PageKey } from "@/i18n/config";
 import { absolute, SITE_NAME, SITE_URL, slashed } from "@/lib/seo";
 
@@ -66,7 +66,7 @@ const LLMS_TXT = [
   [
     "## Wissen",
     "",
-    link("Blog", absolute(LISTS.blog.path), `${BLOG.length} Artikel. ${LISTS.blog.description.trim()}`),
+    link("Blog", absolute(LISTS.blog.path), LISTS.blog.description.trim()),
     link("KI-Wikipedia", absolute(LISTS.wikipedia.path), `${WIKI.length} Einträge zu Begriffen der KI. ${LISTS.wikipedia.description.trim()}`),
   ].join("\n"),
   [

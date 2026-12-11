@@ -4,7 +4,7 @@ import { CtaSection } from "@/components/sections/cta";
 import { SiteShell } from "@/components/site/site-shell";
 import { Container, Heading } from "@/components/system/primitives";
 import { MarkdownBody } from "@/components/pages/wp/markdown";
-import { Crumbs } from "@/components/pages/wp/wp";
+import { Crumbs, LoadError } from "@/components/pages/wp/wp";
 import { cityPath, filledSections, getCityPage } from "@/content/supabase";
 import { getLocale } from "@/i18n/server";
 import { fullTitle, germanMetadata } from "@/lib/seo";
@@ -18,15 +18,23 @@ import { fullTitle, germanMetadata } from "@/lib/seo";
 
 export async function cityMetadata(params: Promise<{ slug: string }>): Promise<Metadata> {
   const found = await getCityPage((await params).slug);
-  if (!found) return {};
-  const { city, page } = found;
+  if (!found.ok) return { title: { absolute: fullTitle("Standorte") }, robots: { index: false } };
+  if (!found.data) return {};
+  const { city, page } = found.data;
   return germanMetadata(cityPath(city.slug), { title: fullTitle(page.seo_title ?? page.headline), description: page.seo_description ?? page.intro ?? "" });
 }
 
 export async function CityRoute({ params }: { params: Promise<{ slug: string }> }) {
   const found = await getCityPage((await params).slug);
-  if (!found || (await getLocale()) !== "de") notFound();
-  const { city, page } = found;
+  if ((found.ok && !found.data) || (await getLocale()) !== "de") notFound();
+  if (!found.ok) {
+    return (
+      <SiteShell>
+        <LoadError title="Diese Seite kann gerade nicht geladen werden." back={{ name: "Zur Startseite", path: "/" }} />
+      </SiteShell>
+    );
+  }
+  const { city, page } = found.data!;
   const place = city.state && city.state !== city.name ? `${city.name}, ${city.state}` : city.name;
   const sections = filledSections(page.sections);
   return (
