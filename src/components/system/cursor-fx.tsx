@@ -9,11 +9,15 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
     the system cursor (which always stays visible) is all there is;
   - the page's --cx / --cy follow the pointer, for the background's light and dot grid (background.tsx);
   - the main buttons (.specular-button) lean a few pixels towards the pointer while it is over them.
+  Second pass (same day, "make the cursor animation a bit more visible"): a brighter, thicker ring; a soft blue glow
+  that trails further behind; over links a light arc circles the ring; a click sends out a ripple; and over
+  something that can be dragged (data-cursor="drag", the Leistungen ring) the ring opens wide with two arrows.
   One requestAnimationFrame loop eases everything and stops itself once the ring has caught up, so nothing runs
   while the mouse rests. Touch devices and reduced motion get nothing at all (the component renders null).
 */
 
 const INTERACTIVE = "a, button, [role='button'], summary, label, select, [data-cursor='link']";
+const DRAGGABLE = "[data-cursor='drag']";
 const TEXTUAL = "input, textarea, [contenteditable='true'], iframe, [data-cursor='none']";
 const MAGNET = ".specular-button";
 const MAGNET_PULL = 0.22;
@@ -32,12 +36,14 @@ export function CursorFx() {
   const enabled = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const ring = useRef<HTMLDivElement>(null);
   const dot = useRef<HTMLDivElement>(null);
+  const glow = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!enabled) return;
     const root = document.documentElement;
     const target = { x: -100, y: -100 };
     const ringPos = { x: -100, y: -100 };
+    const glowPos = { x: -100, y: -100 };
     let frame = 0;
     let seen = false;
     let magnet: HTMLElement | null = null;
@@ -46,9 +52,12 @@ export function CursorFx() {
       frame = 0;
       ringPos.x += (target.x - ringPos.x) * 0.2;
       ringPos.y += (target.y - ringPos.y) * 0.2;
+      glowPos.x += (target.x - glowPos.x) * 0.09;
+      glowPos.y += (target.y - glowPos.y) * 0.09;
       if (ring.current) ring.current.style.translate = `${ringPos.x}px ${ringPos.y}px`;
       if (dot.current) dot.current.style.translate = `${target.x}px ${target.y}px`;
-      if (Math.abs(target.x - ringPos.x) > 0.1 || Math.abs(target.y - ringPos.y) > 0.1) frame = requestAnimationFrame(paint);
+      if (glow.current) glow.current.style.translate = `${glowPos.x}px ${glowPos.y}px`;
+      if (Math.abs(target.x - glowPos.x) > 0.1 || Math.abs(target.y - glowPos.y) > 0.1) frame = requestAnimationFrame(paint);
     };
     const wake = () => {
       if (!frame) frame = requestAnimationFrame(paint);
@@ -65,15 +74,15 @@ export function CursorFx() {
       target.y = event.clientY;
       if (!seen) {
         seen = true;
-        ringPos.x = target.x;
-        ringPos.y = target.y;
+        ringPos.x = glowPos.x = target.x;
+        ringPos.y = glowPos.y = target.y;
         root.dataset.cursor = "on";
       }
       root.style.setProperty("--cx", `${target.x}px`);
       root.style.setProperty("--cy", `${target.y}px`);
 
       const el = event.target instanceof Element ? event.target : null;
-      const state = el?.closest(TEXTUAL) ? "text" : el?.closest(INTERACTIVE) ? "link" : "idle";
+      const state = el?.closest(TEXTUAL) ? "text" : el?.closest(DRAGGABLE) ? "drag" : el?.closest(INTERACTIVE) ? "link" : "idle";
       if (ring.current && ring.current.dataset.state !== state) ring.current.dataset.state = state;
 
       const next = el?.closest<HTMLElement>(MAGNET) ?? null;
@@ -87,7 +96,17 @@ export function CursorFx() {
       }
       wake();
     };
-    const onDown = () => ring.current?.setAttribute("data-down", "");
+    const onDown = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      ring.current?.setAttribute("data-down", "");
+      // A ripple where the click lands; it removes itself when it has faded.
+      const ripple = document.createElement("div");
+      ripple.className = "cursor-ripple";
+      ripple.setAttribute("aria-hidden", "true");
+      ripple.style.translate = `${event.clientX}px ${event.clientY}px`;
+      ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+      document.body.appendChild(ripple);
+    };
     const onUp = () => ring.current?.removeAttribute("data-down");
     const onLeave = () => {
       seen = false;
@@ -115,6 +134,7 @@ export function CursorFx() {
   if (!enabled) return null;
   return (
     <>
+      <div ref={glow} aria-hidden className="cursor-glow" />
       <div ref={ring} aria-hidden className="cursor-ring" data-state="idle" />
       <div ref={dot} aria-hidden className="cursor-dot" />
     </>
