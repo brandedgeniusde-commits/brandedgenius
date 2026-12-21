@@ -2,7 +2,7 @@
 
 import { motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, type CSSProperties } from "react";
-import { Container, Heading, PrimaryLink, SecondaryLink } from "@/components/system/primitives";
+import { Container, Heading, PrimaryLink } from "@/components/system/primitives";
 import { useSectionProgress } from "@/components/system/use-section-progress";
 import type { ProjectSlug } from "@/content/pages/use-cases";
 import { useCopy } from "@/i18n/client";
@@ -11,7 +11,7 @@ import { useLive } from "./use-live";
 
 /*
   Hero (2026-11-16). His headline, centred and clear of the header, his lead (the sentence that introduces the
-  projects) and his two buttons. Behind and around it his seven project names in very large outlined type, on three
+  projects) and his button (2026-12-14: one, larger). Behind and around it his seven project names in very large outlined type, on three
   depths: far (small, faint), middle and near (huge). Each drifts slowly sideways on its own clock, and as the page
   scrolls the names part: those above the headline rise, those below sink, the sides move outwards, the near ones
   most. They fade at the screen's edges and around the text, so the first screen says "real projects" without a card.
@@ -81,6 +81,7 @@ export function UseCasesHero() {
       ref={hero}
       className="uc-hero uc-live relative isolate flex min-h-[680px] items-center overflow-hidden pt-[76px] pb-12 md:min-h-[780px] md:pt-[84px] lg:min-h-[860px]"
     >
+      <div aria-hidden className="uc-hero-aurora" />
       <div aria-hidden className="uc-names">
         {NAMES.map((name, i) => (
           <DriftingName key={name.slug} name={name} label={nameOf(name.slug)} index={i} part={part} />
@@ -93,9 +94,11 @@ export function UseCasesHero() {
           <p data-reveal="up" data-rd="2" className="t-lead mt-6 max-w-[620px] md:mt-7">
             {UC_HERO.lead}
           </p>
-          <div data-reveal="up" data-rd="3" className="mt-9 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:justify-center md:mt-10">
-            <PrimaryLink href={LINKS.contact}>{UC_HERO.primary}</PrimaryLink>
-            <SecondaryLink href="#projekte">{UC_HERO.secondary}</SecondaryLink>
+          {/* 2026-12-14 (the client: keep the first of two buttons, make it bigger): one large button with a glow. */}
+          <div data-reveal="up" data-rd="3" className="uc-cta-wrap mt-10 md:mt-12">
+            <PrimaryLink href={LINKS.contact} size="lg" className="uc-cta">
+              {UC_HERO.primary}
+            </PrimaryLink>
           </div>
         </div>
       </Container>

@@ -1,11 +1,15 @@
 "use client";
 
 import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Container, Heading } from "@/components/system/primitives";
 import { useSectionProgress } from "@/components/system/use-section-progress";
 import { useCopy } from "@/i18n/client";
 import { cn } from "@/lib/utils";
+import { tiltHandlers, useInViewLive, useLitCycle } from "./fx";
+import { GoalArt } from "./goal-art";
+
+// 2026-12-19: each goal's picture is a small product screen (goal-art.tsx), in place of the flat wireframes.
 
 /*
   Über uns, Mission. The client's heading centred, his mission sentence as the lead and the rest of his text smaller.
@@ -17,6 +21,9 @@ import { cn } from "@/lib/utils";
   point, the longer the drop). Phones: the line runs across the top with numbered points, the three labels under it.
   The geometry is measured from the box (no width assumed). Reduced motion: the line stands complete.
   Round 5 (DE/EN): copy by language.
+  2026-12-14 (the client: "more highly animated"): each goal is now a glass card with its own wireframe (a
+  workflow, a funnel, a growth chart), flipping up out of the depth as the line reaches it; a light moves from card to card on its
+  own (hover holds it there), the lit card's edge carries a running light, and a comet runs along the drawn line.
 */
 
 // The goals' places along the line, at the centres of three equal columns.
@@ -104,6 +111,10 @@ export function UberMission() {
   const areaClip = useTransform(() => (geoRef.current ? `inset(0 ${r1(Math.max(0, geoRef.current.w - head.get().x))}px 0 0)` : "inset(0 100% 0 0)"));
   const headOpacity = useTransform(() => (drawn.get() > 0.003 ? 1 : 0));
 
+  const list = useRef<HTMLOListElement>(null);
+  const { lit, setHover } = useLitCycle(GOALS.length, list);
+  const chartLive = useInViewLive(chart);
+
   return (
     <section id="mission" className="relative py-16 md:py-24">
       <Container>
@@ -114,8 +125,11 @@ export function UberMission() {
           </p>
         </div>
 
-        <div ref={chart} className="relative mt-16 md:mt-24">
-          <p className="text-[15px] leading-snug text-white/60 md:absolute md:top-0 md:left-0 md:z-[1] md:max-w-[400px] md:text-[16px]">{UU_MISSION.goalsIntro}</p>
+        <div ref={chart} data-live={chartLive || undefined} className="relative mt-16 md:mt-24">
+          {/* 2026-12-19 (the client: make this line a heading). */}
+          <h3 data-reveal="up" className="max-w-[560px] text-[26px] leading-[1.15] font-medium tracking-[-0.02em] text-balance text-white md:absolute md:top-0 md:left-0 md:z-[1] md:text-[34px] lg:text-[40px]">
+            {UU_MISSION.goalsIntro}
+          </h3>
 
           {/* The plot: the line, the area under it, the three points. */}
           <div ref={plot} aria-hidden className="relative mt-6 h-[190px] sm:h-[230px] md:mt-0 md:h-[300px] lg:h-[340px]">
@@ -151,6 +165,11 @@ export function UberMission() {
                   <GoalPoint key={GOALS[i].title} index={i} x={pt.x} y={pt.y} h={geo.h} drawn={drawn} stop={geo.stops[i]} />
                 ))}
 
+                {/* A comet running along the drawn part of the line, over and over. */}
+                <motion.div style={{ clipPath: areaClip }} className="pointer-events-none absolute inset-0">
+                  <span className="uu-runner" style={{ offsetPath: `path("${geo.d}")` }} />
+                </motion.div>
+
                 {/* The line's head. */}
                 <motion.span
                   style={{ x: headX, y: headY, opacity: headOpacity }}
@@ -161,9 +180,18 @@ export function UberMission() {
           </div>
 
           {/* The three goals: under their points on wide screens, stacked under the line on phones. */}
-          <ol role="list" className="mt-8 grid gap-6 md:mt-0 md:grid-cols-3 md:gap-0">
+          <ol ref={list} role="list" className="mt-8 grid gap-4 md:mt-0 md:grid-cols-3 md:gap-0" onPointerLeave={() => setHover(null)}>
             {GOALS.map((goal, i) => (
-              <GoalLabel key={goal.title} index={i} title={goal.title} tag={goal.tag} drawn={drawn} stop={geo?.stops[i] ?? STOPS_T[i]} />
+              <GoalLabel
+                key={goal.title}
+                index={i}
+                title={goal.title}
+                tag={goal.tag}
+                drawn={drawn}
+                stop={geo?.stops[i] ?? STOPS_T[i]}
+                lit={lit === i}
+                onHover={() => setHover(i)}
+              />
             ))}
           </ol>
         </div>
@@ -201,20 +229,54 @@ function GoalPoint({ index, x, y, h, drawn, stop }: { index: number; x: number; 
   );
 }
 
-function GoalLabel({ index, title, tag, drawn, stop }: { index: number; title: string; tag: string; drawn: MotionValue<number>; stop: number }) {
+function GoalLabel({
+  index,
+  title,
+  tag,
+  drawn,
+  stop,
+  lit,
+  onHover,
+}: {
+  index: number;
+  title: string;
+  tag: string;
+  drawn: MotionValue<number>;
+  stop: number;
+  lit: boolean;
+  onHover: () => void;
+}) {
   const on = useLit(drawn, stop);
-  const y = useTransform(() => (1 - on.get()) * 16);
+  const y = useTransform(() => (1 - on.get()) * 40);
   const opacity = useTransform(() => 0.18 + 0.82 * on.get());
+  // The card flips up out of the depth as the line reaches its point.
+  const rotateX = useTransform(() => (1 - on.get()) * 55);
+  const scale = useTransform(() => 0.9 + 0.1 * on.get());
   const numberColor = useTransform(() => (on.get() > 0.5 ? "#69bff8" : "rgb(241 241 238 / 0.45)"));
+  const tilt = useMemo(() => tiltHandlers(9), []);
   return (
-    <motion.li style={{ y, opacity }} className={cn("flex gap-4 md:flex-col md:items-center md:gap-0 md:px-6 md:pt-[56px] md:text-center")}>
-      <motion.span style={{ color: numberColor }} className="num pt-[3px] text-[15px] md:pt-0">
-        {pad(index)}
-      </motion.span>
-      <span className="min-w-0">
-        <span className="block text-[20px] leading-[1.25] font-medium tracking-[-0.015em] text-balance text-white md:mt-3 md:text-[22px] lg:text-[24px]">{title}</span>
-        <span className="mt-2 block text-[14px] text-white/55 md:text-[15px]">{tag}</span>
-      </span>
-    </motion.li>
+    <li className="[perspective:1200px] md:px-3 md:pt-[56px] lg:px-5">
+      <motion.div style={{ y, opacity, rotateX, scale }} className="h-full origin-bottom [transform-style:preserve-3d]">
+        <div
+          {...tilt}
+          onPointerEnter={(e) => {
+            if (e.pointerType === "mouse") onHover();
+          }}
+          data-lit={lit || undefined}
+          className="uu-card uu-goal group flex h-full flex-col p-4 pb-6 text-center md:px-5 md:pt-3"
+        >
+          <GoalArt index={index} className="mb-5 block h-auto w-full md:mt-3" />
+          <span className="min-w-0">
+            <motion.span style={{ color: numberColor }} className="num block text-[14px] md:text-[15px]">
+              {pad(index)}
+            </motion.span>
+            <span className="mt-1 block text-[19px] leading-[1.25] font-medium tracking-[-0.015em] text-balance text-white md:mt-2 md:text-[21px] lg:text-[23px]">{title}</span>
+            <span className={cn("mt-2 block text-[14px] transition-colors duration-500 md:text-[15px]", lit ? "text-sky" : "text-white/55")}>{tag}</span>
+          </span>
+          <span aria-hidden className="uu-glare" />
+          <span aria-hidden className="uu-beam" />
+        </div>
+      </motion.div>
+    </li>
   );
 }

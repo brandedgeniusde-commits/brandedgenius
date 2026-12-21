@@ -44,14 +44,16 @@ type Step = (typeof Site.PROCESS.steps)[number];
   Round 8 (the developer, 2026-11-25: "redo all images"): every generated step picture made again with GPT Image 2.5
   Sunburst at 2K through higgscheap (2048x1536), each screen checked for correctly spelled German. 01 and 05, which
   Roman liked, keep their scenes (the consultant showing the tablet; the developer with the project lead).
+  Round 10 (2026-12-14): the client's own six pictures for steps 1 to 5 and 7 (r10-*); step 6 (training) keeps its
+  photo. The r8-* files stay in the folder as the previous set.
 */
 const V11_IMG: Partial<Record<string, string>> = {
-  "/media/process/analyse.webp": "/media/v11/process/r8-analyse.webp",
-  "/media/process/filtern.webp": "/media/v11/process/r8-filtern.webp",
-  "/media/process/roadmap.webp": "/media/v11/process/r8-roadmap.webp",
-  "/media/process/pilot.webp": "/media/v11/process/r8-pilot.webp",
-  "/media/process/implementierung.webp": "/media/v11/process/r8-implementierung.webp",
-  "/media/process/skalierung.webp": "/media/v11/process/r8-skalierung.webp",
+  "/media/process/analyse.webp": "/media/v11/process/r10-analyse.webp",
+  "/media/process/filtern.webp": "/media/v11/process/r10-filtern.webp",
+  "/media/process/roadmap.webp": "/media/v11/process/r10-roadmap.webp",
+  "/media/process/pilot.webp": "/media/v11/process/r10-pilot.webp",
+  "/media/process/implementierung.webp": "/media/v11/process/r10-implementierung.webp",
+  "/media/process/skalierung.webp": "/media/v11/process/r10-skalierung.webp",
 };
 
 /* Every photo crops well to 4:3 from its centre except two wide ones: "filtern", whose person stands at the right edge, and "analyse", whose left consultant sits at the left edge. */

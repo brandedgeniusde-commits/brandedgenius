@@ -32,7 +32,7 @@ export const UU_MISSION = {
   accent: "zugänglich.",
   // Round 5 (Roman, 2026-11-18: "a lot of text"): the lead stays, his three-sentence paragraph under it is gone.
   lead: "Unsere Mission ist es, KI für Unternehmen jeder Größe verständlich und nutzbar zu machen.",
-  goalsIntro: "Unsere Mission basiert auf drei zentralen Zielen:",
+  goalsIntro: "Unsere Mission basiert auf drei zentralen Zielen",
   goals: [
     { title: "Geschäftsprozesse vereinfachen", tag: "Effizienz & Fokus" },
     { title: "Marketing- und Vertriebsleistung verbessern", tag: "Reichweite & Leads" },
@@ -65,7 +65,7 @@ export const UU_EXPERTISE = {
       title: "KI-Strategie und Beratung",
       tag: "Klarheit & ROI-Fokus",
       text: "Wir analysieren Ihr Unternehmen, identifizieren sinnvolle Einsatzmöglichkeiten für KI und entwickeln einen klaren Umsetzungsplan.",
-      img: "/media/pages/uber-uns/r8-strategie.webp",
+      img: "/media/pages/uber-uns/r8-strategie-orig.jpg",
     },
     {
       title: "KI-Agenten und Automatisierung",
@@ -77,7 +77,7 @@ export const UU_EXPERTISE = {
       title: "Marketing und Leadgenerierung",
       tag: "Mehr qualifizierte Anfragen",
       text: "Wir entwickeln datenbasierte Kampagnen und digitale Strategien, mit denen Unternehmen ihre Zielgruppen erreichen und qualifizierte Anfragen gewinnen.",
-      img: "/media/pages/uber-uns/r8-marketing.webp",
+      img: "/media/pages/uber-uns/r8-marketing-orig.jpg",
     },
     {
       title: "CRM- und Vertriebsautomatisierung",

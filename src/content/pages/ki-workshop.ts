@@ -42,10 +42,10 @@ export const KW_CHALLENGES = {
   text: "KI-Tools sind verfügbar, doch häufig fehlt das Wissen, wie sie sicher, produktiv und einheitlich im Unternehmen eingesetzt werden können.",
   // Round 7 (Roman's Loom of 2026-11-24: "one sentence, small one"): each line is his own, shortened by leaving words out.
   items: [
-    { title: "Unsicherheit im Team", text: "Mitarbeiter wissen nicht, welche KI-Tools sie nutzen dürfen.", img: "/media/pages/ki-workshop/r8-problem-team.webp" },
-    { title: "Tool-Chaos", text: "Anwendungen werden getestet, aber nicht in Prozesse integriert.", img: "/media/pages/ki-workshop/r8-problem-tools.webp" },
-    { title: "Fehlende Richtlinien", text: "Datenschutz und interne Regeln sind noch nicht definiert.", img: "/media/pages/ki-workshop/r8-problem-regeln.webp" },
-    { title: "Zu wenig Praxis", text: "Viele Schulungen erklären nur die Theorie.", img: "/media/pages/ki-workshop/r8-problem-praxis.webp" },
+    { title: "Unsicherheit im Team", text: "Mitarbeiter wissen nicht, welche KI-Tools sie nutzen dürfen.", img: "/media/pages/ki-workshop/r9-problem-team-orig.jpg" },
+    { title: "Tool-Chaos", text: "Anwendungen werden getestet, aber nicht in Prozesse integriert.", img: "/media/pages/ki-workshop/r9-problem-tools-orig.jpg" },
+    { title: "Fehlende Richtlinien", text: "Datenschutz und interne Regeln sind noch nicht definiert.", img: "/media/pages/ki-workshop/r9-problem-regeln-orig.jpg" },
+    { title: "Zu wenig Praxis", text: "Viele Schulungen erklären nur die Theorie.", img: "/media/pages/ki-workshop/r9-problem-praxis-orig.jpg" },
   ],
 };
 
@@ -181,9 +181,27 @@ export const KW_ACADEMY = {
 };
 
 export const KW_FAQ = {
-  title: "Alles Wichtige zu unseren",
+  title: "Alles Wichtige zu Branded Genius und unseren",
   accent: "KI-Workshops",
+  // 2026-12-21 (the client: the four general AI questions of 2026-12-19 come off; in their place two questions that
+  // introduce Branded Genius and two on how its AI services improve the customer's systems).
   items: [
+    {
+      q: "Wer ist Branded Genius?",
+      a: "Branded Genius ist eine Agentur für KI-Automatisierung unter der Leitung von Gründer Roman Tränkle. Wir entwickeln KI-Agenten, Automatisierungen und intelligente Workflows für Marketing, Vertrieb, Kundenservice und interne Prozesse.",
+    },
+    {
+      q: "Was unterscheidet Branded Genius von einer KI-Beratung?",
+      a: "Wir hören nicht beim Konzept auf. Beratung und Umsetzung kommen aus einem Team: Wir analysieren Ihre Prozesse, bauen die Lösung, binden sie an Ihre Systeme an und bleiben im direkten Austausch mit Ihrer Geschäftsführung, bis sie im Alltag läuft.",
+    },
+    {
+      q: "Wie verbessern Ihre KI-Leistungen unsere bestehenden Systeme?",
+      a: "Wir verbinden die Tools, die Sie bereits nutzen, zum Beispiel CRM, E-Mail und Kalender, sodass Daten ohne Kopieren von Hand zwischen ihnen fließen. KI-Agenten und automatisierte Workflows übernehmen dann die wiederkehrenden Schritte. Ihre Abläufe werden schneller und weniger fehleranfällig.",
+    },
+    {
+      q: "Welche KI-Leistungen helfen am meisten im Kundenkontakt und Vertrieb?",
+      a: "KI-Chatbots beantworten Anfragen auf Ihrer Website und im Support rund um die Uhr, KI-Sprachassistenten nehmen Anrufe an, rufen selbst an und vereinbaren Termine, und Marketing-Automatisierung qualifiziert Leads und fasst nach. Jede Lösung wird auf Ihr Unternehmen, Ihre Prozesse und Ihre Systeme zugeschnitten.",
+    },
     { q: "Sind Vorkenntnisse erforderlich?", a: "Nein. Die Inhalte werden an den aktuellen Wissensstand der Teilnehmer angepasst." },
     { q: "Wie lange dauert ein Workshop?", a: "Je nach Ziel kann das Format wenige Stunden, einen ganzen Tag oder mehrere Einheiten umfassen." },
     { q: "Können eigene Geschäftsprozesse behandelt werden?", a: "Ja. Konkrete Prozesse, Tools und Anwendungsfälle können in den Workshop integriert werden." },

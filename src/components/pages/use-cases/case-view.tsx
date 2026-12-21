@@ -3,9 +3,9 @@
 import { Check, Maximize2, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { PrimaryLink, SecondaryLink } from "@/components/system/primitives";
+import { PrimaryLink } from "@/components/system/primitives";
 import type { Project } from "@/content/pages/use-cases";
 import { useCopy } from "@/i18n/client";
 import { CASE_IMAGE, caseImage } from "./case-image";
@@ -75,6 +75,26 @@ function CaseDialog({ project }: { project: Project }) {
   const zoomCloser = useRef<HTMLButtonElement>(null);
   const media = useRef<HTMLButtonElement>(null);
   const src = caseImage(project.slug);
+  // 2026-12-14 (the client: "opening it make more good"): the panel flies out of the poster that opened it, turning
+  // in 3D, and goes back into it on close. Measured once, as the view opens.
+  const [from] = useState(() => {
+    const card = caseStore.opener()?.closest(".uc-card")?.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    if (!card || vw < 1024 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return { opacity: 0, x: 0, y: 40, scale: 0.96, rotateX: 0, rotateY: 0, filter: "blur(0px)" };
+    }
+    const w = Math.min(860, vw - 48);
+    return {
+      opacity: 0,
+      x: card.left + card.width / 2 - vw / 2,
+      y: card.top + card.height / 2 - vh / 2,
+      scale: Math.max(0.25, card.width / w),
+      rotateX: 14,
+      rotateY: card.left + card.width / 2 < vw / 2 ? -22 : 22,
+      filter: "blur(6px)",
+    };
+  });
 
   // The zoom view takes the focus while it is open and gives it back to the picture after.
   useEffect(() => {
@@ -115,8 +135,8 @@ function CaseDialog({ project }: { project: Project }) {
       title: UC_CASE.solution,
       body: (
         <ul role="list" className="uc-case-checks">
-          {project.solution.map((point) => (
-            <li key={point}>
+          {project.solution.map((point, i) => (
+            <li key={point} style={{ "--i": i } as CSSProperties}>
               <Check aria-hidden strokeWidth={1.75} />
               <span>{point}</span>
             </li>
@@ -128,7 +148,7 @@ function CaseDialog({ project }: { project: Project }) {
   ];
 
   return (
-    <motion.div className="uc-case" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease: "easeOut" }}>
+    <motion.div className="uc-case" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.45, delay: 0.15 } }} transition={{ duration: 0.4, ease: "easeOut" }}>
       <div aria-hidden className="uc-case-backdrop" onClick={close} />
       <motion.div
         ref={panel}
@@ -136,45 +156,82 @@ function CaseDialog({ project }: { project: Project }) {
         aria-modal="true"
         aria-labelledby={titleId}
         className="uc-case-panel"
-        initial={{ opacity: 0, y: 36, scale: 0.975 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 20, scale: 0.985 }}
-        transition={{ duration: 0.65, ease: EASE }}
+        initial={from}
+        animate={{ opacity: 1, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, filter: "blur(0px)" }}
+        exit={{ ...from, transition: { duration: 0.55, ease: [0.7, 0, 0.84, 0] } }}
+        transition={{ duration: 0.95, ease: EASE, opacity: { duration: 0.35 } }}
       >
+        <span aria-hidden className="uc-case-beam" />
         <button ref={closer} type="button" onClick={close} aria-label={UC_CASE.close} className="uc-case-close">
           <X aria-hidden strokeWidth={1.5} />
         </button>
 
         <div className="uc-case-scroll" data-lenis-prevent>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.08, ease: "easeOut" }}>
+          {/* The cinematic header: the picture drifting slowly (a camera move), graded, a light sweeping over it as
+              the view opens, and the project's name rising over its foot. A click on the picture still enlarges it. */}
+          <div className="uc-case-hero">
             <button ref={media} type="button" onClick={() => setZoom(true)} aria-label={`${UC_CASE.enlarge}: ${project.imageAlt}`} className="uc-case-media">
-              <Image src={src} alt="" width={CASE_IMAGE.width} height={CASE_IMAGE.height} sizes="(min-width: 1024px) 780px, 100vw" priority className="uc-case-img" />
-              <span className="uc-case-media-note">{UC_CASE.illustration}</span>
+              <motion.span
+                className="uc-case-media-inner"
+                initial={{ scale: 1.35, filter: "blur(10px) brightness(0.6)" }}
+                animate={{ scale: 1, filter: "blur(0px) brightness(1)" }}
+                transition={{ duration: 1.6, delay: 0.1, ease: EASE }}
+              >
+                <Image src={src} alt="" width={CASE_IMAGE.width} height={CASE_IMAGE.height} unoptimized priority className="uc-case-img" />
+              </motion.span>
+              <span aria-hidden className="uc-case-grade" />
+              <span aria-hidden className="uc-case-sweep" />
               <span aria-hidden className="uc-case-media-zoom">
                 <Maximize2 strokeWidth={1.5} />
               </span>
             </button>
-          </motion.div>
-          <div className="uc-case-body">
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.12, ease: EASE }}>
+            <div className="uc-case-head">
+              <motion.p
+                className="uc-case-meta"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.45, ease: EASE }}
+              >
+                <span className="uc-case-pill">
+                  {UC_CASE.project} {project.number}
+                </span>
+                <span className="uc-case-pill">{project.tag}</span>
+                <span className="uc-case-pill uc-case-pill-quiet">{UC_CASE.illustration}</span>
+              </motion.p>
               <h2 id={titleId} className="uc-case-title">
-                {project.name}
+                {project.name.split(" ").map((word, i) => (
+                  <Fragment key={i}>
+                    <span className="uc-case-word">
+                      <motion.span
+                        className="inline-block"
+                        initial={{ y: "110%", opacity: 0 }}
+                        animate={{ y: "0%", opacity: 1 }}
+                        transition={{ duration: 0.9, delay: 0.5 + i * 0.07, ease: EASE }}
+                      >
+                        {word}
+                      </motion.span>
+                    </span>{" "}
+                  </Fragment>
+                ))}
               </h2>
-              <p className="uc-case-meta">
-                {UC_CASE.project} {project.number} · {project.tag}
-              </p>
-            </motion.div>
+            </div>
+          </div>
+          <div className="uc-case-body">
 
             <div className="uc-case-rows">
               {rows.map((row, i) => (
                 <motion.section
                   key={row.title}
                   className="uc-case-row"
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.2 + i * 0.07, ease: EASE }}
+                  style={{ "--d": `${(0.75 + i * 0.12).toFixed(2)}s` } as CSSProperties}
+                  initial={{ opacity: 0, y: 26, filter: "blur(6px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ duration: 0.8, delay: 0.7 + i * 0.12, ease: EASE }}
                 >
-                  <h3>{row.title}</h3>
+                  <h3>
+                    <span aria-hidden className="uc-case-row-mark" />
+                    {row.title}
+                  </h3>
                   <div>{row.body}</div>
                 </motion.section>
               ))}
@@ -184,12 +241,14 @@ function CaseDialog({ project }: { project: Project }) {
               className="uc-case-cta"
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.5, ease: EASE }}
+              transition={{ duration: 0.8, delay: 1.2, ease: EASE }}
             >
               <p>{UC_CASE.question}</p>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <PrimaryLink href={LINKS.booking}>{UC_CASE.booking}</PrimaryLink>
-                <SecondaryLink href={LINKS.contact}>{UC_CASE.contact}</SecondaryLink>
+              {/* 2026-12-14: one larger button (the client: keep the first of two). */}
+              <div className="uc-cta-wrap">
+                <PrimaryLink href={LINKS.booking} size="lg" className="uc-cta">
+                  {UC_CASE.booking}
+                </PrimaryLink>
               </div>
             </motion.div>
           </div>
@@ -220,7 +279,7 @@ function CaseDialog({ project }: { project: Project }) {
               exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.5, ease: EASE }}
             >
-              <Image src={src} alt={project.imageAlt} width={CASE_IMAGE.width} height={CASE_IMAGE.height} sizes="92vw" className="uc-zoom-img" />
+              <Image src={src} alt={project.imageAlt} width={CASE_IMAGE.width} height={CASE_IMAGE.height} unoptimized className="uc-zoom-img" />
               <figcaption>
                 {project.name} · {UC_CASE.illustration}
               </figcaption>

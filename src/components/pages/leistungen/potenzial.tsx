@@ -4,6 +4,7 @@ import { useMotionValueEvent } from "motion/react";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Container, Section } from "@/components/system/primitives";
 import { useSectionProgress } from "@/components/system/use-section-progress";
+import { BenefitCards } from "@/components/v11/impact-cards";
 import { useCopy } from "@/i18n/client";
 import { keepCompounds, useReducedMotion } from "./shared";
 
@@ -11,7 +12,7 @@ import { keepCompounds, useReducedMotion } from "./shared";
   Das Potenzial: his statement, very large and centred. Its words light up from dim to full one after another while
   the statement scrolls up through the screen (scroll-linked, nothing is held), and his blue phrase fills with its
   white-to-sky colour last, the way every heading's phrase does on this site. Then his paragraph, and his four benefits
-  arriving one by one as a calm row on one thin line (no cards, no icons).
+  as 3D glass cards flying in one after another (2026-12-14; icons-3d.tsx).
 
   The scroll writes one number (--p, 0 to 1) on the heading; CSS turns it into each word's light (leistungen.css,
   "Potenzial"). Without script or with reduced motion the statement stands fully lit.
@@ -54,19 +55,13 @@ export function PotenzialSection() {
           {POTENZIAL.text}
         </p>
 
-        {/* The row: one hairline drawn left to right, the four benefits rising onto it one after another. */}
-        <div className="relative mt-16 md:mt-24">
-          <span aria-hidden data-reveal="rule" className="ls-benefit-rule absolute inset-x-0 top-0 hidden h-px md:block" />
-          <ul role="list" data-reveal-group className="ls-benefits grid gap-y-9 md:grid-cols-4 md:gap-x-10 lg:gap-x-14">
-            {POTENZIAL.benefits.map((benefit) => (
-              <li key={benefit.title} className="relative pt-6 md:pt-8">
-                <span aria-hidden className="ls-benefit-mark" />
-                <h3 className="text-[19px] leading-[1.3] font-medium tracking-[-0.01em] text-balance text-white md:text-[20px]">{benefit.title}</h3>
-                <p className="mt-2.5 max-w-[340px] text-[15px] leading-[1.6] text-white/62">{benefit.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {/* 2026-12-14: the four benefits as the homepage's 3D glass cards (fly-in, tag, title, line); 2026-12-15 a flat wireframe per benefit in place of the 3D icon. */}
+        <BenefitCards
+          benefits={POTENZIAL.benefits.map((b) => ({ title: b.title, tag: b.tag, line: b.text }))}
+          photos={["/media/pages/leistungen/p1-automation-v6.webp", "/media/pages/leistungen/p2-reaktion-v6.webp", "/media/pages/leistungen/p3-integration-v6.webp", "/media/pages/leistungen/p4-wachstum-v6.webp"]}
+          className="mt-16 grid grid-cols-2 gap-3 sm:gap-4 md:mt-24 lg:grid-cols-4 lg:gap-5"
+          wide
+        />
       </Container>
     </Section>
   );

@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { Container, Heading } from "@/components/system/primitives";
 import { getCopy } from "@/i18n/server";
+import { BioCards } from "./bio-cards";
+import { TiltFrame } from "./fx";
 
 /*
   Über uns, the founder: an editorial spread. Roman's portrait large on the left (it opens from its foot as it comes
@@ -23,10 +25,10 @@ export async function UberFounder() {
             the photo's own 3:4 shape on every screen, so the whole picture shows (his head, both arms, the wall
             sign), with no drift zoom; on desktop it stays beside the bio while the text scrolls past (uber-uns.css).
           */}
-          <figure
-            data-reveal="photo"
-            className="uu-founder-photo frame relative aspect-[3/4] w-full shadow-[0_40px_80px_-40px_rgb(1_4_12/0.95)] lg:col-span-5"
-          >
+          {/* 2026-12-14: Roman's photo is unchanged (same image, same crop); only its frame tilts toward the pointer, a light
+              runs round its edge and a glow breathes behind it. */}
+          <TiltFrame className="uu-founder-photo lg:col-span-5" strength={4}>
+          <figure data-reveal="photo" className="frame relative aspect-[3/4] w-full shadow-[0_40px_80px_-40px_rgb(1_4_12/0.95)]">
             <Image
               src={UU_FOUNDER.photo}
               alt={UU_FOUNDER.alt}
@@ -38,6 +40,7 @@ export async function UberFounder() {
             {/* A navy grade at the foot, so the photo sits in the page's light. */}
             <span aria-hidden className="absolute inset-0 bg-[linear-gradient(0deg,rgb(4_12_30/0.55)_0%,rgb(4_12_30/0)_38%)]" />
           </figure>
+          </TiltFrame>
 
           <div className="flex flex-col lg:col-span-7 lg:col-start-6 lg:pt-6 lg:pl-10 xl:pl-14">
             {/* The heading comes first for screen readers; on screen it is the quote's byline. */}
@@ -46,17 +49,15 @@ export async function UberFounder() {
               <Heading as="h2" size="h3" title={UU_FOUNDER.name} accent={UU_FOUNDER.role} className="text-[20px] md:text-[24px]" />
             </div>
 
-            <blockquote className="order-1">
+            <blockquote className="relative order-1">
+              {/* A large quote mark, glowing, rising in behind the first line. */}
+              <span aria-hidden data-reveal="up" className="uu-quote-mark">
+                &ldquo;
+              </span>
               <Heading as="p" title={UU_FOUNDER.quoteTitle} accent={UU_FOUNDER.quoteAccent} className="uu-quote" />
             </blockquote>
 
-            <div data-reveal-group data-rd="1" className="order-3 mt-12 max-w-[440px] space-y-5 md:mt-14 lg:ml-[18%]">
-              {UU_FOUNDER.bio.map((p) => (
-                <p key={p} className="text-[15px] leading-[1.7] text-pretty text-white/62 md:text-[16px]">
-                  {p}
-                </p>
-              ))}
-            </div>
+            <BioCards paragraphs={UU_FOUNDER.bio} className="order-3 mt-12 max-w-[520px] md:mt-14 lg:ml-[12%]" />
           </div>
         </div>
       </Container>

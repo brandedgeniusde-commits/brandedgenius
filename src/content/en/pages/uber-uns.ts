@@ -33,7 +33,7 @@ export const UU_MISSION: Shape<typeof DE.UU_MISSION> = {
   title: "We make artificial intelligence",
   accent: "accessible to businesses.",
   lead: "Our mission is to make AI easy to understand and use for businesses of every size.",
-  goalsIntro: "Our mission rests on three core goals:",
+  goalsIntro: "Our mission rests on three core goals",
   goals: [
     { title: "Simplify business processes", tag: "Efficiency & focus" },
     { title: "Improve marketing and sales performance", tag: "Reach & leads" },
@@ -65,7 +65,7 @@ export const UU_EXPERTISE: Shape<typeof DE.UU_EXPERTISE> = {
       title: "AI strategy and consulting",
       tag: "Clarity & ROI focus",
       text: "We analyze your business, find the right uses for AI and build a clear implementation plan.",
-      img: "/media/pages/uber-uns/r8-strategie.webp",
+      img: "/media/pages/uber-uns/r8-strategie-orig.jpg",
     },
     {
       title: "AI agents and automation",
@@ -77,7 +77,7 @@ export const UU_EXPERTISE: Shape<typeof DE.UU_EXPERTISE> = {
       title: "Marketing and lead generation",
       tag: "More qualified inquiries",
       text: "We build data-driven campaigns and digital strategies that help businesses reach their target audience and win qualified inquiries.",
-      img: "/media/pages/uber-uns/r8-marketing.webp",
+      img: "/media/pages/uber-uns/r8-marketing-orig.jpg",
     },
     {
       title: "CRM and sales automation",

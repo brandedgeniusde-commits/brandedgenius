@@ -1,9 +1,9 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import Image from "next/image";
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Container, Heading, Section } from "@/components/system/primitives";
 import type { FilterId, Project } from "@/content/pages/use-cases";
 import { useCopy } from "@/i18n/client";
@@ -34,6 +34,8 @@ import { layoutFor, type Boxes, type Layout } from "./poster-layout";
 */
 
 const EASE = [0.16, 1, 0.3, 1] as const;
+/** The light that toured the posters by itself (2026-12-14); off since 2026-12-19, the client found the wall laggy. */
+const LIGHT_TOUR = false;
 const listFor = (items: Project[], id: FilterId) => (id === "all" ? items : items.filter((project) => project.topics.includes(id)));
 
 type State = { filter: FilterId; boxes: Layout["boxes"]; height: Layout["height"]; moved: boolean };
@@ -53,6 +55,20 @@ export function ProjectsSection() {
       const next = layoutFor(listFor(UC_ITEMS, filter));
       return { filter, boxes: { ...prev.boxes, ...next.boxes }, height: next.height, moved: true };
     });
+
+  // 2026-12-14 (the client: "more animated"): a light moves from poster to poster by itself while the wall is on
+  // screen; hovering the wall holds it (the hovered poster lights by CSS).
+  const wallRef = useRef<HTMLDivElement>(null);
+  const onScreen = useInView(wallRef, { margin: "-15% 0px" });
+  const [lit, setLit] = useState(0);
+  const [held, setHeld] = useState(false);
+  // 2026-12-19 (the client: the wall lagged): the moving light is switched off; LIGHT_TOUR brings it back.
+  useEffect(() => {
+    if (!LIGHT_TOUR || !onScreen || held || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const id = window.setInterval(() => setLit((i) => i + 1), 2600);
+    return () => window.clearInterval(id);
+  }, [onScreen, held]);
+  const litSlug = held || !LIGHT_TOUR ? null : order[lit % Math.max(1, order.length)];
 
   const wall = {
     "--uc-hp": `${state.height.p}px`,
@@ -86,10 +102,16 @@ export function ProjectsSection() {
           </div>
         </div>
 
-        <div className="uc-wall mt-8 md:mt-12 lg:mt-16" style={wall}>
+        <div
+          ref={wallRef}
+          className="uc-wall mt-8 md:mt-12 lg:mt-16"
+          style={wall}
+          onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
+          onPointerLeave={() => setHeld(false)}
+        >
           {UC_ITEMS.map((project) => {
             const at = order.indexOf(project.slug);
-            return <Poster key={project.slug} project={project} open={UC_PROJECTS.open} boxes={state.boxes[project.slug] as Boxes} order={Math.max(0, at)} hidden={at < 0} moved={state.moved} />;
+            return <Poster key={project.slug} project={project} open={UC_PROJECTS.open} boxes={state.boxes[project.slug] as Boxes} order={Math.max(0, at)} hidden={at < 0} moved={state.moved} lit={project.slug === litSlug} />;
           })}
         </div>
       </Container>
@@ -98,7 +120,7 @@ export function ProjectsSection() {
   );
 }
 
-function Poster({ project, open, boxes, order, hidden, moved }: { project: Project; open: string; boxes: Boxes; order: number; hidden: boolean; moved: boolean }) {
+function Poster({ project, open, boxes, order, hidden, moved, lit }: { project: Project; open: string; boxes: Boxes; order: number; hidden: boolean; moved: boolean; lit: boolean }) {
   const place = {
     "--pt": `${boxes.p.t}px`,
     "--ph": `${boxes.p.h}px`,
@@ -112,10 +134,19 @@ function Poster({ project, open, boxes, order, hidden, moved }: { project: Proje
     "--n": order,
   } as CSSProperties;
 
+  // 2026-12-19 (the client: the wall lagged): no tilt, parallax, glare or zoom under the pointer any more.
+
   return (
     <div className="uc-poster" style={place} data-hidden={hidden ? "" : undefined} inert={hidden}>
       {/* Once the wall has been filtered, a poster coming back is shown at once (the wall fades it in itself). */}
-      <article className="uc-card" data-reveal="up" data-shown={moved ? "" : undefined}>
+      <article
+        className="uc-card"
+        data-reveal="up"
+        data-shown={moved ? "" : undefined}
+        data-lit={lit ? "" : undefined}
+      >
+        <span aria-hidden className="uc-card-beam" />
+        <span aria-hidden className="uc-card-glare" />
         {/* 2026-12-11: the project's picture fills the poster's upper part (it takes whatever height the poster has
             left over the text), its industry line on it; the name, his line and "Case Study öffnen" below. */}
         <div className="uc-card-media">
@@ -123,9 +154,11 @@ function Poster({ project, open, boxes, order, hidden, moved }: { project: Proje
             src={caseImage(project.slug)}
             alt={project.imageAlt}
             fill
-            sizes="(min-width: 1280px) 400px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 48vw"
+            unoptimized
             className="uc-card-img"
           />
+          <span aria-hidden className="uc-card-grade" />
+          <span aria-hidden className="uc-card-sheen" />
           <span className="uc-card-chip hidden md:inline-flex">{project.tag}</span>
         </div>
         <div className="uc-card-body">

@@ -10,8 +10,7 @@ import type { CaseStudy } from "@/content/site";
 import { useCopy } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { CaseArt, hasCaseArt } from "./case-art";
-import { CountUp } from "./count";
+import { CaseStat } from "./case-stats";
 
 /*
   v11 Use Cases (the developer: the carousel "my client doesn't like at all, find some stunning layout ... super
@@ -129,35 +128,19 @@ function geoFor(): Geo {
   Kundenservice, Backoffice and CRM now carry a drawing of their system (case-art.tsx) in place of their photo, in the
   band between the label and the case. Telefonie keeps a picture (a person on a call, half human, half machine).
 */
+/*
+  2026-12-14 ("unique realistic high cinematic pics ... little text"): every card is a full photo of its own area,
+  generated for it (GPT Image 2.5 through higgscheap, night-time offices in the brand's blues), in place of the
+  round 5 drawings. Over it only a short line, one result drawn its own way (case-stats.tsx) and one small fact.
+*/
 const PHOTOS: Record<string, { src: string; position?: string }> = {
-  // Generated for this card: one half of the caller's face human, the other machine, with the live call screen beside
-  // him (round 8: GPT Image 2.5 Sunburst at 2K through higgscheap, in place of the round 5 Gemini picture).
-  telefonie: { src: "/media/v11/cases/r8-telefonie.webp" },
+  marketing: { src: "/media/v11/cases/r9-marketing.webp", position: "50% 30%" },
+  vertrieb: { src: "/media/v11/cases/r9-vertrieb.webp", position: "50% 40%" },
+  kundenservice: { src: "/media/v11/cases/r9-kundenservice.webp", position: "50% 35%" },
+  backoffice: { src: "/media/v11/cases/r9-backoffice.webp", position: "50% 45%" },
+  telefonie: { src: "/media/v11/cases/r9-telefonie.webp", position: "50% 55%" },
+  crm: { src: "/media/v11/cases/r9-crm.webp", position: "50% 40%" },
 };
-
-/** A result's figure as a share (0 to 1) and whether it is a cut ("−62%") or a gain ("+43%"). */
-function figure(value: string) {
-  const amount = Math.min(100, parseInt(value.replace(/[^0-9]/g, ""), 10) || 0) / 100;
-  return { amount, cut: /^[−-]/.test(value.trim()) };
-}
-
-function ResultBar({ value, play }: { value: string; play: boolean }) {
-  const { amount, cut } = figure(value);
-  // A gain grows from nothing to its share; a cut starts full and falls by its share.
-  const from = cut ? 1 : 0;
-  const to = cut ? 1 - amount : amount;
-  return (
-    <span aria-hidden className="relative mt-3 hidden h-[3px] overflow-hidden rounded-full bg-white/12 sm:block">
-      {cut && <span className="absolute inset-0 rounded-full border border-dashed border-white/25" />}
-      <motion.span
-        className="absolute inset-y-0 left-0 w-full origin-left rounded-full bg-sky"
-        initial={false}
-        animate={{ scaleX: play ? to : from }}
-        transition={{ duration: play ? 1.3 : 0.3, delay: play ? 0.2 : 0, ease: [0.16, 1, 0.3, 1] }}
-      />
-    </span>
-  );
-}
 
 /**
  * A card's pose from its place in the deck: r = 0 is the front, r = 1, 2 ... the slots behind it, and below 0 the card
@@ -550,20 +533,15 @@ function Card({
         <span className="v11-fan-name text-[14px] leading-none font-medium tracking-[-0.005em] text-white sm:hidden">{item.area}</span>
         <span className="v11-fan-name hidden text-[16px] leading-none font-medium tracking-[-0.005em] text-white sm:inline">{item.name}</span>
       </div>
-      {hasCaseArt(item.id) && <CaseArt id={item.id} play={on && live} />}
       <motion.div style={{ opacity: detail }} className="v11-fan-detail">
-        <p className="text-[17px] leading-[1.25] font-medium tracking-[-0.015em] text-balance text-white sm:text-[22px] lg:text-[24px]">{item.tagline}</p>
-        <ul role="list" className="mt-3.5 grid gap-2.5 sm:mt-6 sm:grid-cols-3 sm:gap-5">
-          {item.metrics.map((metric) => (
-            <li key={metric.label} className="grid grid-cols-[62px_minmax(0,1fr)] items-baseline gap-x-2.5 sm:block">
-              <p className="num text-[21px] leading-none text-white sm:text-[30px] lg:text-[36px]">
-                <CountUp value={metric.value} play={on && live} duration={1.3} delay={0.2} />
-              </p>
-              <ResultBar value={metric.value} play={on && live} />
-              <p className="text-[12.5px] leading-[1.35] text-white/70 sm:mt-2.5 sm:text-[13px]">{metric.label}</p>
-            </li>
-          ))}
-        </ul>
+        <p className="text-[18px] leading-[1.2] font-medium tracking-[-0.015em] text-balance text-white sm:text-[24px] lg:text-[26px]">{item.card.line}</p>
+        <div className="mt-3 sm:mt-5">
+          <CaseStat item={item} play={on && live} />
+        </div>
+        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/[0.08] px-3 py-1 text-[11.5px] leading-none text-white/80 ring-1 ring-white/15 backdrop-blur-sm ring-inset sm:mt-4 sm:text-[12.5px]">
+          <span aria-hidden className="size-1 rounded-full bg-sky" />
+          {item.card.chip}
+        </p>
       </motion.div>
     </motion.div>
   );

@@ -1,8 +1,8 @@
 import Script from "next/script";
-import type { CSSProperties } from "react";
 import { BorderBeam } from "@/components/ui/border-beam";
-import { Container, Heading, PrimaryLink, SecondaryLink } from "@/components/system/primitives";
+import { Container, Heading, PrimaryLink } from "@/components/system/primitives";
 import { getCopy } from "@/i18n/server";
+import { DirectLine, FormStage } from "./animated";
 
 /*
   Kontakt: his headline and line, his "Direkter Draht", and his own contact form (his LeadConnector form, the one every
@@ -23,14 +23,20 @@ import { getCopy } from "@/i18n/server";
   the other); then the form across the page under them, as wide as his form card goes (800px: wider, its white edge
   would show beside it). The logo at the head of his form is cropped off (kontakt.css). "Anfrage senden" now shows on
   every screen size and leads down to the form.
+
+  2026-12-14 (the client: "make the all pages more highly animated", one bigger button where there were two): "Erstgespräch
+  buchen" came off beside "Anfrage senden", which is larger now with a breathing glow; "Direkter Draht" is a glass panel
+  with a 3D envelope and its steps as glass cards flying in, a light moving from step to step; the form's panel swings
+  up into view with a 3D chat icon at its head, and lights while his form has the focus (animated.tsx, icons-3d.tsx).
+  The section gets an aurora behind its headline.
 */
 export async function KontaktHero() {
   const copy = await getCopy();
   const { KONTAKT_HERO: h, KONTAKT_FORM } = copy.kontakt;
-  const { LINKS } = copy.site;
   return (
     <>
       <section id="anfrage-start" className="relative pt-32 pb-14 md:pt-40 md:pb-20">
+        <div aria-hidden className="kt-hero-aurora" />
         <Container>
           <div className="grid gap-y-12 lg:grid-cols-12 lg:items-end lg:gap-x-12">
             <div className="lg:col-span-7">
@@ -38,38 +44,17 @@ export async function KontaktHero() {
               <p data-reveal="up" data-rd="2" className="t-lead mt-6 max-w-[540px]">
                 {h.text}
               </p>
-              <div data-reveal="up" data-rd="3" className="mt-9 flex flex-wrap gap-3">
-                <PrimaryLink href="#anfrage">{h.primary}</PrimaryLink>
-                <SecondaryLink href={LINKS.booking}>{h.secondary}</SecondaryLink>
+              {/* 2026-12-14 (the client: keep the first of two buttons, make it bigger): one large button, a glow
+                  breathing behind it. */}
+              <div data-reveal="up" data-rd="3" className="kt-cta-wrap mt-10">
+                <PrimaryLink href="#anfrage" size="lg" className="kt-cta">
+                  {h.primary}
+                </PrimaryLink>
               </div>
             </div>
 
-            <div data-reveal="up" data-rd="3" className="max-w-[540px] lg:col-span-5 lg:max-w-none">
-              <h2 className="text-[15px] font-medium text-white/60">{h.dialogTitle}</h2>
-              <ol role="list" className="mt-4 border-t border-white/10">
-                {h.steps.map((step, i) => (
-                  <li
-                    key={step.label}
-                    className="kt-step grid grid-cols-[36px_minmax(0,1fr)] items-baseline gap-x-3 border-b border-white/10 py-4"
-                    style={{ "--kt-i": i } as CSSProperties}
-                  >
-                    {/* 2026-12-10: plain "1" instead of the padded "01" (client feedback: too robotic). */}
-                    <span className="num text-[14px] text-sky">{i + 1}</span>
-                    <p className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                      <span className="text-[17px] leading-snug font-medium text-white">{step.label}</span>
-                      <span className="text-[15px] leading-snug text-white/55">{step.text}</span>
-                    </p>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
-                <span aria-hidden className="relative grid size-2 place-items-center">
-                  <span className="kt-ping absolute inset-0 rounded-full bg-sky" />
-                  <span className="relative size-2 rounded-full bg-sky" />
-                </span>
-                <span className="text-white/60">{h.responseLabel}</span>
-                <span className="font-medium text-white">{h.responseValue}</span>
-              </p>
+            <div className="max-w-[560px] lg:col-span-5 lg:max-w-none">
+              <DirectLine title={h.dialogTitle} steps={h.steps} responseLabel={h.responseLabel} responseValue={h.responseValue} />
             </div>
           </div>
         </Container>
@@ -80,9 +65,10 @@ export async function KontaktHero() {
           {/* His card is at most 800px wide and must fill the frame, or its white edge shows beside it (the crop hides
               the edge only at the frame's own sides): an 800px frame is a 792px crop plus the panel's 16px sides; on
               phones the panel spans the page. */}
-          <div className="kt-form-panel relative mx-auto w-full max-w-[824px] overflow-hidden rounded-[28px]">
+          <FormStage className="kt-form-panel relative mx-auto w-full max-w-[824px] overflow-hidden rounded-[28px]">
             <BorderBeam colorFrom="#69bff8" colorTo="#004ba0" duration={14} size={220} />
-            <div className="px-5 pt-7 text-center sm:px-8 sm:pt-10">
+            <BorderBeam colorFrom="#dcecff" colorTo="#69bff8" duration={14} size={160} delay={7} />
+            <div className="px-5 pt-5 text-center sm:px-8 sm:pt-8">
               <h2 id="anfrage-title" className="t-h3 text-white">
                 {h.formTitle}
               </h2>
@@ -111,7 +97,7 @@ export async function KontaktHero() {
                 />
               </div>
             </div>
-          </div>
+          </FormStage>
         </Container>
         {/* The form provider's own embed script: it sets the frame's height from the form inside it. */}
         <Script src="https://link.msgsndr.com/js/form_embed.js" strategy="lazyOnload" />

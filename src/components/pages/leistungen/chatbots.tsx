@@ -6,7 +6,7 @@ import { Container, Section } from "@/components/system/primitives";
 import type { Copy } from "@/content/copy";
 import { useCopy } from "@/i18n/client";
 import { cn } from "@/lib/utils";
-import { ServiceText, keepCompounds, useSeenOnce } from "./shared";
+import { ServiceText, keepCompounds, useSeenOnce, DemoStage } from "./shared";
 
 /*
   WhatsApp- & Telegram-Chatbots: his demo phone on the left, his text on the right. A real messenger screen in the
@@ -188,6 +188,8 @@ function ChatDemo() {
         </button>
       </div>
 
+      {/* 2026-12-19 (the client): no tilt or glare when the pointer moves over the chat's buttons. */}
+      <DemoStage radius={52} tilt={false} className="ls-stage-still w-[min(330px,100%)]">
       <div data-reveal="up" data-rd="1" className="ls-phone" data-channel={tg ? "telegram" : "whatsapp"}>
         <div className="ls-phone-screen">
           <span aria-hidden className="ls-phone-island" />
@@ -224,6 +226,7 @@ function ChatDemo() {
           </div>
         </div>
       </div>
+      </DemoStage>
     </div>
   );
 }

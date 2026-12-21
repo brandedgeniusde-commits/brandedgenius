@@ -35,10 +35,10 @@ export const POTENZIAL: Shape<typeof DE.POTENZIAL> = {
   accent: "smart processes",
   text: "Many businesses lose time to manual tasks, separate tools and repetitive communication. We find the biggest opportunities and build AI systems that handle tasks efficiently and communicate naturally.",
   benefits: [
-    { title: "Automate repetitive processes", text: "Cut manual work on recurring tasks and workflows." },
-    { title: "Respond faster", text: "Handle customer and lead requests without needless delays, in a natural tone." },
-    { title: "Connect systems", text: "Build automated workflows between the tools your team already uses." },
-    { title: "Scale efficiently", text: "Increase your operating capacity without the workload rising at the same rate." },
+    { tag: "Automation", title: "Automate repetitive processes", text: "Cut manual work on recurring tasks and workflows." },
+    { tag: "Response time", title: "Respond faster", text: "Handle customer and lead requests without needless delays, in a natural tone." },
+    { tag: "Integration", title: "Connect systems", text: "Build automated workflows between the tools your team already uses." },
+    { tag: "Growth", title: "Scale efficiently", text: "Increase your operating capacity without the workload rising at the same rate." },
   ],
 };
 

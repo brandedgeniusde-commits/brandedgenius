@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import Image from "next/image";
 import { Container, Heading, PrimaryLink } from "@/components/system/primitives";
 import { getCopy } from "@/i18n/server";
+import { CtaGlow, TiltFrame } from "./fx";
 
 /*
   Hero, split. Left: his headline (the blue phrase "Produktiver arbeiten." on its own line, as on his page), his lead,
@@ -24,24 +25,34 @@ export async function KwHero() {
         <div className="grid gap-y-9 lg:grid-cols-12 lg:items-center lg:gap-x-8">
           <div className="relative lg:order-2 lg:col-span-5 lg:col-start-8">
             <div aria-hidden className="kw-glow absolute -inset-x-16 -inset-y-20 -z-10 hidden lg:block" />
+            {/* 2026-12-14: an aurora and two tilted orbits behind his photo; the photo itself is unchanged. */}
+            <div aria-hidden className="kw-aurora -z-10" />
+            <div aria-hidden className="kw-orbits -z-10 hidden sm:block">
+              <span className="kw-orbit" />
+              <span className="kw-orbit kw-orbit-b" />
+            </div>
+            {/* 2026-12-19 (the client: sharper photo, no hover effect): no tilt or glare; the photo is served as it is. */}
+            <TiltFrame radius={28} className="kw-hero-tilt" still>
             <div data-reveal="photo" className="frame kw-hero-frame aspect-[5/4] sm:aspect-[16/11] lg:aspect-auto lg:h-[600px] xl:h-[640px]">
               <Image
                 src={KW_MEDIA.hero}
                 alt={KW_HERO.alt}
                 fill
                 priority
-                quality={85}
-                sizes="(min-width: 1280px) 500px, (min-width: 1024px) 40vw, calc(100vw - 40px)"
+                unoptimized
                 className="object-cover object-[50%_32%] lg:object-[46%_50%]"
               />
             </div>
-            <div data-reveal="up" data-rd="4" className="kw-hero-tag bottom-3 left-3 sm:bottom-5 sm:left-5 lg:bottom-10 lg:-left-12">
+            </TiltFrame>
+            <div className="kw-bob absolute bottom-3 left-3 z-[2] sm:bottom-5 sm:left-5 lg:bottom-10 lg:-left-12">
+            <div data-reveal="up" data-rd="4" className="kw-hero-tag relative">
               <p className="text-[14px] leading-tight font-medium text-white sm:text-[16px]">{KW_HERO.tag.name}</p>
               <p className="mt-1 text-[12.5px] leading-snug text-white/70 sm:text-[13.5px]">{KW_HERO.tag.role}</p>
               <p className="mt-2.5 flex items-center gap-2 border-t border-white/10 pt-2.5 text-[12.5px] leading-none text-white/85 sm:mt-3 sm:pt-3 sm:text-[13px]">
                 <span aria-hidden className="size-1.5 rounded-full bg-sky shadow-[0_0_10px_rgb(105_191_248/0.9)]" />
                 {KW_HERO.tag.note}
               </p>
+            </div>
             </div>
           </div>
 
@@ -65,9 +76,11 @@ export async function KwHero() {
               ))}
             </ul>
             <div data-reveal="up" data-rd="5" className="mt-10">
-              <PrimaryLink size="lg" href={LINKS.contact}>
-                {KW_HERO.cta}
-              </PrimaryLink>
+              <CtaGlow>
+                <PrimaryLink size="lg" href={LINKS.contact} className="kw-cta">
+                  {KW_HERO.cta}
+                </PrimaryLink>
+              </CtaGlow>
             </div>
           </div>
         </div>

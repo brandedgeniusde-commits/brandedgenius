@@ -39,10 +39,10 @@ export const POTENZIAL = {
   accent: "intelligente Prozesse",
   text: "Viele Unternehmen verlieren Zeit durch manuelle Aufgaben, isolierte Tools und wiederkehrende Kommunikation. Wir identifizieren die größten Potenziale und entwickeln KI-Systeme, die Aufgaben effizient übernehmen und natürlich kommunizieren.",
   benefits: [
-    { title: "Repetitive Prozesse automatisieren", text: "Reduzieren Sie manuelle Arbeit bei wiederkehrenden Aufgaben und Abläufen." },
-    { title: "Schneller reagieren", text: "Bearbeiten Sie Kunden- und Lead-Anfragen ohne unnötige Verzögerungen und in einer natürlichen Tonalität." },
-    { title: "Systeme verbinden", text: "Schaffen Sie automatisierte Workflows zwischen den Tools, die Ihr Team bereits nutzt." },
-    { title: "Effizient skalieren", text: "Steigern Sie Ihre operative Kapazität, ohne dass der Arbeitsaufwand im gleichen Verhältnis wächst." },
+    { tag: "Automatisierung", title: "Repetitive Prozesse automatisieren", text: "Reduzieren Sie manuelle Arbeit bei wiederkehrenden Aufgaben und Abläufen." },
+    { tag: "Reaktionszeit", title: "Schneller reagieren", text: "Bearbeiten Sie Kunden- und Lead-Anfragen ohne unnötige Verzögerungen und in einer natürlichen Tonalität." },
+    { tag: "Integration", title: "Systeme verbinden", text: "Schaffen Sie automatisierte Workflows zwischen den Tools, die Ihr Team bereits nutzt." },
+    { tag: "Wachstum", title: "Effizient skalieren", text: "Steigern Sie Ihre operative Kapazität, ohne dass der Arbeitsaufwand im gleichen Verhältnis wächst." },
   ],
 };
 

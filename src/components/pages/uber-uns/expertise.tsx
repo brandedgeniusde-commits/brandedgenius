@@ -1,11 +1,14 @@
 "use client";
 
-import { motion } from "motion/react";
+import { Bot, Clapperboard, Compass, Handshake, Megaphone, MonitorSmartphone, type LucideIcon } from "lucide-react";
+import { animate, motion } from "motion/react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Container, Heading } from "@/components/system/primitives";
 import { useCopy } from "@/i18n/client";
+import { useReducedMotion } from "@/components/pages/leistungen/shared";
 import { cn } from "@/lib/utils";
+import { TiltFrame } from "./fx";
 
 /*
   Über uns, Expertise. The client's six areas as large type rows, one quiet line each (number, title, his short
@@ -17,7 +20,13 @@ import { cn } from "@/lib/utils";
   the screen while the rows pass under it (sticky inside this section only; the page keeps scrolling). The rows never
   change height, so nothing jumps as the active row changes.
   Round 5 (DE/EN): copy by language.
+  2026-12-14 (the client: "more highly animated"): each row has its own icon in a glass chip that lights with it, a
+  glass plate glides to the active row, and the frame tilts toward the pointer with a light running round its edge;
+  when the active area changes, its photo swings in (a short 3D turn) under a navy grade and a sweep of light.
 */
+
+// One icon per area, in the copy's order.
+const ICONS: LucideIcon[] = [Compass, Bot, Megaphone, Handshake, MonitorSmartphone, Clapperboard];
 
 const SPRING = { type: "spring", stiffness: 150, damping: 24, mass: 0.9 } as const;
 
@@ -31,6 +40,16 @@ export function UberExpertise() {
   const [hovered, setHovered] = useState<number | null>(null);
   const [frameY, setFrameY] = useState(0);
   const active = hovered ?? scrollActive;
+  const reduced = useReducedMotion();
+  const photo = useRef<HTMLDivElement>(null);
+
+  // The active area's photo swings in with a short 3D turn.
+  useEffect(() => {
+    const el = photo.current;
+    if (!el || reduced) return undefined;
+    const run = animate(el, { rotateY: [-16, 0], scale: [0.94, 1] }, { duration: 0.9, ease: [0.16, 1, 0.3, 1] });
+    return () => run.stop();
+  }, [active, reduced]);
 
   // The row at the reading line: the middle of the screen on wide screens; on phones just under the docked frame.
   useEffect(() => {
@@ -118,25 +137,32 @@ export function UberExpertise() {
         </div>
 
         <div ref={box} className="relative mt-12 grid md:mt-20 md:grid-cols-12 md:gap-x-8" onPointerLeave={() => setHovered(null)}>
+          {/* 2026-12-19 (the client: the photos looked blurred): served as they are, without the image optimizer. */}
           {/* The floating frame: the active area's photo and paragraph. First in the markup, so on phones it can dock above the rows. */}
           <div className="uu-ex-dock relative z-[2] md:order-2 md:col-span-5 lg:col-span-4 lg:col-start-9">
-            <motion.div ref={frame} aria-hidden initial={false} animate={{ y: frameY }} transition={SPRING} className="uu-ex-frame">
-              <div className="relative aspect-[16/9] overflow-hidden rounded-[14px] md:aspect-[5/4]">
+            <motion.div ref={frame} aria-hidden initial={false} animate={{ y: frameY }} transition={SPRING}>
+              {/* 2026-12-19 (the client: no hover effect on these pictures): the frame no longer tilts or glares under the pointer. */}
+              <TiltFrame bodyClassName="uu-ex-frame" still>
+              <div className="[perspective:1000px]">
+              <div ref={photo} className="relative aspect-[16/9] overflow-hidden rounded-[14px] md:aspect-[5/4]">
                 {AREAS.map((area, i) => (
                   <Image
                     key={area.img}
                     src={area.img}
                     alt=""
                     fill
-                    quality={85}
-                    sizes="(min-width: 1280px) 400px, (min-width: 768px) 38vw, 92vw"
+                    unoptimized
                     className={cn(
                       "object-cover transition-[opacity,scale] duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
                       i === active ? "scale-100 opacity-100" : "scale-[1.06] opacity-0"
                     )}
                   />
                 ))}
+                {/* A navy grade and, on every change, one sweep of light across the photo. */}
+                <span className="uu-ex-grade" />
+                <span key={active} className="uu-ex-sheen" />
                 <span className="absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]" />
+              </div>
               </div>
               {/* All six paragraphs share one cell, so the frame never changes height while they cross. */}
               <div className="grid px-1 pt-4 pb-1 md:px-2 md:pt-5">
@@ -152,12 +178,14 @@ export function UberExpertise() {
                   </p>
                 ))}
               </div>
+              </TiltFrame>
             </motion.div>
           </div>
 
           <ol role="list" className="relative md:order-1 md:col-span-7 lg:col-span-8">
             {AREAS.map((area, i) => {
               const on = i === active;
+              const Icon = ICONS[i % ICONS.length];
               return (
                 <li
                   key={area.title}
@@ -169,6 +197,8 @@ export function UberExpertise() {
                   }}
                   className="group relative border-t border-white/[0.08] py-6 last:border-b md:py-7"
                 >
+                  {/* The glass plate behind the active row, gliding from row to row. */}
+                  {on ? <motion.span aria-hidden layoutId="uu-ex-plate" transition={SPRING} className="uu-ex-plate" /> : null}
                   {/* The lit row's rule: a sky line draws along its top. */}
                   <span
                     aria-hidden
@@ -177,9 +207,12 @@ export function UberExpertise() {
                       on ? "scale-x-100" : "scale-x-0"
                     )}
                   />
-                  <div className="flex items-baseline gap-4 md:gap-6">
+                  <div className="relative flex items-baseline gap-4 md:gap-6">
                     {/* 2026-12-10: the "01" prefix came off (client feedback: too robotic); a state dot marks the row. */}
-                    <span aria-hidden className="flex w-7 shrink-0 justify-start"><span className={cn("size-1.5 rounded-full transition-colors duration-500", on ? "bg-sky" : "bg-white/25")} /></span>
+                    {/* 2026-12-14: the dot became the area's icon in a glass chip, lit with its row. */}
+                    <span aria-hidden data-on={on || undefined} className="uu-ex-chip relative grid size-11 shrink-0 place-items-center self-center rounded-[14px] md:size-12">
+                      <Icon strokeWidth={1.6} className="size-[20px] md:size-[22px]" />
+                    </span>
                     <div className="min-w-0">
                       <h3>
                         <button

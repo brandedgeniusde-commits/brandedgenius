@@ -50,7 +50,7 @@
   background: linear-gradient(180deg, rgb(4 12 30 / 0) 55%, rgb(4 12 30 / 0.5) 100%);
 }
 .kw-hero-tag {
-  position: absolute;
+  position: relative;
   z-index: 2;
   border-radius: 16px;
   padding: 12px 14px;
@@ -156,18 +156,20 @@
 .kw-flip-photo {
   position: absolute;
   inset: 0 0 auto;
-  height: 70%;
+  height: 74%;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, #000 34%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 34%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 58%, transparent 100%);
 }
+/* 2026-12-16: the cinematic photos (r9) are dark already, so only a light sky tint over them, no top scrim. */
 .kw-flip-photo::after {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(180deg, rgb(8 28 68 / 0.66) 0%, rgb(8 28 68 / 0.12) 40%, rgb(8 28 68 / 0) 62%),
-    linear-gradient(0deg, rgb(0 75 160 / 0.2), rgb(0 75 160 / 0.2));
+  background: linear-gradient(0deg, rgb(0 75 160 / 0.08), rgb(0 75 160 / 0.08));
+}
+.kw-flip-photo img {
+  filter: brightness(1.22) contrast(1.04);
 }
 .kw-face-back > :not(.kw-flip-photo) {
   position: relative;
@@ -1039,4 +1041,896 @@
 }
 .kw-faq-q[aria-expanded="true"] .kw-faq-icon::after {
   rotate: 0deg;
+}
+
+/* ======================================================================================================
+   2026-12-14: the page's motion pass. Pointer tilt with glare, an edge light on the lit card, 3D fly-ups,
+   3D icons on glowing stages, orbits, auroras, flows along the lines. Every loop runs only while its block is
+   on screen ([data-live], set by fx.tsx) and only with motion allowed; loops move transform and opacity
+   (the edge light turns a registered angle; the line flows move a stroke offset on a few thin paths).
+   Reduced motion: everything stands complete and still.
+   ====================================================================================================== */
+
+@property --kw-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* ---------- Motion kit: tilt, glare, edge light ---------- */
+
+.kw-tilt,
+.kw-tilt-card,
+.kw-tilt-plain {
+  --rx: 0deg;
+  --ry: 0deg;
+  --lift: 0px;
+  position: relative;
+  transform: perspective(1100px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 700ms var(--kw-ease);
+}
+.kw-tilt {
+  display: block;
+}
+.kw-tilt[data-tilt],
+.kw-tilt-card[data-tilt],
+.kw-tilt-plain[data-tilt] {
+  --lift: -4px;
+  transition-duration: 140ms;
+}
+.kw-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: var(--r, 22px);
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 30%), rgb(220 236 255 / 0.18), rgb(220 236 255 / 0) 62%);
+  transition: opacity 0.45s ease;
+}
+[data-tilt] > .kw-glare {
+  opacity: 1;
+}
+.kw-beam {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: var(--r, 22px);
+  padding: 1.5px;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(
+    from var(--kw-a),
+    rgb(105 191 248 / 0) 0deg 230deg,
+    rgb(105 191 248 / 0.7) 290deg,
+    #dcecff 330deg,
+    rgb(105 191 248 / 0) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  transition: opacity 0.6s ease;
+}
+.kw-tilt > .kw-beam,
+[data-lit] > .kw-beam,
+.kw-org-root > .kw-beam {
+  opacity: 1;
+}
+@keyframes kw-beam-turn {
+  to {
+    --kw-a: 360deg;
+  }
+}
+@keyframes kw-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes kw-breathe {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+@keyframes kw-aurora {
+  0% {
+    transform: translate3d(-4%, -3%, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    transform: translate3d(4%, 3%, 0) rotate(14deg) scale(1.1);
+  }
+}
+@keyframes kw-flow {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes kw-fly-in {
+  from {
+    opacity: 0;
+    transform: perspective(1100px) translateY(90px) rotateX(-48deg) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1100px) translateY(0) rotateX(0deg) scale(1);
+  }
+}
+@keyframes kw-icon-flip {
+  from {
+    transform: perspective(400px) rotateY(-180deg) scale(0.7);
+  }
+  to {
+    transform: perspective(400px) rotateY(0deg) scale(1);
+  }
+}
+@keyframes kw-pulse-op {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* The big call to action: a breathing light behind it. */
+.kw-cta-wrap {
+  position: relative;
+  display: inline-flex;
+  isolation: isolate;
+}
+.kw-cta-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -16px -26px;
+  z-index: -1;
+  border-radius: 999px;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(105 191 248 / 0.42), rgb(26 111 224 / 0.16) 60%, rgb(26 111 224 / 0));
+  opacity: 0.6;
+}
+
+/* Auroras and orbits. */
+.kw-aurora {
+  position: absolute;
+  inset: -14% -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 34% at 28% 30%, rgb(26 111 224 / 0.34), rgb(26 111 224 / 0) 70%),
+    radial-gradient(34% 30% at 76% 72%, rgb(105 191 248 / 0.2), rgb(105 191 248 / 0) 70%);
+  will-change: transform;
+}
+.kw-orbits {
+  position: absolute;
+  inset: 0 -12%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  perspective: 1000px;
+}
+.kw-orbit {
+  --ox: 74deg;
+  --oy: -12deg;
+  position: relative;
+  grid-area: 1 / 1;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  border: 1px solid rgb(105 191 248 / 0.24);
+  transform: rotateX(var(--ox)) rotateY(var(--oy));
+}
+.kw-orbit::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #dcecff;
+  box-shadow: 0 0 14px 3px rgb(105 191 248 / 0.85);
+}
+.kw-orbit-b {
+  --ox: 70deg;
+  --oy: 18deg;
+  width: 80%;
+  border-style: dashed;
+  border-color: rgb(105 191 248 / 0.18);
+}
+.kw-orbits-trainer {
+  inset: 10% -4%;
+  z-index: 0;
+}
+
+/* ---------- Hero ---------- */
+
+.kw-hero-tilt {
+  --r: 22px;
+}
+@media (min-width: 1024px) {
+  .kw-hero-tilt {
+    --r: 28px;
+  }
+}
+
+/* ---------- Challenges ---------- */
+
+.kw-flip {
+  --r: 22px;
+}
+@media (min-width: 1024px) {
+  .kw-flip {
+    --r: 26px;
+  }
+}
+.kw-flip[data-lit] {
+  --lift: -8px;
+}
+.kw-flip .kw-flip-photo :is(img) {
+  transition: scale 1.2s var(--kw-ease);
+}
+.kw-flip[data-lit] .kw-flip-photo img {
+  scale: 1.08;
+}
+
+/* ---------- Results ---------- */
+
+.kw-ring-orbit {
+  stroke: rgb(105 191 248 / 0.22);
+  stroke-width: 1;
+  stroke-dasharray: 0.6 2.4;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+.kw-ring-comet {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition: opacity 0.8s ease;
+}
+.kw-ring[data-done] .kw-ring-comet {
+  opacity: 1;
+}
+.kw-ring-head {
+  filter: drop-shadow(0 0 6px rgb(105 191 248 / 0.95));
+}
+.kw-ring-pulse {
+  background: radial-gradient(closest-side, rgb(105 191 248 / 0.2), rgb(26 111 224 / 0.08) 60%, rgb(26 111 224 / 0));
+}
+.kw-result {
+  position: relative;
+}
+.kw-result::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px;
+  pointer-events: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgb(105 191 248 / 0.12), rgb(105 191 248 / 0.03) 55%, rgb(105 191 248 / 0));
+  opacity: 0;
+  transform: translateX(-24px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.9s var(--kw-ease);
+}
+.kw-result[data-lit]::before {
+  opacity: 1;
+  transform: none;
+}
+.kw-result-check {
+  transition:
+    box-shadow 0.45s ease,
+    background-color 0.45s ease,
+    scale 0.45s var(--kw-ease);
+}
+.kw-result[data-lit] .kw-result-check {
+  scale: 1.18;
+  box-shadow:
+    inset 0 0 0 1px rgb(105 191 248 / 0.9),
+    0 0 24px -2px rgb(105 191 248 / 0.8);
+}
+
+/* ---------- Modules ---------- */
+
+.kw-module {
+  --r: 22px;
+}
+.kw-module.kw-tilt-card {
+  transition:
+    transform 700ms var(--kw-ease),
+    background-color 0.35s ease,
+    box-shadow 0.35s ease,
+    scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.kw-module.kw-tilt-card[data-tilt] {
+  transition-duration: 140ms, 0.35s, 0.35s, 0.25s;
+}
+.kw-module[data-lit] {
+  --lift: -5px;
+}
+.kw-module[data-lit]:not([aria-pressed="true"]) {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 0 0 1px rgb(105 191 248 / 0.28),
+    0 30px 60px -30px rgb(26 116 224 / 0.6);
+}
+.kw-icon-well {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  color: var(--kw-sky);
+  background:
+    radial-gradient(80% 80% at 30% 20%, rgb(105 191 248 / 0.28), rgb(105 191 248 / 0) 70%),
+    linear-gradient(160deg, #0f3270, #091f4b);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    inset 0 0 0 1px rgb(105 191 248 / 0.35),
+    0 10px 24px -10px rgb(26 116 224 / 0.8);
+  transition:
+    color 0.35s ease,
+    background-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+.kw-icon-well svg {
+  width: 20px;
+  height: 20px;
+}
+.kw-module[data-lit] .kw-icon-well,
+.kw-module[aria-pressed="true"] .kw-icon-well {
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    inset 0 0 0 1px rgb(105 191 248 / 0.8),
+    0 0 26px -4px rgb(105 191 248 / 0.85);
+}
+
+/* ---------- Departments ---------- */
+
+.kw-org-root {
+  --r: 24px;
+}
+.kw-org-flow {
+  fill: none;
+  stroke: #dcecff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.05 0.95;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.kw-org-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  color: var(--kw-sky);
+  background: rgb(105 191 248 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(105 191 248 / 0.28);
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.kw-org-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.kw-org-node {
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.kw-org-node[aria-selected="true"] .kw-org-icon {
+  color: #041027;
+  background-color: var(--kw-sky);
+  box-shadow: 0 0 20px -2px rgb(105 191 248 / 0.9);
+}
+
+/* ---------- Formats ---------- */
+
+.kw-venn-pulse {
+  fill: #69bff8;
+  fill-opacity: 0.14;
+  opacity: 0;
+  pointer-events: none;
+}
+.kw-venn-orbit {
+  transform-box: view-box;
+  pointer-events: none;
+}
+.kw-venn-orbit-ring {
+  fill: none;
+  stroke: rgb(105 191 248 / 0.24);
+  stroke-width: 1;
+  stroke-dasharray: 2 7;
+}
+.kw-venn-orbit-dot {
+  fill: #dcecff;
+  filter: drop-shadow(0 0 5px rgb(105 191 248 / 0.95));
+}
+.kw-aurora-venn {
+  inset: 0;
+}
+.kw-panel-photo {
+  --r: 22px;
+}
+
+/* ---------- Steps ---------- */
+
+.kw-gantt-lanes {
+  overflow: hidden;
+}
+.kw-gantt-play {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.kw-gantt-play::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: linear-gradient(180deg, rgb(105 191 248 / 0), #69bff8 18%, #dcecff 50%, #69bff8 82%, rgb(105 191 248 / 0));
+  box-shadow: 0 0 16px 2px rgb(105 191 248 / 0.5);
+}
+.kw-gantt-shine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.kw-gantt-shine::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.45), rgb(255 255 255 / 0));
+  transform: translateX(-120%) skewX(-20deg);
+}
+.kw-gantt-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(105 191 248 / 0.09), rgb(105 191 248 / 0) 55%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.kw-gantt-row[data-lit]::after {
+  opacity: 1;
+}
+.kw-gantt-row[data-lit] .kw-gantt-bar {
+  filter: brightness(1.25) saturate(1.1);
+}
+.kw-gantt-row .num {
+  transition: text-shadow 0.4s ease;
+}
+.kw-gantt-row[data-lit] .num {
+  text-shadow: 0 0 14px rgb(105 191 248 / 0.9);
+}
+@media (max-width: 1023px) {
+  .kw-gantt-play::before {
+    top: 0;
+    bottom: auto;
+    right: 0;
+    width: auto;
+    height: 2px;
+    background: linear-gradient(90deg, rgb(105 191 248 / 0), #dcecff 50%, rgb(105 191 248 / 0));
+  }
+  .kw-gantt-shine::before {
+    width: 100%;
+    height: 40%;
+    bottom: auto;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.45), rgb(255 255 255 / 0));
+    transform: translateY(-120%);
+  }
+}
+.kw-avatar-ring {
+  position: absolute;
+  inset: -7px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: conic-gradient(from 0deg, rgb(105 191 248 / 0) 0deg 200deg, #69bff8 300deg, #dcecff 340deg, rgb(105 191 248 / 0) 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+}
+
+/* ---------- Trainer ---------- */
+
+.kw-skill {
+  transition:
+    box-shadow 0.45s ease,
+    background-color 0.45s ease,
+    color 0.45s ease;
+}
+.kw-skill[data-lit] {
+  color: #fff;
+  background-color: rgb(12 42 96 / 0.86);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 0 0 1px rgb(105 191 248 / 0.85),
+    0 0 30px -4px rgb(105 191 248 / 0.7);
+}
+.kw-web-flow {
+  fill: none;
+  stroke: #dcecff;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.04 0.96;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+/* ---------- Academy ---------- */
+
+.kw-academy {
+  --r: 24px;
+}
+.kw-academy-aurora {
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  background:
+    radial-gradient(28% 30% at 22% 30%, rgb(26 111 224 / 0.34), rgb(26 111 224 / 0) 70%),
+    radial-gradient(24% 26% at 78% 70%, rgb(105 191 248 / 0.16), rgb(105 191 248 / 0) 70%);
+  will-change: transform;
+}
+.kw-perk {
+  transition: color 0.4s ease;
+}
+.kw-perk[data-lit] {
+  color: #fff;
+}
+.kw-perk-dot {
+  transition:
+    scale 0.45s var(--kw-ease),
+    box-shadow 0.45s ease;
+}
+.kw-perk[data-lit] .kw-perk-dot {
+  scale: 1.9;
+  box-shadow: 0 0 12px 2px rgb(105 191 248 / 0.9);
+}
+
+/* ---------- FAQ ---------- */
+
+.kw-faq-item {
+  position: relative;
+}
+.kw-faq-item::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 18px;
+  bottom: 18px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #69bff8, #1a6fe0);
+  box-shadow: 0 0 12px rgb(105 191 248 / 0.7);
+  opacity: 0;
+  transform: scaleY(0.3);
+  transition:
+    opacity 0.4s ease,
+    transform 0.6s var(--kw-ease);
+}
+.kw-faq-item[data-open]::before {
+  opacity: 1;
+  transform: none;
+}
+@media (min-width: 768px) {
+  .kw-faq-item::before {
+    left: -22px;
+  }
+}
+.kw-faq-q::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(105 191 248 / 0), #69bff8, rgb(105 191 248 / 0));
+  transform: scaleX(0);
+  transition: transform 0.6s var(--kw-ease);
+}
+.kw-faq-q:hover::after {
+  transform: scaleX(1);
+}
+.kw-faq-icon {
+  transition:
+    box-shadow 0.3s ease,
+    background-color 0.3s ease,
+    rotate 0.5s var(--kw-ease);
+}
+.kw-faq-q[aria-expanded="true"] .kw-faq-icon {
+  rotate: 180deg;
+}
+
+/* ---------- Motion (loops only on screen; nothing here with reduced motion) ---------- */
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* 3D fly-ups for card groups (the site's reveal observer sets data-shown). */
+  .kw-fly-group[data-reveal-group][data-shown] > * {
+    animation-name: kw-fly-in;
+    animation-duration: 1100ms;
+  }
+
+  .kw-tilt[data-live] > .kw-beam,
+  [data-live] [data-lit] > .kw-beam,
+  [data-live] .kw-org-root > .kw-beam {
+    animation: kw-beam-turn 4.6s linear infinite;
+  }
+
+  .kw-cta-wrap::before {
+    animation: kw-breathe 3.6s ease-in-out infinite;
+  }
+
+
+  .kw-aurora,
+  .kw-academy-aurora {
+    animation: kw-aurora 14s ease-in-out infinite alternate;
+  }
+  .kw-orbit {
+    animation: kw-orbit 18s linear infinite;
+  }
+  .kw-orbit-b {
+    animation-duration: 26s;
+    animation-direction: reverse;
+  }
+  .kw-bob {
+    animation: kw-bob 6s ease-in-out infinite;
+  }
+  .kw-aurora-venn {
+    animation-play-state: paused;
+  }
+  [data-live] .kw-aurora-venn {
+    animation-play-state: running;
+  }
+  [data-live] .kw-orbits-trainer .kw-orbit {
+    animation-play-state: running;
+  }
+  .kw-orbits-trainer .kw-orbit {
+    animation-play-state: paused;
+  }
+
+  /* Results */
+  .kw-ring-orbit {
+    animation: kw-spin 40s linear infinite;
+    animation-play-state: paused;
+  }
+  .kw-ring[data-live] .kw-ring-orbit {
+    animation-play-state: running;
+  }
+  .kw-ring[data-live][data-done] .kw-ring-comet {
+    animation: kw-spin 3.8s linear infinite;
+  }
+  .kw-ring[data-live] .kw-ring-pulse {
+    animation: kw-breathe 3.4s ease-in-out infinite;
+  }
+
+  /* Departments */
+  [data-live] .kw-org[data-drawn] .kw-org-flow {
+    opacity: 0.85;
+    animation: kw-flow 2.8s linear calc(var(--f) * 0.42s + 1.4s) infinite backwards;
+  }
+  .kw-org-node[aria-selected="true"] .kw-org-icon {
+    animation: kw-icon-flip 700ms var(--kw-ease) both;
+  }
+
+  /* Modules */
+  .kw-module[data-lit] .kw-icon-well svg {
+    animation: kw-icon-flip 800ms var(--kw-ease) both;
+  }
+
+  /* Formats */
+  .kw-venn-orbit {
+    opacity: 0;
+    transition: opacity 1s ease 1.2s;
+  }
+  .kw-venn[data-drawn] .kw-venn-orbit {
+    opacity: 1;
+    animation: kw-spin 18s linear infinite;
+    animation-play-state: paused;
+  }
+  .kw-venn[data-drawn] .kw-venn-orbit[data-rev] {
+    animation-duration: 24s;
+    animation-direction: reverse;
+  }
+  [data-live] .kw-venn[data-drawn] .kw-venn-orbit {
+    animation-play-state: running;
+  }
+  [data-live] .kw-venn[data-drawn] .kw-venn-pulse {
+    animation: kw-pulse-op 2.6s ease-in-out infinite;
+  }
+  .kw-panel[data-on] .kw-panel-photo {
+    animation: kw-photo-in 900ms var(--kw-ease) backwards;
+  }
+
+  /* Steps */
+  .kw-gantt:not([data-on]) .kw-gantt-row {
+    opacity: 0;
+  }
+  .kw-gantt[data-on] .kw-gantt-row {
+    animation: kw-row-in 900ms var(--kw-ease) calc(var(--i) * 140ms) backwards;
+  }
+  [data-live] .kw-gantt[data-on] .kw-gantt-play {
+    opacity: 1;
+    animation: kw-play-x 6.5s linear 2s infinite backwards;
+  }
+  [data-live] .kw-gantt[data-on] .kw-gantt-shine::before {
+    animation: kw-shine 3.4s ease-in-out calc(var(--i) * 0.35s + 1.6s) infinite;
+  }
+  .kw-avatar-ring {
+    animation: kw-spin 3.4s linear infinite;
+  }
+  @media (max-width: 1023px) {
+    [data-live] .kw-gantt[data-on] .kw-gantt-play {
+      animation-name: kw-play-y;
+    }
+    [data-live] .kw-gantt[data-on] .kw-gantt-shine::before {
+      animation-name: kw-shine-y;
+    }
+  }
+
+  /* Trainer: the chips float (transform) on top of their entrance (translate, scale). */
+  .kw-stage[data-on] .kw-skill {
+    animation:
+      kw-skill-in 900ms var(--kw-ease) calc(var(--n) * 90ms + 250ms) both,
+      kw-float 5.6s ease-in-out calc(var(--n) * -0.8s) infinite;
+    animation-play-state: running, paused;
+  }
+  [data-live] .kw-stage[data-on] .kw-skill {
+    animation-play-state: running, running;
+  }
+  [data-live] .kw-stage[data-on] .kw-web-flow {
+    opacity: 0.9;
+    animation: kw-flow 5s linear 2.4s infinite backwards;
+  }
+
+  /* FAQ */
+  .kw-faq-panel[data-on] .kw-faq-a {
+    animation: kw-answer-in 600ms var(--kw-ease) 60ms both;
+  }
+}
+@keyframes kw-orbit {
+  from {
+    transform: rotateX(var(--ox)) rotateY(var(--oy)) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(var(--ox)) rotateY(var(--oy)) rotateZ(360deg);
+  }
+}
+@keyframes kw-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -9px;
+  }
+}
+@keyframes kw-photo-in {
+  from {
+    opacity: 0;
+    transform: perspective(1100px) translateX(-18px) rotateY(-16deg) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1100px) translateX(0) rotateY(0deg) scale(1);
+  }
+}
+@keyframes kw-row-in {
+  from {
+    opacity: 0;
+    transform: perspective(1000px) translateY(28px) rotateX(-38deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1000px) translateY(0) rotateX(0deg);
+  }
+}
+@keyframes kw-play-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes kw-play-y {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes kw-shine {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  55%,
+  100% {
+    transform: translateX(320%) skewX(-20deg);
+  }
+}
+@keyframes kw-shine-y {
+  0% {
+    transform: translateY(-120%);
+  }
+  55%,
+  100% {
+    transform: translateY(320%);
+  }
+}
+@keyframes kw-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes kw-answer-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.kw-face-back:has(.kw-flip-photo) {
+  justify-content: flex-end;
+}
+
+/* Taller tiles, so the photo has room above the two lines. */
+.kw-flip {
+  height: 330px;
+}
+@media (min-width: 640px) {
+  .kw-flip {
+    height: 380px;
+  }
+}
+@media (min-width: 1024px) {
+  .kw-flip {
+    height: 410px;
+  }
+}
+
+/* 2026-12-19 (the client: remove the hover effect on the challenge pictures): the tiles stay flat and the photo still. */
+.kw-flip.kw-flip-still,
+.kw-flip.kw-flip-still[data-lit] {
+  --lift: 0px;
+}
+.kw-flip.kw-flip-still .kw-flip-photo img,
+.kw-flip.kw-flip-still[data-lit] .kw-flip-photo img {
+  scale: 1;
+  transition: none;
 }

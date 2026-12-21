@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SiteShell } from "@/components/site/site-shell";
-import { CtaSection } from "@/components/sections/cta";
 import { Deferred } from "@/components/v11/deferred";
 import { HeroIntoProblem } from "@/components/v11/hero";
 import { PartnersSection } from "@/components/v11/partners";
@@ -48,7 +47,7 @@ export default function HomePage() {
       <HeroIntoProblem />
       <Suspense><Deferred id="realitaet" /></Suspense>
       <Suspense><Deferred id="unterschied" /></Suspense>
-      <Suspense><Deferred id="mehrwert" /></Suspense>
+      {/* 2026-12-19 (client): the promise section ("We bring AI to where it creates real value", mehrwert) came off the page. */}
       <Suspense><Deferred id="loesung" /></Suspense>
       <Suspense><Deferred id="system" /></Suspense>
       <Suspense><Deferred id="leistungen" /></Suspense>
@@ -59,7 +58,8 @@ export default function HomePage() {
       <Suspense><Deferred id="ki-workshop" /></Suspense>
       <Suspense><PartnersSection /></Suspense>
       <Suspense><Deferred id="kundenstimmen" /></Suspense>
-      <Suspense><CtaSection /></Suspense>
+      {/* 2026-12-14: the homepage closes on its own statement (v11 closing.tsx, no buttons); other pages keep CtaSection. */}
+      <Suspense><Deferred id="kontakt" /></Suspense>
     </SiteShell>
   );
 }

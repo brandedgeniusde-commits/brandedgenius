@@ -85,7 +85,7 @@ export const UC_ITEMS: Project[] = [
     name: "Mega Screen",
     short: "Mega Screen",
     tag: "LED-Displays · Eventlösungen",
-    imageAlt: "Konzert mit großen LED-Bildschirmen über der Bühne und Publikum im Vordergrund",
+    imageAlt: "Techniker mit Tablet in einem Konferenzsaal vor einer großen LED-Wand beim Aufbau",
     summary: "Eine digitale Lösung für die professionelle Präsentation von LED-Display- und Eventangeboten.",
     overview:
       "Die Herausforderung bestand darin, komplexe LED-Display- und Eventlösungen übersichtlich und verständlich zu präsentieren. Unterschiedliche Leistungen und Einsatzbereiche sollten klar strukturiert werden, damit Interessenten schnell die passende Lösung finden und gezielt zur Kontaktaufnahme geführt werden.",
@@ -99,7 +99,7 @@ export const UC_ITEMS: Project[] = [
     name: "WrapWerk Academy",
     short: "WrapWerk Academy",
     tag: "Fahrzeugfolierung · Window Tinting",
-    imageAlt: "Abgeklebtes Auto in einer Lackier- und Folierkabine",
+    imageAlt: "Ausbilder zeigt Teilnehmenden, wie man einen Wagen mit Folie beklebt",
     summary: "Eine moderne digitale Plattform, die Fachwissen, Dienstleistungen und Weiterbildungsangebote rund um Fahrzeugfolierung präsentiert.",
     overview:
       "Eine moderne digitale Lern- und Serviceplattform für die WrapWerk Academy, die Fachwissen, Schulungen und professionelle Dienstleistungen rund um Fahrzeugfolierung und Scheibentönung übersichtlich an einem Ort bündelt.",
@@ -113,7 +113,7 @@ export const UC_ITEMS: Project[] = [
     name: "LedBow Germany",
     short: "LedBow Germany",
     tag: "Krypto-Bildung · Investmentstrategien",
-    imageAlt: "Ein Trainer erklärt einer kleinen Gruppe am Tisch ein Thema",
+    imageAlt: "Trainer erklärt einer kleinen Gruppe ein Thema, hinter ihm ein Kursdiagramm auf dem Bildschirm",
     summary: "Eine strukturierte digitale Präsenz für Bildungsangebote aus dem Bereich Kryptowährungen.",
     overview:
       "Eine strukturierte digitale Präsenz für Bildungsangebote aus dem Bereich Kryptowährungen. Komplexe Informationen werden verständlich aufbereitet und in eine nachvollziehbare Customer Journey integriert.",
@@ -127,7 +127,7 @@ export const UC_ITEMS: Project[] = [
     name: "Cryptotransfer",
     short: "Cryptotransfer",
     tag: "Digitale Prozesse · Nutzerführung",
-    imageAlt: "Hand hält ein Smartphone über einem Tisch",
+    imageAlt: "Hände bestätigen einen Schritt in einer App auf dem Smartphone",
     summary: "Eine strukturierte digitale Lösung für ein technologieorientiertes Geschäftsmodell.",
     overview:
       "Eine strukturierte digitale Lösung für ein technologieorientiertes Geschäftsmodell mit Fokus auf verständliche Kommunikation und klare nächste Schritte.",
@@ -141,7 +141,7 @@ export const UC_ITEMS: Project[] = [
     name: "Elysium Agency",
     short: "Elysium Agency",
     tag: "Markenauftritt · Digitale Präsenz",
-    imageAlt: "Skizzenbuch mit App-Entwürfen auf einem Holzschreibtisch neben einer Tastatur",
+    imageAlt: "Zwei Designer prüfen einen Website-Entwurf im Studio",
     summary: "Eine moderne Marken- und Webpräsenz, die Positionierung, Nutzererlebnis und Kundenanfragen miteinander verbindet.",
     overview: "Eine moderne Marken- und Webpräsenz, die Positionierung, Nutzererlebnis und Kundenanfragen miteinander verbindet.",
     challenge: "Premium-Dienstleistungen und Kreativkompetenz sollten online überzeugend, modern und anfrageorientiert inszeniert werden.",
@@ -154,7 +154,7 @@ export const UC_ITEMS: Project[] = [
     name: "K&M Electronics",
     short: "K&M Electronics",
     tag: "Technische Leistungen · Webpräsenz",
-    imageAlt: "Nahaufnahme einer bestückten Leiterplatte",
+    imageAlt: "Ingenieur prüft eine Leiterplatte unter der Lupenlampe",
     summary: "Eine übersichtliche digitale Darstellung technischer Produkte und Leistungen.",
     overview: "Eine übersichtliche digitale Darstellung technischer Produkte und Leistungen für eine verständlichere Kundenkommunikation.",
     challenge: "Komplexe technische Produktmerkmale mussten für Geschäftskunden schnell vergleichbar und verständlich aufbereitet werden.",
@@ -167,7 +167,7 @@ export const UC_ITEMS: Project[] = [
     name: "Martin Wildt – Real Estate Standing",
     short: "Martin Wildt",
     tag: "Immobilien · Positionierung",
-    imageAlt: "Modernes Haus mit großen, beleuchteten Fensterfronten in der Abenddämmerung",
+    imageAlt: "Moderne Villa mit beleuchteten Fensterfronten in der Abenddämmerung",
     summary: "Eine professionelle digitale Präsentation von Immobilienkompetenz.",
     overview: "Eine professionelle digitale Präsentation von Immobilienkompetenz mit klarer Positionierung und vertrauensbildender Nutzerführung.",
     challenge: "Ein anspruchsvolles Immobilienportfolio verlangte nach einem vertrauensstiftenden und diskreten digitalen Auftritt.",
@@ -211,6 +211,16 @@ export const UC_BENEFITS = {
 export const UC_CLOSING = {
   /** His label above the block; here the name of the drawing (never shown above the headline). */
   label: "Ihr Projekt könnte das nächste sein",
+  /** 2026-12-19: the seven topics on the arc above the headline (one or two lines each), from left to right. */
+  topics: [
+    ["Digitale Präsenz"],
+    ["Automatisierung /", "Prozesse"],
+    ["Wachstum /", "Kunden gewinnen"],
+    ["Lösungen /", "Beratung"],
+    ["Automatisierung", "& Technik"],
+    ["Daten &", "Strategie"],
+    ["Business /", "Unternehmen"],
+  ] as readonly (readonly string[])[],
   title: "Lassen Sie uns aus Ihrer Herausforderung",
   accent: "eine funktionierende Lösung entwickeln.",
   text: "Ganz gleich, ob Sie Ihre digitale Präsenz modernisieren, Prozesse automatisieren oder neue Kunden gewinnen möchten: Wir analysieren Ihre Ausgangssituation und zeigen Ihnen, welche nächsten Schritte für Ihr Unternehmen sinnvoll sind.",

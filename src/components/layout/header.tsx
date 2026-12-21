@@ -2,10 +2,11 @@
 
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import Link from "next/link";
+import { saveScrollSpot } from "@/components/system/keep-scroll";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PrimaryLink, SecondaryLink } from "@/components/system/primitives";
-import { publicPath, switchPath, type Locale } from "@/i18n/config";
+import { pageOf, pathFor, publicPath, switchPath, type Locale } from "@/i18n/config";
 import { useCopy, useHref, useLocale, useWords } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "./brand-logo";
@@ -61,10 +62,53 @@ function LanguageSwitch({ className, onPick }: { className?: string; onPick?: ()
   const locale = useLocale();
   const path = publicPath(usePathname() ?? "/");
   const words = useWords(WORDS);
+  /*
+    2026-12-16 (client): the blog, the glossary, their articles, the city pages and the legal pages exist in German
+    only (their English addresses lead back to the German ones). There the other language used to lead to the home
+    page; now the reader stays where they are, and a short note says the page is German only, with a way to the
+    English home page.
+  */
+  const germanOnly = !pageOf(path);
+  const [note, setNote] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!note) return undefined;
+    const close = (event: Event) => {
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !box.current?.contains(event.target as Node)) setNote(false);
+    };
+    const timer = window.setTimeout(() => setNote(false), 6000);
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [note]);
+  const itemClass = (on: boolean) =>
+    cn(
+      "grid h-9 min-w-10 cursor-pointer place-items-center rounded-[8px] px-2 text-[13px] font-medium tracking-[0.02em] transition-colors duration-200",
+      on ? "bg-white/[0.1] text-white" : "text-ink/60 hover:text-white"
+    );
   return (
-    <div role="group" aria-label={words.language} className={cn("flex items-center rounded-[10px] border border-white/12 p-0.5", className)}>
+    <div ref={box} role="group" aria-label={words.language} className={cn("relative flex items-center rounded-[10px] border border-white/12 p-0.5", className)}>
       {LANGUAGES.map((l) => {
         const on = l.locale === locale;
+        if (!on && germanOnly) {
+          return (
+            <button
+              key={l.locale}
+              type="button"
+              lang={l.locale}
+              aria-label={l.name}
+              aria-expanded={note}
+              onClick={() => setNote((v) => !v)}
+              className={itemClass(false)}
+            >
+              {l.label}
+            </button>
+          );
+        }
         return (
           // A plain link: the other language has its own root layout, so the change is a full page load anyway, and
           // the router's prefetch of it from this layout is answered with a 404.
@@ -75,16 +119,34 @@ function LanguageSwitch({ className, onPick }: { className?: string; onPick?: ()
             lang={l.locale}
             aria-label={l.name}
             aria-current={on ? "true" : undefined}
-            onClick={onPick}
-            className={cn(
-              "grid h-9 min-w-10 cursor-pointer place-items-center rounded-[8px] px-2 text-[13px] font-medium tracking-[0.02em] transition-colors duration-200",
-              on ? "bg-white/[0.1] text-white" : "text-ink/60 hover:text-white"
-            )}
+            onClick={(event) => {
+              if (!on) saveScrollSpot(event.currentTarget.href);
+              onPick?.();
+            }}
+            className={itemClass(on)}
           >
             {l.label}
           </a>
         );
       })}
+      <AnimatePresence>
+        {note && (
+          <motion.div
+            role="status"
+            lang="en"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.25, ease: EASE }}
+            className="absolute top-[calc(100%+10px)] left-0 z-50 w-[248px] rounded-[12px] border border-white/12 bg-page/95 p-4 shadow-[0_24px_48px_-20px_rgb(0_0_0/0.85)] backdrop-blur-md text-left sm:right-0 sm:left-auto"
+          >
+            <p className="text-[14px] leading-snug text-white">This page is only available in German.</p>
+            <a href={pathFor("en", "home")} className="mt-2.5 inline-flex items-center gap-1.5 text-[13.5px] text-sky transition-colors hover:text-white">
+              Go to the English homepage <span aria-hidden>→</span>
+            </a>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

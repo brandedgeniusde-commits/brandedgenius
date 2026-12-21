@@ -1,7 +1,8 @@
 "use client";
 
-import { motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { CalendarDays, Database, Globe, Mail, Megaphone, MessageCircle, Send, Users, Webhook, Wrench, type LucideIcon } from "lucide-react";
+import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Container, Heading, Section } from "@/components/system/primitives";
 import { useCopy } from "@/i18n/client";
 import { useMedia, useOnScreen, useReducedMotion, useTabVisible } from "./shared";
@@ -25,6 +26,9 @@ import { useMedia, useOnScreen, useReducedMotion, useTabVisible } from "./shared
 /** Idle: one turn in 80 seconds. */
 const IDLE_DEG_PER_MS = 360 / 80000;
 
+/** One icon per platform, in his order (CRM, email, calendar, websites, WhatsApp, Telegram, APIs, databases, marketing, internal tools). */
+const ICONS: LucideIcon[] = [Users, Mail, CalendarDays, Globe, MessageCircle, Send, Webhook, Database, Megaphone, Wrench];
+
 const norm = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
 
 const subscribeNothing = () => () => {};
@@ -42,21 +46,9 @@ export function EcosystemSection() {
           </p>
         </div>
         <Ring />
-        <p data-reveal="up" className="ls-eco-closing mx-auto max-w-[760px] text-center">
-          {closingParts(ECOSYSTEM.closing, ECOSYSTEM.closingAccentAt)}
-        </p>
+        {/* 2026-12-19 (the client): the closing line under the ring ("The result is one connected system…") was removed. */}
       </Container>
     </Section>
-  );
-}
-
-/** His closing line, with its second half (his own line break, from word `at` on) in the brand's white-to-sky. */
-function closingParts(line: string, at: number) {
-  const words = line.split(" ");
-  return (
-    <>
-      {words.slice(0, at).join(" ")} <span className="accent">{words.slice(at).join(" ")}</span>
-    </>
   );
 }
 
@@ -72,10 +64,31 @@ function Ring() {
   const onScreen = useOnScreen(stage, "120px");
 
   const rot = useMotionValue(0);
+  /** 2026-12-14: the entrance's extra turn, spinning down to 0 as the cards fly out from the centre. */
+  const boost = useMotionValue(0);
   const radius = useMotionValue(500);
+  const entered = useRef(false);
+  const hubDepth = useTransform(() => `translateZ(${-radius.get()}px)`);
   useEffect(() => {
-    radius.set(phone ? 236 : 500);
-  }, [phone, radius]);
+    const target = phone ? 236 : 500;
+    if (entered.current || reduced) {
+      radius.set(target);
+      return undefined;
+    }
+    if (!onScreen) {
+      // Not yet seen: the cards wait folded into the centre.
+      radius.set(20);
+      boost.set(-160);
+      return undefined;
+    }
+    entered.current = true;
+    const a = animate(radius, target, { type: "spring", stiffness: 38, damping: 13, mass: 1.1 });
+    const b = animate(boost, 0, { duration: 2.2, ease: [0.16, 1, 0.3, 1] });
+    return () => {
+      a.stop();
+      b.stop();
+    };
+  }, [phone, radius, boost, onScreen, reduced]);
 
   // The idle turn: only on screen, in a visible tab and with motion allowed.
   const idle = onScreen && visible && !reduced;
@@ -105,9 +118,19 @@ function Ring() {
       {/* The edge fade sits on a wrapper, never on the element that holds the perspective. */}
       <div ref={stage} aria-hidden data-reveal="up" className="ls-ring-mask">
         <div className="ls-ring-stage">
+          {/* The hub at the ring's centre and the orbit of light on its floor. */}
+          <motion.div className="ls-ring-hub" style={{ transform: hubDepth }}>
+            <span className="ls-ring-hub-wave" />
+            <span className="ls-ring-hub-wave" style={{ animationDelay: "-1.4s" }} />
+            <span className="ls-ring-hub-core">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a small static vector mark; next/image adds nothing */}
+              <img src="/brand/mark.svg" alt="" width={721} height={454} draggable={false} />
+            </span>
+          </motion.div>
+          <span className="ls-ring-floor" />
           {mounted
             ? PLATFORMS.map((platform, i) => (
-                <RingCard key={platform.title} i={i} stepDeg={stepDeg} rot={rot} radius={radius} title={platform.title} tools={platform.tools} sync={ECOSYSTEM.sync} />
+                <RingCard key={platform.title} i={i} stepDeg={stepDeg} rot={rot} boost={boost} radius={radius} title={platform.title} tools={platform.tools} sync={ECOSYSTEM.sync} />
               ))
             : null}
         </div>
@@ -120,6 +143,7 @@ function RingCard({
   i,
   stepDeg,
   rot,
+  boost,
   radius,
   title,
   tools,
@@ -129,6 +153,7 @@ function RingCard({
   /** The angle between two cards (a full turn over the platforms). */
   stepDeg: number;
   rot: MotionValue<number>;
+  boost: MotionValue<number>;
   radius: MotionValue<number>;
   title: string;
   tools: string;
@@ -136,7 +161,7 @@ function RingCard({
   sync: string;
 }) {
   // The card's angle on the ring, 0 in front.
-  const theta = useTransform(() => norm(i * stepDeg - rot.get()));
+  const theta = useTransform(() => norm(i * stepDeg - rot.get() - boost.get()));
   /*
     A card that has turned away flips itself half a turn more and shows its back: one flat face, so no browser has to
     sort two faces in 3D (no preserve-3d, no backface-visibility), and the back is never a mirrored front.
@@ -145,7 +170,9 @@ function RingCard({
   const transform = useTransform(() => {
     const r = radius.get();
     const t = theta.get();
-    return `translateZ(${-r}px) rotateY(${t.toFixed(3)}deg) translateZ(${r}px)${facesAway(t) ? " rotateY(180deg)" : ""}`;
+    // 2026-12-14: the card passing the front steps forward and rises a little (strongest exactly in front).
+    const k = Math.max(0, Math.cos((t * Math.PI) / 180)) ** 8;
+    return `translateZ(${-r}px) rotateY(${t.toFixed(3)}deg) translateZ(${(r + k * 60).toFixed(2)}px) translateY(${(-k * 14).toFixed(2)}px)${facesAway(t) ? " rotateY(180deg)" : ""}`;
   });
   const zIndex = useTransform(() => Math.round(100 + 100 * Math.cos((theta.get() * Math.PI) / 180)));
   // Depth: the further back, the deeper the shade over the card (the card itself stays opaque).
@@ -153,28 +180,49 @@ function RingCard({
 
   // Which side shows changes only when the card passes the ring's side, so it is React state (a rare update).
   const [away, setAway] = useState(() => facesAway(theta.get()));
+  /** The card in front is "live": its rim lights, its sync runs (also React state, it changes once per card pass). */
+  const isLive = (t: number) => Math.abs(t) < stepDeg / 2;
+  const [live, setLive] = useState(() => isLive(theta.get()));
   useMotionValueEvent(theta, "change", (t) => {
     const next = facesAway(t);
     if (next !== away) setAway(next);
+    const on = isLive(t);
+    if (on !== live) setLive(on);
   });
+  const Icon = ICONS[i % ICONS.length];
 
   return (
-    <motion.div className="ls-ring-card" style={{ transform, zIndex }} data-away={away ? "" : undefined}>
+    <motion.div className="ls-ring-card" style={{ transform, zIndex }} data-away={away ? "" : undefined} data-live={live && !away ? "" : undefined}>
       {away ? (
         <div aria-hidden className="ls-ring-face ls-ring-back">
           {/* eslint-disable-next-line @next/next/no-img-element -- a small static vector mark; next/image adds nothing */}
           <img src="/brand/mark.svg" alt="" width={721} height={454} draggable={false} />
         </div>
       ) : (
-        <div className="ls-ring-face ls-ring-front">
+        <div className="ls-ring-face ls-ring-front" style={{ "--d": `${(i * -0.37).toFixed(2)}s` } as CSSProperties}>
+          <span aria-hidden className="ls-ring-sheen" />
           <div className="flex items-start justify-between gap-3">
-            <h3 className="ls-ring-title">{title}</h3>
+            <span className="flex min-w-0 items-center gap-2.5 md:gap-3">
+              <span aria-hidden className="ls-ring-icon">
+                <Icon strokeWidth={1.75} />
+              </span>
+              <h3 className="ls-ring-title">{title}</h3>
+            </span>
             <span className="ls-sync">
               <span aria-hidden className="ls-sync-dot" />
               {sync}
             </span>
           </div>
-          <p className="ls-ring-tools">{tools}</p>
+          <div>
+            <p className="ls-ring-tools">{tools}</p>
+            {/* Data flowing through the connection; in front, a sync bar filling. */}
+            <span aria-hidden className="ls-ring-flow">
+              <i />
+              <i />
+              <i />
+              <b />
+            </span>
+          </div>
         </div>
       )}
       <motion.span aria-hidden className="ls-ring-shade" style={{ opacity: shade }} />

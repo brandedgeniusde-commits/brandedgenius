@@ -328,46 +328,44 @@ body:has(.v11) {
   pointer-events: none;
 }
 
-/* ---------- Versprechen on the scroll (promise.tsx, PIN) ---------- */
+/* ---------- Versprechen cards (promise-cards.tsx) ---------- */
 
-/*
-  v1's pinned scroll story: a 320svh runway whose one-screen stage sticks while the four figures step with the
-  scroll. On every screen at least 600px tall (round 6: Roman's laptop window is about 1280x630; it used to need
-  720px on desktop). Unlayered, so it wins over the section's Tailwind padding.
-*/
-@media (min-height: 600px) {
-  .v11-promise {
-    height: 320svh;
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-  .v11-promise-stage {
-    position: sticky;
-    top: 0;
-    display: flex;
-    align-items: center;
-    height: 100svh;
-    padding-top: 80px;
-  }
+/* Each card's frame (it grows into the modal): deep navy, lit from a corner, a sky rim. */
+.v11-pc-frame {
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgb(26 111 224 / 0.32), transparent 70%),
+    radial-gradient(70% 50% at 100% 100%, rgb(105 191 248 / 0.1), transparent 70%),
+    linear-gradient(180deg, #0c2150, #071430);
+  box-shadow:
+    0 30px 70px -36px rgb(1 4 12 / 0.95),
+    inset 0 0 0 1px rgb(105 191 248 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.14);
 }
-/* Phones and tablets on the stage: a flatter card and tighter steps, so card, statement, ticks and label fit 667px. */
-@media (max-width: 1023px) and (min-height: 600px) {
-  .v11-promise-grid {
-    row-gap: 28px;
-  }
-  .v11-promise-card {
-    aspect-ratio: 16 / 10;
-  }
-  .v11-promise-steps {
-    margin-top: 24px;
-  }
-  .v11-promise-steps button {
-    height: 26px;
-  }
-  /* The section above ends closer, as v1's did before its pinned stage (the stage centres its content). */
-  .v11 #unterschied {
-    padding-bottom: 40px;
-  }
+/* Hovered: lifted (promise-cards.tsx), a deeper shadow under it, a sky rim and a glow around it. */
+.group:hover > .v11-pc-frame,
+.group:focus-visible > .v11-pc-frame {
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgb(26 111 224 / 0.5), transparent 70%),
+    radial-gradient(70% 50% at 100% 100%, rgb(105 191 248 / 0.16), transparent 70%),
+    linear-gradient(180deg, #0f2a62, #081836);
+  box-shadow:
+    0 60px 90px -36px rgb(1 4 12 / 1),
+    0 0 60px -6px rgb(26 111 224 / 0.6),
+    inset 0 0 0 1.5px rgb(105 191 248 / 0.8),
+    inset 0 1px 0 rgb(255 255 255 / 0.3);
+}
+.v11-pc-modal {
+  background:
+    radial-gradient(60% 70% at 25% 40%, rgb(26 111 224 / 0.35), transparent 70%),
+    radial-gradient(60% 60% at 100% 0%, rgb(105 191 248 / 0.12), transparent 70%),
+    linear-gradient(160deg, #0d2557, #060f26);
+}
+/* The glass panel the chart draws on. */
+.v11-pc-glass {
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 20px 40px -24px rgb(1 4 12 / 0.9);
 }
 
 /* ---------- Use Cases fan (cases.tsx) ---------- */
@@ -517,6 +515,58 @@ body:has(.v11) {
   .v11-cases-stage {
     padding-top: 76px;
     padding-bottom: 6px;
+  }
+}
+
+/* ---------- Lösung (solution.tsx) ---------- */
+
+/* The one action, larger, with a slow breathing glow behind it once it has arrived. */
+.v11 .v11-sol-cta {
+  height: 64px;
+  padding: 0 40px;
+  font-size: 18px;
+}
+@media (max-width: 639px) {
+  .v11 .v11-sol-cta {
+    height: 58px;
+    padding: 0 28px;
+    font-size: 16px;
+  }
+}
+.v11-sol-cta-wrap {
+  position: relative;
+  isolation: isolate;
+}
+.v11-sol-cta-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  z-index: -1;
+  border-radius: 18px;
+  background: radial-gradient(closest-side, rgb(105 191 248 / 0.55), rgb(26 111 224 / 0.25) 60%, transparent);
+  filter: blur(14px);
+  opacity: 0;
+}
+.v11-sol-cta-wrap[data-on]::before {
+  animation: v11-sol-glow 3.4s ease-in-out 1.6s infinite;
+}
+@keyframes v11-sol-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v11-sol-cta-wrap[data-on]::before {
+    animation: none;
+  }
+  .v11-sol-cta-wrap[data-on]::before {
+    opacity: 0.5;
   }
 }
 
@@ -927,19 +977,17 @@ body:has(.v11) {
   static strip (the photo a band, the reasons on a timer), which the developer saw as the layout broken; the stage
   fits easily there (header, heading, bars and line take under 500px).
 */
+/* 2026-12-16: held again (the client: the previous scroll method, plus each bar also filling in 10 s). */
 @media (min-height: 600px) {
   .v11-reasons {
     height: 380svh;
-    padding-top: 0;
-    padding-bottom: 0;
   }
   .v11-reasons-stage {
     position: sticky;
     top: 0;
-    display: flex;
-    align-items: center;
     height: 100svh;
     padding-top: 72px;
+    padding-bottom: 0;
   }
 }
 /* Phones on the stage: a flatter photo and tighter gaps, so heading, photo, bars and reason fit a 667px screen. */
@@ -951,4 +999,629 @@ body:has(.v11) {
   .v11-reasons-steps {
     margin-top: 16px;
   }
+}
+
+
+/* ---------- Use Cases cards, round 9 (2026-12-14): full photos, one result drawn per area (case-stats.tsx) ---------- */
+/* The photo shows through more: a light veil at the top for the strip, open middle, dark foot for the short copy. */
+.v11-fan-layer > .v11-fan-photo::after {
+  background:
+    linear-gradient(180deg, rgb(6 20 47 / 0.82) 0%, rgb(6 20 47 / 0.28) 18%, rgb(6 20 47 / 0.12) 34%, rgb(6 20 47 / 0.72) 58%, rgb(6 20 47 / 0.96) 84%),
+    linear-gradient(0deg, rgb(0 75 160 / 0.14), rgb(0 75 160 / 0.14));
+}
+.v11-fan-layer > .v11-fan-photo img {
+  transition: scale 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+  scale: 1.06;
+}
+.v11-fan-layer[data-on] > .v11-fan-photo img {
+  scale: 1;
+}
+/* Telefonie: a live voice wave (bars breathing out of step) while its card is in front. */
+.v11-case-wave > span {
+  transform-origin: 50% 50%;
+  transform: scaleY(0.25);
+  opacity: 0.45;
+  transition: transform 0.5s ease, opacity 0.5s ease;
+}
+.v11-case-wave[data-play] > span {
+  opacity: 1;
+  box-shadow: 0 0 6px rgb(105 191 248 / 0.7);
+  animation: v11-case-wave 1.1s ease-in-out infinite alternate;
+}
+@keyframes v11-case-wave {
+  from { transform: scaleY(0.3); }
+  to { transform: scaleY(1); }
+}
+/* Kundenservice: the dial's centre beats like an "online" light. */
+.v11-case-live[data-play] {
+  animation: v11-case-live 1.8s ease-out infinite;
+}
+@keyframes v11-case-live {
+  0% { box-shadow: 0 0 0 0 rgb(105 191 248 / 0.7); }
+  100% { box-shadow: 0 0 0 14px rgb(105 191 248 / 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v11-case-wave[data-play] > span,
+  .v11-case-live[data-play] {
+    animation: none;
+  }
+  .v11-case-wave[data-play] > span {
+    transform: scaleY(0.8);
+  }
+  .v11-fan-layer > .v11-fan-photo img {
+    transition: none;
+    scale: 1;
+  }
+}
+
+/* ---------- Why tiles, 2026-12-14 (why-tiles.tsx): parallax, drift, launch streaks, aurora ---------- */
+/* The picture drifts against the pointer's tilt (the shell's --px/--py, -0.5 to 0.5). */
+.v11-why-parallax {
+  translate: calc(var(--px, 0) * -22px) calc(var(--py, 0) * -22px);
+}
+/* A slow Ken Burns drift on every picture. */
+.v11-why-drift {
+  animation: v11-why-drift 16s ease-in-out infinite alternate;
+}
+@keyframes v11-why-drift {
+  from { scale: 1; translate: 0 0; }
+  to { scale: 1.07; translate: -1.5% -1% ; }
+}
+/* The tile lifts toward the reader under the pointer; the shadow deepens with it. */
+.v11-why-tilt {
+  transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+}
+@media (hover: hover) {
+  .v11-why-cell:hover .v11-why-tilt {
+    translate: 0 -6px;
+    filter: drop-shadow(0 26px 40px rgb(1 8 26 / 0.65)) drop-shadow(0 0 22px rgb(26 111 224 / 0.25));
+  }
+}
+/* The rocket tile: streaks of light rising past it. */
+.v11-why-streaks > span {
+  position: absolute;
+  bottom: -40%;
+  width: 1.5px;
+  height: 38%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgb(105 191 248 / 0), rgb(105 191 248 / 0.55));
+  animation: v11-why-streak 2.6s linear infinite;
+}
+@keyframes v11-why-streak {
+  from { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  to { transform: translateY(-380%); opacity: 0; }
+}
+/* The text tile: two slow lights wandering behind its words. */
+.v11-why-aurora {
+  background:
+    radial-gradient(40% 55% at 20% 30%, rgb(26 111 224 / 0.4), transparent 70%),
+    radial-gradient(35% 50% at 80% 75%, rgb(105 191 248 / 0.22), transparent 70%);
+  animation: v11-why-aurora 12s ease-in-out infinite alternate;
+}
+@keyframes v11-why-aurora {
+  0% { background-position: 0 0, 0 0; scale: 1; }
+  50% { background-position: 60px 30px, -50px -20px; scale: 1.08; }
+  100% { background-position: -30px 50px, 40px -40px; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v11-why-drift,
+  .v11-why-streaks > span,
+  .v11-why-aurora {
+    animation: none;
+  }
+  .v11-why-streaks {
+    display: none;
+  }
+}
+
+/* ---------- Business Impact principles, 2026-12-14 (impact-cards.tsx): the rows' small live drawings ---------- */
+.v11-pr-bars > span {
+  transform-origin: 50% 100%;
+  animation: v11-pr-bars 1.6s ease-in-out infinite alternate;
+}
+@keyframes v11-pr-bars {
+  from { scale: 1 0.45; }
+  to { scale: 1 1; }
+}
+.v11-pr-pulse {
+  animation: v11-pr-pulse 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes v11-pr-pulse {
+  0% { left: 0; opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { left: calc(100% - 10px); opacity: 0; }
+}
+.v11-pr-gauge {
+  stroke-dashoffset: 88;
+  animation: v11-pr-gauge 3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes v11-pr-gauge {
+  0% { stroke-dashoffset: 88; }
+  55%, 85% { stroke-dashoffset: 16; }
+  100% { stroke-dashoffset: 88; }
+}
+.v11-pr-gauge[data-on] {
+  filter: drop-shadow(0 0 3px #69bff8);
+}
+@media (prefers-reduced-motion: reduce) {
+  .v11-pr-bars > span,
+  .v11-pr-pulse,
+  .v11-pr-gauge {
+    animation: none;
+  }
+  .v11-pr-gauge {
+    stroke-dashoffset: 16;
+  }
+  .v11-pr-pulse {
+    display: none;
+  }
+}
+
+/* ---------- KI-Workshop formats, 2026-12-14 (workshop-formats.tsx): the open panel's life ---------- */
+/*
+  2026-12-16 (the client: "when I hover or shift to the next pic it should open with smoothness, a transition of 2-3
+  sec"; then "decrease time"): the panels glide open and closed over 1.4s on a soft in-and-out curve (it used to snap open in 0.7s on an
+  expo curve that did nearly all its moving at once); the colour, rim, shadow and text follow at the same pace.
+  A new hover mid-glide simply retargets it, so nothing jumps.
+*/
+.v11-wf {
+  --wf-glide: 1.4s;
+  --wf-ease: cubic-bezier(0.65, 0.05, 0.36, 1);
+  transition: flex-grow var(--wf-glide) var(--wf-ease);
+}
+.v11-wf-text {
+  transition:
+    opacity 0.35s ease,
+    translate 0.5s ease,
+    visibility 0s linear 0.35s;
+}
+.v11-wf[data-on] .v11-wf-text {
+  transition:
+    opacity 0.8s ease 0.6s,
+    translate 1s cubic-bezier(0.16, 1, 0.3, 1) 0.6s,
+    visibility 0s;
+}
+.v11-wf-img {
+  transition: filter 1.2s var(--wf-ease);
+  filter: saturate(0.55) brightness(0.62);
+}
+.v11-wf[data-on] .v11-wf-img {
+  filter: none;
+}
+.v11-wf-lean {
+  translate: calc(var(--px, 0) * -18px) calc(var(--py, 0) * -14px);
+}
+.v11-wf[data-on] .v11-wf-zoom {
+  animation: v11-wf-zoom 9s ease-in-out infinite alternate;
+}
+@keyframes v11-wf-zoom {
+  from { scale: 1; }
+  to { scale: 1.08; }
+}
+.v11-wf-rim {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  transition: box-shadow 1.2s var(--wf-ease);
+}
+.v11-wf[data-on] .v11-wf-rim {
+  box-shadow:
+    inset 0 0 0 1.5px rgb(105 191 248 / 0.65),
+    inset 0 -80px 90px -60px rgb(26 111 224 / 0.55);
+}
+.v11-wf[data-on] .v11-wf-frame {
+  filter: drop-shadow(0 28px 40px rgb(1 8 26 / 0.6)) drop-shadow(0 0 26px rgb(26 111 224 / 0.3));
+}
+.v11-wf-frame {
+  transition: filter 1.2s var(--wf-ease);
+}
+@media (hover: hover) {
+  .v11-wf:not([data-on]):hover .v11-wf-img {
+    filter: saturate(0.85) brightness(0.8);
+  }
+}
+.v11-wf-progress {
+  animation: v11-wf-progress linear forwards;
+}
+@keyframes v11-wf-progress {
+  from { scale: 0 1; }
+  to { scale: 1 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v11-wf[data-on] .v11-wf-zoom {
+    animation: none;
+  }
+}
+
+/* ---------- Homepage closing panel, 2026-12-14 (closing.tsx) ---------- */
+.v11-close-aurora {
+  background:
+    radial-gradient(38% 50% at 18% 20%, rgb(26 111 224 / 0.32), transparent 70%),
+    radial-gradient(34% 46% at 85% 85%, rgb(105 191 248 / 0.16), transparent 70%);
+  animation: v11-close-aurora 14s ease-in-out infinite alternate;
+}
+@keyframes v11-close-aurora {
+  0% { translate: 0 0; scale: 1; }
+  50% { translate: 4% 3%; scale: 1.1; }
+  100% { translate: -3% 5%; scale: 1; }
+}
+.v11-close-ring {
+  background: linear-gradient(160deg, rgb(26 111 224 / 0.28), rgb(8 26 61 / 0.6));
+  box-shadow:
+    inset 0 0 0 1px rgb(105 191 248 / 0.3),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+  transition: box-shadow 0.6s ease, background 0.6s ease;
+}
+.v11-close-ring.is-on {
+  background: linear-gradient(160deg, #1a6fe0, #004ba0);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(105 191 248 / 0.9),
+    0 0 34px -2px rgb(105 191 248 / 0.65);
+}
+.v11-close-ring.is-on::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 rgb(105 191 248 / 0.6);
+  animation: v11-close-pulse 1.6s ease-out infinite;
+}
+@keyframes v11-close-pulse {
+  to { box-shadow: 0 0 0 16px rgb(105 191 248 / 0); }
+}
+.v11-close-runner {
+  left: 0;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, #69bff8 60%, #fff);
+  filter: drop-shadow(0 0 6px #69bff8);
+}
+.v11-close-runner[data-run] {
+  animation: v11-close-run 6.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes v11-close-run {
+  0% { left: 0; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { left: calc(100% - 6rem); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v11-close-aurora,
+  .v11-close-ring.is-on::after,
+  .v11-close-runner[data-run] {
+    animation: none;
+  }
+}
+
+/* ---------- System heading block, 2026-12-14 (system-head.tsx) ---------- */
+/* The claim's nodes breathe in turn; a light crosses each link between them. */
+.v11-sys-claim[data-run] .v11-sys-node {
+  animation: v11-sys-node 1.5s ease-in-out infinite;
+}
+@keyframes v11-sys-node {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(105 191 248 / 0.7); }
+  50% { box-shadow: 0 0 0 6px rgb(105 191 248 / 0); }
+}
+.v11-sys-claim[data-run] .v11-sys-link::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, #dcecff, transparent);
+  animation: v11-sys-link 1.5s ease-in-out infinite;
+  animation-delay: calc(var(--i, 1) * 0.5s);
+}
+@keyframes v11-sys-link {
+  from { left: -40%; }
+  to { left: 100%; }
+}
+/* A quality's light running along its trace. */
+.v11-sys-run {
+  background: linear-gradient(90deg, transparent, #dcecff 60%, transparent);
+  filter: drop-shadow(0 0 4px #69bff8);
+  animation: v11-sys-run 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes v11-sys-run {
+  from { left: -4rem; opacity: 1; }
+  85% { opacity: 1; }
+  to { left: 100%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v11-sys-claim[data-run] .v11-sys-node,
+  .v11-sys-claim[data-run] .v11-sys-link::after,
+  .v11-sys-run {
+    animation: none;
+  }
+}
+
+
+/* ---------- Die Realität, 2026-12-15: the reasons as full-stage cinematic photos (reasons.tsx, ReasonCinema) ---------- */
+
+.v11-cine {
+  pointer-events: none;
+  background: #061430;
+  perspective: 1600px;
+}
+.v11-cine-layer {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  transform-style: preserve-3d;
+}
+.v11-cine-layer[data-prev] {
+  z-index: 1;
+  visibility: visible;
+}
+.v11-cine-layer[data-on] {
+  z-index: 2;
+  visibility: visible;
+}
+/* One vertical panel of the photo; the panels together show it whole. */
+/* 2026-12-21 (the client: the people's heads sat under the header): the photo starts under the header bar (76px down)
+   and is fitted from its top edge, so nothing at the top of a photo is cut off or covered; the strip above it is the
+   stage's navy, and the veil fades the photo's top edge into it. */
+.v11-cine-slice {
+  position: absolute;
+  top: 76px;
+  bottom: 0;
+  overflow: hidden;
+  transform-origin: 0% 50%;
+  backface-visibility: hidden;
+}
+/* The slow push scales from the photo's top edge, so it never pushes the heads up out of the frame. */
+.v11-cine-inner {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform-origin: 50% 0%;
+}
+/* The grade: deeper, cooler, a touch more contrast, a vignette. */
+.v11-cine-grade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    radial-gradient(120% 90% at 62% 45%, transparent 45%, rgb(3 10 26 / 0.5) 100%),
+    linear-gradient(0deg, rgb(0 60 140 / 0.12), rgb(0 60 140 / 0.12));
+  mix-blend-mode: multiply;
+}
+/* The text's veil: deepest on the left, the photo open on the right; dark at the top (the nav) and the foot. */
+.v11-cine-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    linear-gradient(90deg, rgb(6 20 48 / 0.94) 0%, rgb(6 20 48 / 0.82) 30%, rgb(6 20 48 / 0.38) 56%, rgb(6 20 48 / 0.08) 78%, rgb(6 20 48 / 0.2) 100%),
+    linear-gradient(180deg, #061430 0, #061430 76px, transparent 104px),
+    linear-gradient(180deg, transparent 76%, rgb(6 20 48 / 0.85) 100%);
+}
+@media (max-width: 767px) {
+  .v11-cine-veil {
+    background:
+      linear-gradient(180deg, #061430 0, #061430 76px, transparent 104px),
+      linear-gradient(180deg, rgb(6 20 48 / 0.86) 0%, rgb(6 20 48 / 0.6) 30%, rgb(6 20 48 / 0.62) 55%, rgb(6 20 48 / 0.94) 100%);
+  }
+}
+/* Viewfinder corners, thin and quiet. */
+.v11-cine-corner {
+  position: absolute;
+  z-index: 4;
+  width: 26px;
+  height: 26px;
+  border: 0 solid rgb(255 255 255 / 0.38);
+}
+.v11-cine-corner-tl {
+  top: 132px;
+  left: 24px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.v11-cine-corner-tr {
+  top: 132px;
+  right: 24px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.v11-cine-corner-bl {
+  bottom: 24px;
+  left: 24px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+.v11-cine-corner-br {
+  bottom: 24px;
+  right: 24px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+@media (min-width: 1024px) {
+  .v11-cine-corner-tl,
+  .v11-cine-corner-bl {
+    left: 40px;
+  }
+  .v11-cine-corner-tr,
+  .v11-cine-corner-br {
+    right: 40px;
+  }
+  .v11-cine-corner-bl,
+  .v11-cine-corner-br {
+    bottom: 40px;
+  }
+  .v11-cine-corner-tl,
+  .v11-cine-corner-tr {
+    top: 156px;
+  }
+}
+/* The reason's number, large at the bottom right. */
+.v11-cine-count {
+  position: absolute;
+  z-index: 4;
+  right: 56px;
+  bottom: 44px;
+  display: none;
+  align-items: baseline;
+  gap: 10px;
+  color: #fff;
+  transition: opacity 0.6s ease;
+}
+@media (min-width: 768px) {
+  .v11-cine-count {
+    display: flex;
+  }
+}
+@media (min-width: 1024px) {
+  .v11-cine-count {
+    right: 80px;
+    bottom: 64px;
+  }
+}
+.v11-cine-count-now {
+  font-size: clamp(64px, 7vw, 112px);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+.v11-cine-count-of {
+  font-size: 18px;
+  color: rgb(255 255 255 / 0.55);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The turn: each panel swings in on its left hinge, from the left, one after another. */
+  .v11-cine:not([data-calm]) .v11-cine-layer[data-on] .v11-cine-slice {
+    animation: v11-cine-turn 1.15s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--k) * 75ms) both;
+  }
+  /* The camera push while the photo is on show. */
+  .v11-cine:not([data-calm]) .v11-cine-layer[data-on] .v11-cine-inner {
+    animation: v11-cine-push 6s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+  }
+  /* Held (a press, the tab hidden, the section off screen): the push holds with the story. */
+  .v11-cine[data-paused] .v11-cine-layer[data-on] .v11-cine-inner {
+    animation-play-state: paused;
+  }
+  .v11-cine-count-now {
+    animation: v11-cine-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+  }
+}
+@keyframes v11-cine-turn {
+  from {
+    transform: rotateY(-92deg) translateZ(0);
+    filter: brightness(0.35);
+  }
+  60% {
+    filter: brightness(1.12);
+  }
+  to {
+    transform: rotateY(0deg);
+    filter: brightness(1);
+  }
+}
+@keyframes v11-cine-push {
+  from {
+    scale: 1.12;
+  }
+  to {
+    scale: 1.02;
+  }
+}
+@keyframes v11-cine-rise {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+    filter: blur(8px);
+  }
+}
+
+/* 2026-12-16: after a language switch the content waits, hidden, until it is back at the reader's spot, then fades in
+   (keep-scroll.tsx); the background and the header stay. Opacity only: a transform here would move fixed layers. */
+html[data-keep] #main,
+html[data-keep] .v11 > footer {
+  opacity: 0;
+}
+html[data-kept] #main,
+html[data-kept] .v11 > footer {
+  animation: v11-keep-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes v11-keep-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 2026-12-16: the benefit card's photo (impact-cards.tsx): a hairline rim, a light navy grade so it sits in the
+   glass card. No hover effect (2026-12-19): the cards aren't clickable. */
+.v11-bc-photo {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+.v11-bc-photo img {
+  filter: saturate(0.95) brightness(0.98);
+}
+.v11-bc-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgb(8 28 68 / 0) 55%, rgb(8 28 68 / 0.45) 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  pointer-events: none;
+}
+
+/* 2026-12-16: the problem facts' 3D icons (problem-top.tsx): a soft navy pool of light under each, a slow float, and a
+   small lift on hover. Still under reduced motion. */
+.v11-fact-icon::before {
+  content: "";
+  position: absolute;
+  inset: 18% 8% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(56 189 248 / 0.16), transparent);
+  filter: blur(10px);
+}
+.v11-fact-icon img {
+  animation: v11-fact-float 6s ease-in-out infinite;
+  transition: scale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  filter: drop-shadow(0 14px 18px rgb(1 6 20 / 0.55));
+}
+.group:hover .v11-fact-icon img {
+  scale: 1.07;
+}
+@keyframes v11-fact-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v11-fact-icon img { animation: none; }
+}
+
+/* 2026-12-19: the problem facts as glass cards (problem-top.tsx), after the client's mockup. */
+.v11-fact-card {
+  position: relative;
+  border-radius: 20px;
+  border: 1px solid rgb(148 190 255 / 0.16);
+  background: linear-gradient(180deg, rgb(30 52 96 / 0.42), rgb(10 22 48 / 0.55));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 30px 60px -36px rgb(0 0 0 / 0.9), 0 0 40px -20px rgb(56 140 255 / 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.v11-fact-tag {
+  display: inline-block;
+  border-radius: 999px;
+  border: 1px solid rgb(105 191 248 / 0.35);
+  background: rgb(105 191 248 / 0.08);
+  padding: 3px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9fd6ff;
+}
+
+/* 2026-12-19 (the client: the opened workshop picture grows for a few seconds): the open panel's slow zoom and its lean
+   toward the pointer are off; the picture stays still. */
+.v11-wf[data-on] .v11-wf-zoom {
+  animation: none;
+}
+.v11-wf-lean {
+  translate: none;
 }

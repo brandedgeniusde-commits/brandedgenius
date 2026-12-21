@@ -6,6 +6,7 @@ import { Container, Heading } from "@/components/system/primitives";
 import { useSectionProgress } from "@/components/system/use-section-progress";
 import { useCopy } from "@/i18n/client";
 import { cn } from "@/lib/utils";
+import { useInViewLive } from "./fx";
 
 /*
   Über uns, "So arbeiten wir": the client's six steps on a large dial, the one held section on the whole site
@@ -20,6 +21,9 @@ import { cn } from "@/lib/utils";
   Wide screens: the heading and his line on the left, the dial on the right with the step names around it. Phones: the
   heading, the dial with the step numbers around it, and the current step's text under it, sized to fit 600 to 750px.
   Round 5 (DE/EN): copy by language; the steps (and their count, which shapes the dial) come from the page's copy.
+  2026-12-14 ("more highly animated"): a conic halo turns slowly behind the dial, two sparks orbit its rim, the marker
+  sends out a pulse, and the centre is a glass disc with a light running round its edge that flips in with each step.
+  All loops run only while the section is on screen (data-live) and stand still for reduced motion.
 */
 
 const pad = (i: number) => String(i + 1);
@@ -77,6 +81,7 @@ export function UberProcess() {
   const [pinned, setPinned] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [step, setStep] = useState(0);
+  const live = useInViewLive(runway, "0px");
 
   useEffect(() => {
     const pinQuery = window.matchMedia(PIN);
@@ -123,7 +128,7 @@ export function UberProcess() {
   };
 
   return (
-    <section ref={runway} id="arbeitsweise" className="uu-proc relative py-16 md:py-24">
+    <section ref={runway} id="arbeitsweise" data-live={live || undefined} className="uu-proc relative py-16 md:py-24">
       <div className="uu-proc-stage">
         <Container className="grid w-full items-center gap-y-5 lg:grid-cols-12 lg:gap-x-8">
           <div className="lg:col-span-6">
@@ -143,6 +148,14 @@ export function UberProcess() {
 
           <div className="lg:col-span-6">
             <div className="uu-dial relative mx-auto">
+              {/* Behind the dial: a turning halo and two sparks on the rim. */}
+              <span aria-hidden className="uu-dial-halo" />
+              <span aria-hidden className="uu-dial-orbit">
+                <span />
+                <span />
+              </span>
+              {/* The centre's glass disc, its edge carrying a running light. */}
+              <span aria-hidden className="uu-dial-core" />
               {/* The turning part: the six segments, the lit arc, the bezel and the step names. */}
               <motion.div style={{ rotate }} className="absolute inset-0 will-change-transform">
                 <svg aria-hidden viewBox="0 0 600 600" className="absolute inset-0 h-full w-full overflow-visible" fill="none">
@@ -208,21 +221,22 @@ export function UberProcess() {
 
               {/* The fixed marker at twelve o'clock. */}
               <span aria-hidden className="absolute top-[14.33%] left-1/2 -translate-x-1/2 -translate-y-1/2">
-                <span className="block size-[14px] rounded-full border-2 border-white bg-sky shadow-[0_0_0_6px_rgb(105_191_248/0.18),0_0_28px_4px_rgb(105_191_248/0.65)]" />
+                <span className="uu-dial-pulse" />
+                <span className="relative block size-[14px] rounded-full border-2 border-white bg-sky shadow-[0_0_0_6px_rgb(105_191_248/0.18),0_0_28px_4px_rgb(105_191_248/0.65)]" />
               </span>
 
               {/* The centre: the current step. */}
-              <div aria-hidden className="absolute inset-[24%] grid place-items-center text-center">
+              <div aria-hidden className="absolute inset-[24%] grid place-items-center text-center [perspective:700px]">
                 <div className="grid">
                   {STEPS.map((s, i) => (
                     <div
                       key={s.title}
                       // The leaving step fades fast and the arriving one a beat later, so the two never sit on each other.
                       className={cn(
-                        "col-start-1 row-start-1 flex flex-col items-center transition-[opacity,translate] ease-[cubic-bezier(0.16,1,0.3,1)]",
+                        "col-start-1 row-start-1 flex flex-col items-center transition-[opacity,translate,transform] ease-[cubic-bezier(0.16,1,0.3,1)]",
                         i === step
-                          ? "translate-y-0 opacity-100 delay-150 duration-500"
-                          : cn("opacity-0 delay-0 duration-150", i < step ? "-translate-y-3" : "translate-y-3")
+                          ? "translate-y-0 [transform:rotateX(0deg)] opacity-100 delay-150 duration-700"
+                          : cn("[transform:rotateX(70deg)] opacity-0 delay-0 duration-150", i < step ? "-translate-y-3" : "translate-y-3")
                       )}
                     >
                       <p className="num text-[12px] tracking-[0.02em] text-white/55 lg:text-[13px]">

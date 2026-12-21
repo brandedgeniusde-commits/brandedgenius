@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Container, Heading, PrimaryLink, Section } from "@/components/system/primitives";
 import { useCopy } from "@/i18n/client";
+import { CtaGlow, TiltFrame, useCycle } from "./fx";
 
 /*
   Trainer: Roman's tall portrait with his seven core competencies around it as a constellation, not a list. Each
@@ -41,6 +42,8 @@ export function KwTrainer() {
   const { LINKS } = copy.site;
   const stage = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
+  // 2026-12-14: the chips float, a light runs along the web and walks from chip to chip; tilted orbits circle him.
+  const { ref: cyRef, on: cyOn, lit: cyLit } = useCycle<HTMLDivElement>(KW_TRAINER.skills.length, 1900);
 
   useEffect(() => {
     const el = stage.current;
@@ -67,16 +70,28 @@ export function KwTrainer() {
 
           <div className="relative lg:col-span-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
             <div aria-hidden className="kw-glow-royal absolute inset-[4%] -z-10" />
+            <div ref={cyRef} data-live={cyOn ? "" : undefined}>
             <div ref={stage} data-on={on ? "" : undefined} className="kw-stage">
+              <div aria-hidden className="kw-orbits kw-orbits-trainer">
+                <span className="kw-orbit" />
+                <span className="kw-orbit kw-orbit-b" />
+              </div>
               <svg aria-hidden viewBox={`0 0 ${SM.w} ${SM.h}`} className="absolute inset-0 size-full overflow-visible lg:hidden">
                 <polyline points={LOOP.map((i) => `${PLACES[i].px},${PLACES[i].py}`).join(" ")} pathLength={1} className="kw-web" />
+                <polyline points={LOOP.map((i) => `${PLACES[i].px},${PLACES[i].py}`).join(" ")} pathLength={1} className="kw-web-flow" />
               </svg>
               <svg aria-hidden viewBox={`0 0 ${LG.w} ${LG.h}`} className="absolute inset-0 hidden size-full overflow-visible lg:block">
                 <polyline points={LOOP.map((i) => `${PLACES[i].x},${PLACES[i].y}`).join(" ")} pathLength={1} className="kw-web" />
+                <polyline points={LOOP.map((i) => `${PLACES[i].x},${PLACES[i].y}`).join(" ")} pathLength={1} className="kw-web-flow" />
               </svg>
 
-              <div data-reveal="photo" className="frame absolute top-1/2 left-1/2 z-[1] aspect-[3/4] w-[60%] -translate-1/2 rounded-[24px] lg:w-[54%] lg:rounded-[28px]">
-                <Image src={KW_MEDIA.trainer} alt={KW_TRAINER.alt} fill quality={85} sizes="(min-width: 1024px) 320px, 60vw" className="object-cover object-[50%_20%]" />
+              {/* His portrait is unchanged; only its holder tilts, with a glare and a light round its edge. */}
+              <div className="absolute top-1/2 left-1/2 z-[1] aspect-[3/4] w-[60%] -translate-1/2 lg:w-[54%]">
+                <TiltFrame radius={26} max={8} className="size-full">
+                  <div data-reveal="photo" className="frame relative size-full rounded-[24px] lg:rounded-[28px]">
+                    <Image src={KW_MEDIA.trainer} alt={KW_TRAINER.alt} fill quality={85} sizes="(min-width: 1024px) 320px, 60vw" className="object-cover object-[50%_20%]" />
+                  </div>
+                </TiltFrame>
               </div>
 
               <ul role="list" aria-label={KW_TRAINER.skillsLabel}>
@@ -85,6 +100,7 @@ export function KwTrainer() {
                   return (
                     <li
                       key={skill}
+                      data-lit={on && cyLit === i ? "" : undefined}
                       className="kw-skill"
                       style={
                         {
@@ -104,6 +120,7 @@ export function KwTrainer() {
                 })}
               </ul>
             </div>
+            </div>
           </div>
 
           <div className="lg:col-span-5 lg:col-start-8 lg:row-start-2 lg:self-start">
@@ -114,7 +131,9 @@ export function KwTrainer() {
               {KW_TRAINER.text[1]}
             </p>
             <div data-reveal="up" data-rd="2" className="mt-9">
-              <PrimaryLink href={LINKS.contact}>{KW_TRAINER.cta}</PrimaryLink>
+              <CtaGlow>
+                <PrimaryLink href={LINKS.contact} className="kw-cta">{KW_TRAINER.cta}</PrimaryLink>
+              </CtaGlow>
             </div>
           </div>
         </div>

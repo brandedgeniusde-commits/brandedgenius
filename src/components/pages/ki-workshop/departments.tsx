@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { Briefcase, Building2, Handshake, Headset, Megaphone, Users, type LucideIcon } from "lucide-react";
 import { Container, Heading, Section } from "@/components/system/primitives";
 import { useCopy } from "@/i18n/client";
+import { useOnScreen, useTilt } from "./fx";
 
 /*
   Bereiche: an org chart. The root node is his "Fokusbereich für Ihr Team" and shows the department in focus with his
@@ -18,6 +20,10 @@ import { useCopy } from "@/i18n/client";
 */
 
 const HOVER_INTENT_MS = 90;
+const AUTO_MS = 3400;
+/* 2026-12-14: an icon per department (copy order: management, marketing, sales, service, back office, HR) and
+   (2026-12-15) the flat wireframe the panel shows for it. */
+const ICONS: LucideIcon[] = [Briefcase, Megaphone, Handshake, Headset, Building2, Users];
 const TRUNK_X = 22; // phones: the trunk's distance from the left edge
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -60,6 +66,17 @@ export function KwDepartments() {
   const [ready, setReady] = useState(false);
   const baseId = useId();
   const panelId = `${baseId}-panel`;
+  // 2026-12-14: while the chart is on screen and nobody has chosen yet, the focus walks the departments by itself.
+  const [scope, seen] = useOnScreen<HTMLDivElement>();
+  const [touched, setTouched] = useState(false);
+  const tilt = useTilt<HTMLDivElement>(5);
+
+  useEffect(() => {
+    if (!seen || touched || !ready) return undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const id = window.setInterval(() => setActive((i) => (i + 1) % ITEMS.length), AUTO_MS);
+    return () => window.clearInterval(id);
+  }, [seen, touched, ready, ITEMS.length]);
 
   useEffect(() => {
     const el = stage.current;
@@ -109,12 +126,14 @@ export function KwDepartments() {
 
   const select = (index: number) => {
     window.clearTimeout(hover.current);
+    setTouched(true);
     setActive(index);
   };
   // Mouse only: a pointer passing over the row does not flick every branch; touch selects by tapping.
   const hoverSelect = (index: number, pointerType: string) => {
     if (pointerType !== "mouse") return;
     window.clearTimeout(hover.current);
+    setTouched(true);
     hover.current = window.setTimeout(() => setActive(index), HOVER_INTENT_MS);
   };
   const onKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -137,6 +156,7 @@ export function KwDepartments() {
           <Heading title={KW_DEPARTMENTS.title} accent={KW_DEPARTMENTS.accent} className="kw-break kw-center" />
         </div>
 
+        <div ref={scope} data-live={seen ? "" : undefined}>
         <div ref={stage} data-drawn={drawn ? "" : undefined} className="kw-org relative mt-12 md:mt-16 lg:mt-20">
           <svg
             aria-hidden
@@ -154,6 +174,9 @@ export function KwDepartments() {
                 style={{ "--d": geo.wide ? Math.floor(Math.abs(i - (ITEMS.length - 1) / 2)) : i } as CSSProperties}
               />
             ))}
+            {geo?.paths.map((d, i) => (
+              <path key={`f${i}-${geo.wide}`} d={d} pathLength={1} className="kw-org-flow" style={{ "--f": i } as CSSProperties} />
+            ))}
             {geo && (
               <g key={`${active}-${geo.wide}`} style={{ "--on-delay": ready ? "0ms" : "1100ms" } as CSSProperties}>
                 <path d={geo.paths[active]} pathLength={1} className="kw-org-on" />
@@ -169,8 +192,10 @@ export function KwDepartments() {
             role="tabpanel"
             id={panelId}
             aria-labelledby={`${baseId}-tab-${active}`}
-            className="kw-org-root relative mx-auto w-full max-w-[640px] px-6 py-6 sm:px-8 sm:py-7 lg:px-10 lg:py-8 lg:text-center"
+            {...tilt}
+            className="kw-org-root kw-tilt-plain relative mx-auto w-full max-w-[640px] px-6 py-6 sm:px-8 sm:py-7 lg:max-w-[780px] lg:px-14 lg:py-8 lg:text-center"
           >
+            <span aria-hidden className="kw-beam" />
             <div key={active} className="kw-swap lg:min-h-[96px]">
               <h3 className="text-[22px] leading-[1.2] font-medium tracking-[-0.015em] text-white lg:text-[26px]">{item.title}</h3>
               <p className="mt-2 text-[16px] leading-[1.55] text-white/75 lg:mx-auto lg:max-w-[480px] lg:text-[17px]">{item.text}</p>
@@ -185,6 +210,7 @@ export function KwDepartments() {
           <div role="tablist" aria-label={KW_DEPARTMENTS.root} className="relative mt-8 grid gap-2.5 pl-12 lg:mt-24 lg:grid-cols-6 lg:gap-4 lg:pl-0">
             {ITEMS.map((dept, i) => {
               const on = i === active;
+              const Icon = ICONS[i % ICONS.length];
               return (
                 <button
                   key={dept.title}
@@ -202,13 +228,17 @@ export function KwDepartments() {
                   onKeyDown={(event) => onKey(event, i)}
                   onPointerEnter={(event) => hoverSelect(i, event.pointerType)}
                   onPointerLeave={() => window.clearTimeout(hover.current)}
-                  className="kw-org-node h-[50px] lg:h-[72px] lg:justify-center lg:px-3 lg:text-center"
+                  className="kw-org-node h-[50px] gap-3 lg:h-[96px] lg:flex-col lg:justify-center lg:gap-2 lg:px-3 lg:text-center"
                 >
+                  <span aria-hidden className="kw-org-icon">
+                    <Icon strokeWidth={1.6} />
+                  </span>
                   {dept.title}
                 </button>
               );
             })}
           </div>
+        </div>
         </div>
       </Container>
     </Section>

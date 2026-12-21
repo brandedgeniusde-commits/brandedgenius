@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import { AgentsSection } from "@/components/pages/leistungen/agents";
 import { CallbotsSection } from "@/components/pages/leistungen/callbots";
 import { ChatbotsSection } from "@/components/pages/leistungen/chatbots";
 import { ClosingSection } from "@/components/pages/leistungen/closing";
 import { EcosystemSection } from "@/components/pages/leistungen/ecosystem";
 import { HeroSection } from "@/components/pages/leistungen/hero";
-import { MarketingSection } from "@/components/pages/leistungen/marketing";
 import { PotenzialSection } from "@/components/pages/leistungen/potenzial";
 import { VorgehenSection } from "@/components/pages/leistungen/vorgehen";
 import { SiteShell } from "@/components/site/site-shell";
@@ -32,10 +30,10 @@ export default function LeistungenPage() {
     <SiteShell>
       <HeroSection />
       <PotenzialSection />
-      <AgentsSection />
+      {/* 2026-12-19: the AI agents section (agents.tsx) was removed at the client's request. */}
       <ChatbotsSection />
       <CallbotsSection />
-      <MarketingSection />
+      {/* 2026-12-19: the marketing & sales pipeline section (marketing.tsx) was removed at the client's request. */}
       <EcosystemSection />
       <VorgehenSection />
       <ClosingSection />

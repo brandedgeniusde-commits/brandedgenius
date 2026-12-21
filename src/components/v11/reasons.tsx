@@ -2,44 +2,39 @@
 
 import { motion, useMotionValueEvent, useSpring, useTransform, type MotionValue } from "motion/react";
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { useAutoAdvance } from "@/components/system/auto-advance";
-import { Container, Heading } from "@/components/system/primitives";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { getLenis } from "@/components/system/smooth-scroll";
+import { Container } from "@/components/system/primitives";
 import { useSectionProgress } from "@/components/system/use-section-progress";
 import { useCopy, useWords } from "@/i18n/client";
-import { cn } from "@/lib/utils";
 
 /*
-  v11 Die Realität: v2's Problem chapter (the client: "please take also that section here, do it like this, I like
-  that style") in place of v1's reasons list ("not really good, the other one is better"), as a normal section of
-  v1's page in normal scrolling ("not this scrolling by scrolling"): the Realität headline (v1's Problem headline is
-  already right above it), the six reasons one at a time with a row of bars, and their photos filling the right of
-  the section and dissolving into the page towards the text. Phones: headline, photo in a frame, bars, reason.
+  v11 Die Realität: the six reasons AI projects never go live, one at a time over the reason's full-stage photo
+  (ReasonCinema).
 
-  Round 4 (the client's Loom of 2026-11-12, at 0:46): "before it was like kind of slider animation ... step by step
-  before it's going to the next section ... there is no slider effect anymore. So if you can put it inside, that will
-  be great." That was v2's chapter: the panel held while the six reasons stepped with the scroll. So, on every screen
-  tall enough (PIN, the same as the Versprechen's), the section is a runway with a sticky one-screen stage: the photo
-  and the text hold, each reason has its own stretch of the scroll, the bars fill with it (scroll-linked and
-  reversible), and after the sixth the page moves on. A bar scrolls to its reason.
+  2026-12-16 (the client, after a status-style version: "make their position like old one ... each bar to complete
+  within 10 sec ... the previous method of scroll dependency on bar completion would be same, just add one thing extra
+  that it auto completes also in 10 sec each"): on every screen tall enough (PIN) the section is again a runway with a
+  sticky one-screen stage; each reason has its own stretch of the scroll and its bar fills with it (scroll-linked and
+  reversible), so the page does not move on until the six are through. On top of that, each reason's bar also fills
+  on its own over DWELL ms; when it is full the page glides to the next reason's stretch, as if scrolled. Scrolling
+  always wins (the step follows the scroll, and a new step restarts the timer). At the sixth the timer stops: leaving
+  the section stays the visitor's own scroll. Pressing and holding on the stage pauses the timer, a tap on its right
+  goes on, on its left back, a bar picks its reason.
 
-  Round 5 (2026-11-21): copy by language (DE/EN). A centred heading with the slides moving up through a window
-  (Roman's Loom of 2026-11-18) was built and taken back on the developer's word ("it was good with the previous
-  scrolling effect"): this is the previous section, with the round-5 lines.
-
-  Short windows (phones on their side, desktop windows under 720px): the reasons take turns on their own while the
-  section is on screen, DWELL ms each, as before; a bar picks one and stops the turns, hovering or focusing holds
-  them. Reduced motion: no turns, the bars still pick. Every reason is in the markup for screen readers as one list.
+  Short windows (under 600px high): no runway; the reasons take turns on the timer alone, starting from the first
+  each time the section comes into view. Reduced motion: no timer and no glide, the scroll and the bars still pick.
+  The bars stand under the reason's heading, as before; the section's question stands small above it.
 */
 
-const DWELL = 5200;
-// Keep in step with v11.css (.v11-reasons) and the Versprechen's PIN.
-// Round 5 (2026-11-22): held from 600px of window height on every screen (desktop laptops at 600 to 719px showed a
-// static strip that changed on a timer). Keep in step with v11.css (.v11-reasons).
+const DWELL = 10000;
+// A press longer than this is a hold (pause), not a tap (next or previous).
+const HOLD_MS = 250;
+// Keep in step with v11.css (.v11-reasons).
 const PIN = "(min-height: 600px)";
 const stepAt = (progress: number, count: number) => Math.min(count - 1, Math.max(0, Math.floor(progress * count)));
 
-/* The section's own words (round 5, DE/EN); the reasons come from the page's copy. */
+/* The section's own words (DE/EN); the reasons come from the page's copy. */
 const WORDS = {
   de: { pick: (n: number, of: number) => `Grund ${n} von ${of} zeigen` },
   en: { pick: (n: number, of: number) => `Show reason ${n} of ${of}` },
@@ -51,23 +46,22 @@ export function ReasonsSection() {
   const { REALITY } = useCopy().site;
   const REASONS: Reason[] = REALITY.items;
   const COUNT = REASONS.length;
-  // The steps: the section's own question first (0), then one per reason (1 to COUNT).
-  const STATES = COUNT + 1;
   const words = useWords(WORDS);
   const root = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   // 0 when the stage pins (section top at the screen top), 1 when it lets go (section bottom at the screen bottom).
   const progress = useSectionProgress(root, ["start start", "end end"]);
   const smooth = useSpring(progress, { stiffness: 120, damping: 28, mass: 0.6, skipInitialAnimation: true });
 
-  // Live while the section is on screen and the tab is visible.
+  // The timer runs while the stage is on screen and the tab is visible.
   const [onScreen, setOnScreen] = useState(false);
   const [visible, setVisible] = useState(true);
   const [pinned, setPinned] = useState(false);
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
-    const el = root.current;
+    const el = stage.current;
     if (!el) return undefined;
-    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), { threshold: 0.3 });
+    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), { threshold: 0.55 });
     io.observe(el);
     const onVisibility = () => setVisible(document.visibilityState === "visible");
     onVisibility();
@@ -88,100 +82,91 @@ export function ReasonsSection() {
       pinQuery.removeEventListener("change", onQuery);
     };
   }, []);
-  const live = onScreen && visible;
 
-  // The step on show (0: the question, 1 to COUNT: the reasons); the bars and photos follow the reason (step - 1).
-  const [step, setStep] = useState(0);
-  const [run, setRun] = useState(0); // a new number restarts the running bar
-  const [manual, setManual] = useState(false);
+  const [active, setActive] = useState(0);
+  const [run, setRun] = useState(0); // a new number restarts the timed fill
   const [held, setHeld] = useState(false);
-  const active = step - 1;
 
-  // Pinned: the step follows the scroll. On a switch into the pinned layout it takes the scroll's step at once.
+  // Pinned: the reason follows the scroll. On a switch into the pinned layout it takes the scroll's step at once.
   useMotionValueEvent(smooth, "change", (p) => {
-    if (pinned) setStep(stepAt(p, STATES));
+    if (pinned) setActive(stepAt(p, COUNT));
   });
   const [wasPinned, setWasPinned] = useState(pinned);
   if (wasPinned !== pinned) {
     setWasPinned(pinned);
-    if (pinned) setStep(stepAt(smooth.get(), STATES));
+    if (pinned) setActive(stepAt(smooth.get(), COUNT));
+  }
+  // Not pinned: each time the section comes into view, the reasons start again from the first.
+  const [wasOnScreen, setWasOnScreen] = useState(false);
+  if (onScreen !== wasOnScreen) {
+    setWasOnScreen(onScreen);
+    if (onScreen && !pinned) {
+      setActive(0);
+      setRun((r) => r + 1);
+    }
   }
 
-  // Slow trackpads and key presses can stall a pinned story between steps: after a quiet moment the page glides to
-  // the next reason on its own, so the section never feels stuck or gets left incomplete (auto-advance.ts).
-  useAutoAdvance({ runway: root, progress, step, steps: STATES, on: pinned && !reduced });
-
-  const pick = (i: number) => {
+  const go = (i: number) => {
     const el = root.current;
     if (pinned && el) {
-      // Scroll to the middle of that reason's stretch of the runway (the question has the first stretch).
+      // Glide to the middle of that reason's stretch of the runway; the scroll then sets the step.
+      const n = Math.min(COUNT - 1, Math.max(0, i));
       const top = el.getBoundingClientRect().top + window.scrollY;
       const travel = el.offsetHeight - window.innerHeight;
-      window.scrollTo({ top: top + ((i + 1.5) / STATES) * travel, behavior: reduced ? "auto" : "smooth" });
+      const target = top + ((n + 0.5) / COUNT) * travel;
+      const lenis = getLenis();
+      if (lenis) lenis.scrollTo(target, { duration: reduced ? 0 : 1.4 });
+      else window.scrollTo({ top: target, behavior: reduced ? "auto" : "smooth" });
       return;
     }
-    setManual(true);
-    setStep(i + 1);
+    setActive(((i % COUNT) + COUNT) % COUNT);
     setRun((r) => r + 1);
   };
-  const advance = () => {
-    setStep((a) => (a + 1) % STATES);
-    setRun((r) => r + 1);
-  };
-  const running = !manual;
-  const paused = !live || held;
-  // Taking turns on their own (short windows): the question has no bar, so it waits DWELL before the first reason.
-  useEffect(() => {
-    if (pinned || step !== 0 || !running || paused || reduced) return undefined;
-    const t = window.setTimeout(() => {
-      setStep(1);
-      setRun((r) => r + 1);
-    }, DWELL);
-    return () => window.clearTimeout(t);
-  }, [pinned, step, running, paused, reduced]);
+  // The timer: on the runway it stops at the last reason; without one it goes round.
+  const timed = !reduced && (!pinned || active < COUNT - 1);
+  const paused = !onScreen || !visible || held;
+  const onTimeUp = () => go(active + 1);
 
-  const hold = pinned
-    ? {}
-    : {
-        onPointerEnter: () => setHeld(true),
-        onPointerLeave: () => setHeld(false),
-        onFocus: () => setHeld(true),
-        onBlur: () => setHeld(false),
-      };
-  const bars = pinned ? (
-    <ScrollBars reasons={REASONS} label={words.pick} progress={smooth} steps={STATES} active={active} onPick={pick} />
-  ) : (
-    <Bars reasons={REASONS} label={words.pick} active={active} run={run} running={running} paused={paused} onPick={pick} onDone={advance} />
-  );
+  // Tap right: next; tap left: previous; press and hold: pause.
+  const downAt = useRef(0);
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("button")) return;
+    downAt.current = e.timeStamp;
+    setHeld(true);
+  };
+  const release = () => setHeld(false);
+  const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    setHeld(false);
+    if (!downAt.current || (e.target as HTMLElement).closest("button")) return;
+    const tap = e.timeStamp - downAt.current < HOLD_MS;
+    downAt.current = 0;
+    if (!tap) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    go(e.clientX - box.left < box.width * 0.33 ? active - 1 : active + 1);
+  };
 
   return (
-    <section ref={root} id="realitaet" aria-label={`${REALITY.title} ${REALITY.accent}`} className="v11-reasons relative overflow-x-clip py-16 md:py-24">
+    <section ref={root} id="realitaet" aria-label={`${REALITY.title} ${REALITY.accent}`} className="v11-reasons relative overflow-x-clip">
       {/* The stage: held for the length of the runway on tall enough screens (v11.css), its content centred. */}
-      <div className="v11-reasons-stage relative">
-        {/* Desktop: the photos fill the right of the stage and dissolve into the page towards the text. */}
-        <div aria-hidden className="v11-photo-fade absolute inset-y-0 right-0 hidden w-[56%] overflow-hidden md:block">
-          <ReasonPhotos reasons={REASONS} active={Math.max(0, active)} sizes="56vw" />
-        </div>
+      <div
+        ref={stage}
+        className="v11-reasons-stage relative flex min-h-[100svh] cursor-pointer items-center overflow-hidden py-24 select-none"
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerLeave={release}
+        onPointerCancel={release}
+      >
+        {/* The reason's photo fills the whole stage behind the text (ReasonCinema). */}
+        <ReasonCinema reasons={REASONS} active={active} paused={paused} reduced={reduced} />
 
         <Container className="relative w-full">
-          <div className="md:w-[44%] md:pr-10">
-            {/*
-              Round 5 (the developer, 2026-11-22: "the heading on left should also change with slide"): the big heading
-              is the section's question first, then each reason's title, changing with the step. All of them stand in
-              one cell, so the bars and the line below never move. 2026-11-24 (the developer: "too much space between
-              left header and slides lines"): each one stands on the bars at the same distance; the reasons set the
-              cell's height and the longer question grows upward from the same line (v11.css, .v11-reasons-heads).
-            */}
-            <h2 className="sr-only">
-              {REALITY.title} {REALITY.accent}
+          <div className="md:w-[48%] md:pr-10">
+            <h2 className="text-[13px] leading-snug font-medium tracking-[0.14em] text-white/60 uppercase md:text-[14px]">
+              {REALITY.title} <span className="text-sky">{REALITY.accent}</span>
             </h2>
-            <div aria-hidden className="v11-reasons-swap v11-reasons-heads grid">
-              <div data-on={step === 0 || undefined} className="v11-reasons-question">
-                <Heading as="p" title={REALITY.title} accent={REALITY.accent} />
-              </div>
+            <div aria-hidden className="v11-reasons-swap mt-5 grid md:mt-6">
               {REASONS.map((r, i) => (
-                <div key={r.title} data-on={step === i + 1 || undefined}>
-                  {/* Two lines, the title in white over its phrase in the gradient, as the opening heading. */}
+                <div key={r.title} data-on={i === active || undefined}>
                   <p className="t-h2">
                     {r.heading.title} <span className="accent block">{r.heading.accent}</span>
                   </p>
@@ -189,26 +174,28 @@ export function ReasonsSection() {
               ))}
             </div>
 
-            {/* Phones: the photo in a frame between the heading and the reason. */}
-            <div aria-hidden className="v11-reasons-frame relative mt-8 aspect-[4/3] overflow-hidden rounded-panel shadow-[inset_0_0_0_1px_rgb(255_255_255/0.09)] md:hidden">
-              <ReasonPhotos reasons={REASONS} active={Math.max(0, active)} sizes="92vw" />
+            {/* The bars under the heading, as before. */}
+            <div className="mt-8">
+              <ReasonBars
+                reasons={REASONS}
+                label={words.pick}
+                progress={pinned ? smooth : null}
+                active={active}
+                run={run}
+                timed={timed}
+                paused={paused}
+                onPick={go}
+                onDone={onTimeUp}
+              />
             </div>
 
-            <div className="v11-reasons-steps mt-8" {...hold}>
-              {bars}
-              {/* Under the bars: the section's intro with the question, then each reason's number and line. */}
-              <div aria-hidden className="v11-reasons-swap mt-6 grid">
-                <div data-on={step === 0 || undefined}>
-                  <p className="max-w-[460px] text-[16px] leading-[1.6] text-white/70 md:text-[17px]">{REALITY.text}</p>
+            <div aria-hidden className="v11-reasons-swap mt-6 grid">
+              {REASONS.map((r, i) => (
+                <div key={r.title} data-on={i === active || undefined}>
+                  <p className="h-[2px] w-8 rounded-full bg-sky/80" />
+                  <p className="mt-3 max-w-[460px] text-[16px] leading-[1.6] text-white/80 md:text-[18px]">{r.text}</p>
                 </div>
-                {REASONS.map((r, i) => (
-                  <div key={r.title} data-on={step === i + 1 || undefined}>
-                    {/* 2026-12-10: the "01" prefix came off (client feedback: too robotic); a quiet rule stands in. */}
-                    <p aria-hidden className="h-[2px] w-8 rounded-full bg-sky/80" />
-                    <p className="mt-3 max-w-[460px] text-[16px] leading-[1.6] text-white/75 md:text-[18px]">{r.text}</p>
-                  </div>
-                ))}
-              </div>
+              ))}
             </div>
           </div>
         </Container>
@@ -226,133 +213,116 @@ export function ReasonsSection() {
   );
 }
 
-/** Held: one bar per reason, each filling over its own stretch of the scroll. Each scrolls to its reason. */
-function ScrollBars({
+/**
+ * One bar per reason. Done ones full, the rest empty; the current one fills with its stretch of the scroll (on the
+ * runway) and, over it, on its own over DWELL ms (`timed`), whichever is further. Each bar picks its reason.
+ */
+function ReasonBars({
   reasons,
   label,
   progress,
-  steps,
-  active,
-  onPick,
-}: {
-  reasons: Reason[];
-  label: Pick;
-  progress: MotionValue<number>;
-  steps: number;
-  active: number;
-  onPick: (i: number) => void;
-}) {
-  return (
-    <div className="-my-3 flex gap-1.5">
-      {reasons.map((r, i) => (
-        <ScrollBar key={r.title} index={i} count={reasons.length} steps={steps} label={label} progress={progress} current={i === active} onPick={onPick} />
-      ))}
-    </div>
-  );
-}
-
-function ScrollBar({
-  index,
-  count,
-  steps,
-  label,
-  progress,
-  current,
-  onPick,
-}: {
-  index: number;
-  count: number;
-  steps: number;
-  label: Pick;
-  progress: MotionValue<number>;
-  current: boolean;
-  onPick: (i: number) => void;
-}) {
-  // The question has the first stretch of the runway; bar i fills over reason i's stretch.
-  const fill = useTransform(() => Math.min(1, Math.max(0, progress.get() * steps - (index + 1))));
-  return (
-    <button
-      type="button"
-      onClick={() => onPick(index)}
-      aria-label={label(index + 1, count)}
-      aria-current={current ? "step" : undefined}
-      className="group relative h-11 min-w-0 flex-1 cursor-pointer rounded-[6px]"
-    >
-      <span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 overflow-hidden rounded-full bg-white/14 transition-colors duration-200 group-hover:bg-white/28">
-        <motion.span style={{ scaleX: fill }} className="absolute inset-0 origin-left rounded-full bg-sky" />
-      </span>
-    </button>
-  );
-}
-
-/** One bar per reason: done ones full, the current one filling over its time, the rest empty. Each picks its reason. */
-function Bars({
-  reasons,
-  label,
   active,
   run,
-  running,
+  timed,
   paused,
   onPick,
   onDone,
 }: {
   reasons: Reason[];
   label: Pick;
+  progress: MotionValue<number> | null;
   active: number;
   run: number;
-  running: boolean;
+  timed: boolean;
   paused: boolean;
   onPick: (i: number) => void;
   onDone: () => void;
 }) {
   return (
     <div className="-my-3 flex gap-1.5">
-      {reasons.map((r, i) => {
-        const state = i < active ? "done" : i === active ? (running ? "running" : "done") : "idle";
-        return (
-          <button
-            key={r.title}
-            type="button"
-            onClick={() => onPick(i)}
-            aria-label={label(i + 1, reasons.length)}
-            aria-current={i === active ? "step" : undefined}
-            className="group relative h-11 min-w-0 flex-1 cursor-pointer rounded-[6px]"
-          >
-            <span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 overflow-hidden rounded-full bg-white/14 transition-colors duration-200 group-hover:bg-white/28">
+      {reasons.map((r, i) => (
+        <button
+          key={r.title}
+          type="button"
+          onClick={() => onPick(i)}
+          aria-label={label(i + 1, reasons.length)}
+          aria-current={i === active ? "step" : undefined}
+          className="group relative h-11 min-w-0 flex-1 cursor-pointer rounded-[6px]"
+        >
+          <span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 overflow-hidden rounded-full bg-white/14 transition-colors duration-200 group-hover:bg-white/28">
+            {progress ? (
+              <ScrollFill progress={progress} index={i} count={reasons.length} />
+            ) : (
+              <span className={`absolute inset-0 origin-left rounded-full bg-sky ${i < active ? "scale-x-100" : "scale-x-0"}`} />
+            )}
+            {i === active && timed ? (
               <span
-                key={i === active ? run : -1}
-                data-state={state}
+                key={`${active}-${run}`}
+                data-state="running"
                 data-paused={paused || undefined}
-                onAnimationEnd={i === active && running ? onDone : undefined}
+                onAnimationEnd={onDone}
                 style={{ "--v11-dwell": `${DWELL}ms` } as CSSProperties}
                 className="v11-bar-fill absolute inset-0 rounded-full bg-sky"
               />
-            </span>
-          </button>
-        );
-      })}
+            ) : null}
+          </span>
+        </button>
+      ))}
     </div>
   );
 }
 
-/** The six reasons' photos, one shown at a time, under a royal grade so each sits in the panel's light (v2's). */
-function ReasonPhotos({ reasons, active, sizes }: { reasons: Reason[]; active: number; sizes: string }) {
+/** On the runway: bar `index` fills over its reason's stretch of the scroll. */
+function ScrollFill({ progress, index, count }: { progress: MotionValue<number>; index: number; count: number }) {
+  const fill = useTransform(() => Math.min(1, Math.max(0, progress.get() * count - index)));
+  return <motion.span style={{ scaleX: fill }} className="absolute inset-0 origin-left rounded-full bg-sky" />;
+}
+
+/*
+  2026-12-15 (the client: "cinematic images instead of these graphics ... full screen images and text over, something
+  unique, formal, professional and highly 3D animated"): ReasonCinema. Each reason's photo fills the whole stage,
+  graded towards the page's navy, with a slow camera push while it is on show. A new reason does not fade in: its
+  photo turns in as six vertical panels, each swinging round on its left hinge in perspective, one after another from
+  the left, over the photo before it, like louvres opening on the next scene. The text stands on a navy veil that is
+  deepest on the left (phones: over the whole photo), framed by four viewfinder corners, with the reason's number
+  large at the bottom right. 2026-12-16: the push holds while the story is paused.
+  Reduced motion: no turn and no push, the photo simply changes.
+*/
+const SLICES = 6;
+
+function ReasonCinema({ reasons, active, paused, reduced }: { reasons: Reason[]; active: number; paused: boolean; reduced: boolean }) {
+  // The photo shown before this one stays under it while the new one turns in.
+  const [shown, setShown] = useState(active);
+  const [prev, setPrev] = useState<number | null>(null);
+  if (shown !== active) {
+    setPrev(shown);
+    setShown(active);
+  }
   return (
-    <>
+    <div aria-hidden className="v11-cine absolute inset-0" data-paused={paused || undefined} data-calm={reduced || undefined}>
       {reasons.map((r, i) => (
-        <Image
-          key={r.img}
-          src={r.img}
-          alt=""
-          fill
-          sizes={sizes}
-          className={cn(
-            "object-cover transition-[opacity,scale] duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
-            i === active ? "scale-100 opacity-100" : "scale-[1.06] opacity-0"
-          )}
-        />
+        <div key={r.img} className="v11-cine-layer" data-on={i === active || undefined} data-prev={i === prev || undefined}>
+          {Array.from({ length: SLICES }, (_, k) => (
+            // Panels and photo measured on one width (the window's), so the panels line up into one photo exactly;
+            // each panel is 1px wider than its share, so no seam shows between them.
+            <div key={k} className="v11-cine-slice" style={{ "--k": k, left: `calc(${k} * 100vw / ${SLICES})`, width: `calc(100vw / ${SLICES} + 1px)` } as CSSProperties}>
+              <div className="v11-cine-inner" style={{ left: `calc(${-k} * 100vw / ${SLICES})`, width: "100vw" }}>
+                {/* 2026-12-21 (the client: "don't compromise the quality"): the supplied photos are served exactly as sent
+                    (lossless files, no resizing or recompression by the image optimizer). */}
+                <Image src={r.img} alt="" fill unoptimized loading={i < 2 ? "eager" : "lazy"} className="object-cover object-[60%_0%]" />
+              </div>
+            </div>
+          ))}
+        </div>
       ))}
-      <div className="absolute inset-0 bg-[linear-gradient(0deg,rgb(6_21_54/0.55)_0%,rgb(6_21_54/0)_45%),linear-gradient(0deg,rgb(0_75_160/0.24),rgb(0_75_160/0.24))]" />
-    </>
+      <div className="v11-cine-grade" />
+      <div className="v11-cine-veil" />
+      {/* Viewfinder corners. */}
+      <span className="v11-cine-corner v11-cine-corner-tl" />
+      <span className="v11-cine-corner v11-cine-corner-tr" />
+      <span className="v11-cine-corner v11-cine-corner-bl" />
+      <span className="v11-cine-corner v11-cine-corner-br" />
+      {/* 2026-12-21 (the client: "remove 01/06 like counting from each image"): the large slide number is gone. */}
+    </div>
   );
 }

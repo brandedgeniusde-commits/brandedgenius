@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Container, Heading, Section } from "@/components/system/primitives";
 import { useCopy, useWords } from "@/i18n/client";
+import { useCycle } from "./fx";
 
 /*
   Ablauf: his five steps as a project plan (Gantt). Each step is a row: his number, title and line on the left, its bar
@@ -42,6 +43,8 @@ export function KwSteps() {
   const chart = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
   const last = KW_STEPS.items.length - 1;
+  // 2026-12-14: once the plan stands, a light walks from step to step and a playhead sweeps the time line.
+  const { ref: cyRef, on: cyOn, lit: cyLit, hold: cyHold, release: cyRelease } = useCycle<HTMLDivElement>(KW_STEPS.items.length, 2300);
 
   useEffect(() => {
     const el = chart.current;
@@ -65,12 +68,17 @@ export function KwSteps() {
           <Heading title={KW_STEPS.title} accent={KW_STEPS.accent} className="kw-break kw-center" />
         </div>
 
-        <div ref={chart} data-on={on ? "" : undefined} className="kw-gantt mt-12 md:mt-16 lg:mt-20">
-          <div aria-hidden className="kw-gantt-lanes" />
-          <ol role="list" className="relative">
+        <div ref={cyRef} data-live={cyOn ? "" : undefined} className="mt-12 md:mt-16 lg:mt-20">
+        <div ref={chart} data-on={on ? "" : undefined} className="kw-gantt">
+          <div aria-hidden className="kw-gantt-lanes">
+            <span className="kw-gantt-play" />
+          </div>
+          <ol role="list" className="relative" onPointerLeave={cyRelease}>
             {KW_STEPS.items.map((step, i) => (
               <li
                 key={step.title}
+                data-lit={on && cyLit === i ? "" : undefined}
+                onPointerEnter={() => cyHold(i)}
                 className="kw-gantt-row"
                 style={{ "--i": i, "--from": PLAN[i][0], "--to": PLAN[i][1] } as CSSProperties}
               >
@@ -84,11 +92,15 @@ export function KwSteps() {
                 </div>
                 <div aria-hidden className="kw-gantt-track">
                   {i > 0 && <span className="kw-gantt-link" />}
-                  <span className="kw-gantt-bar">{i === last && <span className="kw-gantt-mile" />}</span>
+                  <span className="kw-gantt-bar">
+                    <span className="kw-gantt-shine" />
+                    {i === last && <span className="kw-gantt-mile" />}
+                  </span>
                 </div>
               </li>
             ))}
           </ol>
+        </div>
         </div>
 
         <figure className="mx-auto mt-24 max-w-[960px] text-center md:mt-32 lg:mt-36">
@@ -100,8 +112,11 @@ export function KwSteps() {
             </p>
           </blockquote>
           <figcaption data-reveal="up" data-rd="2" className="mt-8 inline-flex items-center gap-4 text-left lg:mt-10">
-            <span className="relative size-14 shrink-0 overflow-hidden rounded-full shadow-[0_0_0_1px_rgb(255_255_255/0.16),0_0_0_6px_rgb(105_191_248/0.08)]">
-              <Image src={KW_MEDIA.face} alt="" fill sizes="56px" className="object-cover" />
+            <span className="relative shrink-0">
+              <span aria-hidden className="kw-avatar-ring" />
+              <span className="relative block size-14 overflow-hidden rounded-full shadow-[0_0_0_1px_rgb(255_255_255/0.16),0_0_0_6px_rgb(105_191_248/0.08)]">
+                <Image src={KW_MEDIA.face} alt="" fill sizes="56px" className="object-cover" />
+              </span>
             </span>
             <span>
               <span className="block text-[16px] leading-tight font-medium text-white">{KW_STEPS.author}</span>

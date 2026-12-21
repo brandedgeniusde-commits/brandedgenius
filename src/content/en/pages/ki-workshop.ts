@@ -31,11 +31,11 @@ export const KW_CHALLENGES: Shape<typeof DE.KW_CHALLENGES> = {
   accent: "A clear structure is still missing.",
   text: "AI tools are available. What is often missing is the know-how to use them safely, productively and consistently across the company.",
   items: [
-    { title: "Uncertainty in the team", text: "Employees do not know which AI tools they are allowed to use.", img: "/media/pages/ki-workshop/r8-problem-team.webp" },
+    { title: "Uncertainty in the team", text: "Employees do not know which AI tools they are allowed to use.", img: "/media/pages/ki-workshop/r9-problem-team-orig.jpg" },
     // Round 9: "existing" left out (his German has no such word), so the line keeps to two lines like the others.
-    { title: "Tool chaos", text: "Teams test apps without building them into processes.", img: "/media/pages/ki-workshop/r8-problem-tools.webp" },
-    { title: "Missing guidelines", text: "Data protection and internal rules are not defined yet.", img: "/media/pages/ki-workshop/r8-problem-regeln.webp" },
-    { title: "Too little practice", text: "Many training courses only explain the theory.", img: "/media/pages/ki-workshop/r8-problem-praxis.webp" },
+    { title: "Tool chaos", text: "Teams test apps without building them into processes.", img: "/media/pages/ki-workshop/r9-problem-tools-orig.jpg" },
+    { title: "Missing guidelines", text: "Data protection and internal rules are not defined yet.", img: "/media/pages/ki-workshop/r9-problem-regeln-orig.jpg" },
+    { title: "Too little practice", text: "Many training courses only explain the theory.", img: "/media/pages/ki-workshop/r9-problem-praxis-orig.jpg" },
   ],
 };
 
@@ -169,9 +169,25 @@ export const KW_ACADEMY: Shape<typeof DE.KW_ACADEMY> = {
 };
 
 export const KW_FAQ: Shape<typeof DE.KW_FAQ> = {
-  title: "What to know about our",
+  title: "What to know about Branded Genius and our",
   accent: "AI workshops",
   items: [
+    {
+      q: "Who is Branded Genius?",
+      a: "Branded Genius is an AI automation agency led by founder Roman Tränkle. We build AI agents, automations and smart workflows for marketing, sales, customer service and internal processes.",
+    },
+    {
+      q: "What makes Branded Genius different from an AI consultancy?",
+      a: "We do not stop at a concept. Consulting and implementation come from one team: we analyse your processes, build the solution, connect it to your systems and stay in direct contact with your management until it runs in daily work.",
+    },
+    {
+      q: "How do your AI services improve our existing systems?",
+      a: "We connect the tools you already use, such as your CRM, email and calendar, so data moves between them without copying by hand. AI agents and automated workflows then take over the recurring steps, which makes your processes faster and less prone to errors.",
+    },
+    {
+      q: "Which AI services help most with customer contact and sales?",
+      a: "AI chatbots answer enquiries on your website and in support around the clock, AI voice assistants take and make calls and book appointments, and marketing automation qualifies leads and follows up on them. Each one is tailored to your company, your processes and your systems.",
+    },
     { q: "Do we need prior knowledge?", a: "No. We match the content to what the participants already know." },
     { q: "How long does a workshop take?", a: "Depending on the goal, the format can run a few hours, a full day or several sessions." },
     { q: "Can the workshop cover our own business processes?", a: "Yes. We can build your own processes, tools and use cases into the workshop." },

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { SCROLL_SPRING } from "@/components/sections/system-circuit";
 import { Container, Heading, PrimaryLink, Section } from "@/components/system/primitives";
 import { useCopy } from "@/i18n/client";
+import { CtaGlow, useCycle, useTilt } from "./fx";
 
 /*
   Ergebnisse: a course-progress composition. A large ring fills from 0 to 100% while the composition scrolls up the
@@ -27,6 +28,8 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const C = 200;
 const R = 176;
 const DIAL = 191;
+// The comet's head: the leading end of its 9% dash (a circle's path starts at 3 o'clock and runs clockwise).
+const HEAD = { x: Math.round((C + R * Math.cos(0.09 * Math.PI * 2)) * 10) / 10, y: Math.round((C + R * Math.sin(0.09 * Math.PI * 2)) * 10) / 10 };
 /** One node per result on the ring, the last where the ring closes at the top. */
 const nodesFor = (n: number) =>
   Array.from({ length: n }, (_, i) => {
@@ -48,6 +51,9 @@ export function KwResults() {
   const live = useMotionValue(1);
   const [count, setCount] = useState(0);
   const { scrollY } = useScroll();
+  // 2026-12-14: the ring tilts under the pointer, a comet circles it once complete, and a light walks the results.
+  const tilt = useTilt<HTMLDivElement>(10);
+  const { ref: cyRef, on: cyOn, lit: cyLit, hold: cyHold, release: cyRelease } = useCycle<HTMLOListElement>(N, 2200);
 
   const raw = useTransform(() => {
     scrollY.get();
@@ -84,8 +90,14 @@ export function KwResults() {
 
         <div ref={stage} className="mt-12 grid items-center gap-y-10 md:mt-16 lg:mt-20 lg:grid-cols-12 lg:gap-x-8">
           {/* The ring */}
-          <div className="relative mx-auto aspect-square w-full max-w-[248px] sm:max-w-[340px] lg:col-span-5 lg:max-w-[460px]">
+          <div
+            {...tilt}
+            data-done={count === N ? "" : undefined}
+            data-live={cyOn ? "" : undefined}
+            className="kw-ring kw-tilt-plain relative mx-auto aspect-square w-full max-w-[248px] sm:max-w-[340px] lg:col-span-5 lg:max-w-[460px]"
+          >
             <div aria-hidden className="kw-glow absolute -inset-[16%] -z-10" />
+            <div aria-hidden className="kw-ring-pulse absolute inset-[18%] -z-10 rounded-full" />
             <svg viewBox="0 0 400 400" aria-hidden className="absolute inset-0 size-full overflow-visible">
               <defs>
                 <linearGradient id="kw-ring-grad" x1="0" y1="0" x2="1" y2="1">
@@ -118,6 +130,11 @@ export function KwResults() {
                   style={{ pathLength: shown, opacity: arcOpacity }}
                 />
               </g>
+              <circle cx={C} cy={C} r={DIAL + 16} fill="none" className="kw-ring-orbit" pathLength={100} />
+              <g className="kw-ring-comet">
+                <circle cx={C} cy={C} r={R} fill="none" stroke="url(#kw-ring-grad)" strokeWidth={6} strokeLinecap="round" pathLength={100} strokeDasharray="9 91" />
+                <circle cx={HEAD.x} cy={HEAD.y} r={5} fill="#dcecff" className="kw-ring-head" />
+              </g>
               {NODES.map((node, i) => {
                 const on = i < count ? "" : undefined;
                 return (
@@ -146,9 +163,15 @@ export function KwResults() {
 
           {/* The results */}
           <div className="lg:col-span-6 lg:col-start-7">
-            <ol role="list">
+            <ol ref={cyRef} role="list" onPointerLeave={cyRelease}>
               {ITEMS.map((item, i) => (
-                <li key={item} data-on={i < count ? "" : undefined} className="kw-result">
+                <li
+                  key={item}
+                  data-on={i < count ? "" : undefined}
+                  data-lit={count === N && cyLit === i ? "" : undefined}
+                  onPointerEnter={() => cyHold(i)}
+                  className="kw-result"
+                >
                   <span aria-hidden className="kw-result-check">
                     <svg viewBox="0 0 24 24" className="size-[18px]">
                       <path d="M6.5 12.5l3.6 3.6 7.4-8.2" pathLength={1} />
@@ -158,8 +181,10 @@ export function KwResults() {
                 </li>
               ))}
             </ol>
-            <div data-reveal="up" className="mt-8 lg:mt-10">
-              <PrimaryLink href={LINKS.booking}>{KW_RESULTS.cta}</PrimaryLink>
+            <div data-reveal="up" className="mt-8 flex items-center justify-between gap-6 lg:mt-10">
+              <CtaGlow>
+                <PrimaryLink href={LINKS.booking} className="kw-cta">{KW_RESULTS.cta}</PrimaryLink>
+              </CtaGlow>
             </div>
           </div>
         </div>

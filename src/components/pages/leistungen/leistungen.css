@@ -623,43 +623,6 @@
   }
 }
 
-.ls-benefit-rule {
-  background: linear-gradient(90deg, rgb(241 241 238 / 0.18), rgb(241 241 238 / 0.14) 70%, rgb(241 241 238 / 0.04));
-}
-/* Phones: each benefit has its own line. */
-.ls-benefits > li::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: rgb(241 241 238 / 0.12);
-}
-@media (min-width: 768px) {
-  .ls-benefits > li::before {
-    content: none;
-  }
-}
-.ls-benefit-mark {
-  position: absolute;
-  left: 0;
-  top: -0.5px;
-  width: 36px;
-  height: 2px;
-  border-radius: 2px;
-  background: #69bff8;
-  box-shadow: 0 0 12px rgb(105 191 248 / 0.6);
-}
-/* One after another, slower than the site's default group step. */
-.ls-benefits > :nth-child(2) {
-  --n: 2.8;
-}
-.ls-benefits > :nth-child(3) {
-  --n: 5.6;
-}
-.ls-benefits > :nth-child(4) {
-  --n: 8.4;
-}
-
 /* ---------- KI-Agenten: the console ---------- */
 
 .ls-console {
@@ -1538,6 +1501,9 @@
 /* The edge fade lives on this wrapper, so the element holding the perspective is never masked. */
 .ls-ring-mask {
   position: relative;
+  /* Room above the stage inside the mask's box, so the hub's waves are not cut off (the ring stays where it was). */
+  padding-top: 140px;
+  margin-top: -140px;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
 }
@@ -1685,12 +1651,13 @@
   that band leaves about 40px between the text and the first cards. Under the ring: the stage's own empty foot, then
   his closing line.
 */
+/* 2026-12-14: room above the ring for the hub floating over it. */
 .ls-eco-ring {
-  margin-top: -24px;
+  margin-top: 56px;
 }
 @media (min-width: 768px) {
   .ls-eco-ring {
-    margin-top: -40px;
+    margin-top: 64px;
   }
 }
 .ls-eco-closing {
@@ -1708,159 +1675,6 @@
   letter-spacing: -0.015em;
   color: #f1f1ee;
   text-wrap: balance;
-}
-
-/* ---------- Vorgehen: the staircase ---------- */
-
-.ls-vorgehen-head {
-  position: relative;
-  z-index: 2;
-}
-.ls-stairs {
-  display: flex;
-  flex-direction: column;
-  margin: 40px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.ls-stair {
-  width: calc(78% + var(--k) * 5.5%);
-}
-.ls-stair-block {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 20px 20px 14px;
-  background: linear-gradient(90deg, rgb(26 80 170 / 0.3), rgb(10 33 80 / 0.12));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
-}
-.ls-stair:first-child .ls-stair-block {
-  border-top-right-radius: 16px;
-}
-.ls-stair:last-child .ls-stair-block {
-  border-bottom-right-radius: 16px;
-}
-/* Phones: the lit line traces the stair: the part of the step's top that reaches past the step above (the tread),
-   then down its outer edge (the riser). The first step's whole top is a tread. */
-.ls-stair-tread {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: calc(100% * (78 + 5.5 * (var(--k) - 1)) / (78 + 5.5 * var(--k)));
-  border-top: 2px solid #69bff8;
-  border-right: 2px solid rgb(105 191 248 / 0.75);
-  border-top-right-radius: 16px;
-  filter: drop-shadow(0 0 6px rgb(105 191 248 / 0.55));
-}
-.ls-stair:first-child .ls-stair-tread {
-  left: 0;
-}
-.ls-stair-text {
-  font-size: 15px;
-  line-height: 1.55;
-  color: rgb(241 241 238 / 0.66);
-  hyphens: auto;
-}
-.ls-stair-num {
-  margin-top: 14px;
-  font-size: 44px;
-}
-.ls-vorgehen-title {
-  font-size: clamp(1.875rem, 1.25rem + 1.5vw, 2.625rem);
-  line-height: 1.08;
-}
-@media (min-width: 1024px) {
-  .ls-vorgehen {
-    min-height: 640px;
-  }
-  .ls-vorgehen-head {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 38%;
-  }
-  .ls-stairs {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    align-items: end;
-    height: 640px;
-    margin: 0;
-    /* The steps rise out of the baseline: clipped only along the foot. */
-    clip-path: inset(-160px -160px 0 -160px);
-  }
-  .ls-stair {
-    width: auto;
-    height: calc(36% + var(--k) * 16%);
-  }
-  .ls-stair-block {
-    padding: 26px 22px 16px;
-    border-radius: 18px 0 0 0;
-    background: linear-gradient(180deg, rgb(26 80 170 / 0.34) 0%, rgb(10 33 80 / 0.16) 45%, rgb(6 21 54 / 0) 100%);
-    box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.07);
-  }
-  .ls-stair:first-child .ls-stair-block {
-    border-top-right-radius: 0;
-    box-shadow: none;
-  }
-  .ls-stair:last-child .ls-stair-block {
-    border-radius: 18px 18px 0 0;
-  }
-  .ls-stair-tread,
-  .ls-stair:first-child .ls-stair-tread {
-    inset: 0 0 auto 0;
-    width: auto;
-    height: 2px;
-    border: 0;
-    border-radius: 18px 0 0 0;
-    background: linear-gradient(90deg, #69bff8, rgb(105 191 248 / 0.3));
-    filter: none;
-    box-shadow: 0 0 16px rgb(105 191 248 / 0.45);
-  }
-  .ls-stair:last-child .ls-stair-tread {
-    border-radius: 18px 18px 0 0;
-  }
-  .ls-stair-num {
-    margin-top: auto;
-    padding-top: 10px;
-    font-size: clamp(3rem, 1.6rem + 1.8vw, 4rem);
-  }
-}
-
-/* ---------- Closing ---------- */
-
-.ls-closing-light {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.ls-closing-glow {
-  position: absolute;
-  left: 50%;
-  top: 58%;
-  width: min(1180px, 150vw);
-  height: 560px;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(26 111 224 / 0.34), rgb(26 111 224 / 0.12) 52%, rgb(26 111 224 / 0));
-}
-/* One wide orbit arc low in the section, the hero's rings echoed once. */
-.ls-closing-arc {
-  position: absolute;
-  left: 50%;
-  top: 76%;
-  width: min(1600px, 220vw);
-  aspect-ratio: 1 / 0.34;
-  translate: -50% 0;
-  border-radius: 50%;
-  border: 1px solid rgb(105 191 248 / 0.5);
-  box-shadow:
-    0 -24px 70px -36px rgb(105 191 248 / 0.55),
-    inset 0 24px 60px -40px rgb(105 191 248 / 0.4);
-  -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 34%, #000 66%, transparent 96%);
-  mask-image: linear-gradient(90deg, transparent 4%, #000 34%, #000 66%, transparent 96%);
 }
 
 /* Phones: each use list is one row you swipe sideways, bleeding to the screen edges and faded there (shared.tsx). */
@@ -1886,5 +1700,894 @@
     flex: none;
     white-space: nowrap;
     scroll-snap-align: start;
+  }
+}
+
+/* ---------- 2026-12-14: the animated pass (the client: "more animated and eye catchy") ---------- */
+
+/* Use pills: a dot each; the lit pill (shared.tsx UsePills) glows, its dot pulses. */
+.ls-use {
+  gap: 8px;
+  transition:
+    color 0.45s ease,
+    background-color 0.45s ease,
+    box-shadow 0.45s ease,
+    translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ls-use-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: rgb(105 191 248 / 0.45);
+  transition:
+    background-color 0.45s ease,
+    box-shadow 0.45s ease;
+}
+.ls-use[data-on] {
+  color: #fff;
+  translate: 0 -2px;
+  background: linear-gradient(90deg, rgb(26 111 224 / 0.38), rgb(105 191 248 / 0.1));
+  box-shadow:
+    inset 0 0 0 1px rgb(105 191 248 / 0.7),
+    0 0 24px -6px rgb(105 191 248 / 0.7);
+}
+.ls-use[data-on] .ls-use-dot {
+  background: #dcecff;
+  box-shadow: 0 0 10px 2px #69bff8;
+  animation: ls-dot-beat 0.9s ease-in-out infinite;
+}
+@keyframes ls-dot-beat {
+  50% {
+    scale: 1.5;
+  }
+}
+
+/* The demos' stage (shared.tsx DemoStage): a breathing glow behind, a glare that follows the pointer. */
+.ls-stage-glow {
+  position: absolute;
+  inset: 8% -6%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(26 111 224 / 0.42), rgb(105 191 248 / 0.1) 60%, transparent);
+  filter: blur(30px);
+  pointer-events: none;
+  animation: ls-stage-breathe 6s ease-in-out infinite;
+}
+@keyframes ls-stage-breathe {
+  50% {
+    opacity: 0.55;
+    scale: 1.06;
+  }
+}
+.ls-stage-body {
+  z-index: 1;
+}
+.ls-stage-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgb(220 236 255 / 0.1), transparent 60%);
+  transition: opacity 0.4s ease;
+}
+.ls-stage-body:hover .ls-stage-glare {
+  opacity: 1;
+}
+/* A stage that stays still under the pointer (the chatbot demo): no glare either. */
+.ls-stage-still .ls-stage-glare {
+  display: none;
+}
+/* 2026-12-19 (the client): on phones the chatbot demo stands still: no breathing glow behind it, no light running
+   round its edge. */
+@media (max-width: 1023px) {
+  #chatbots .ls-stage-glow {
+    animation: none;
+  }
+  #chatbots .ls-stage-beam {
+    display: none;
+  }
+}
+
+/* ---------- Vorgehen: rising cards ---------- */
+
+.ls-vg-line {
+  height: 160px;
+}
+@media (min-width: 1024px) {
+  /* The staircase: each card a step (40px) higher than the one before. */
+  .ls-vg-step {
+    padding-top: calc((4 - var(--k)) * 40px);
+  }
+}
+.ls-vg-runner {
+  stroke-dasharray: 0.08 1;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px #69bff8);
+}
+.ls-vg-runner[data-run] {
+  opacity: 1;
+  animation: ls-vg-run 3.4s linear infinite;
+}
+@keyframes ls-vg-run {
+  from {
+    stroke-dashoffset: 0.08;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+.ls-vg-card {
+  outline: none;
+  transition: translate 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ls-vg-card.is-on {
+  translate: 0 -10px;
+}
+.ls-vg-card > .v11-pc-frame {
+  transition:
+    box-shadow 0.5s ease,
+    background 0.5s ease;
+}
+.ls-vg-card.is-on > .v11-pc-frame {
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgb(26 111 224 / 0.55), transparent 70%),
+    radial-gradient(70% 50% at 100% 100%, rgb(105 191 248 / 0.16), transparent 70%),
+    linear-gradient(180deg, #0f2a62, #081836);
+  box-shadow:
+    0 50px 80px -36px rgb(1 4 12 / 1),
+    0 0 60px -10px rgb(26 111 224 / 0.7),
+    inset 0 0 0 1.5px rgb(105 191 248 / 0.75),
+    inset 0 1px 0 rgb(255 255 255 / 0.3);
+}
+/* The node where the growth line meets the card. */
+.ls-vg-node {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: #0a1d46;
+  box-shadow:
+    inset 0 0 0 2px rgb(105 191 248 / 0.55),
+    0 0 0 4px rgb(6 18 44 / 0.9);
+  transition:
+    background-color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+.is-on > .ls-vg-node {
+  background: #dcecff;
+  box-shadow:
+    inset 0 0 0 2px #69bff8,
+    0 0 0 4px rgb(6 18 44 / 0.9),
+    0 0 18px 4px rgb(105 191 248 / 0.8);
+}
+@media (max-width: 1023px) {
+  .ls-vg-node {
+    display: none;
+  }
+}
+/* A light sweeping across the lit card once each time it lights. */
+.ls-vg-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  pointer-events: none;
+}
+.ls-vg-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  width: 45%;
+  rotate: 18deg;
+  background: linear-gradient(90deg, transparent, rgb(220 236 255 / 0.14), transparent);
+  translate: 0 0;
+  opacity: 0;
+}
+.is-on > .ls-vg-sheen::after {
+  animation: ls-sheen 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes ls-sheen {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 1;
+    translate: 420% 0;
+  }
+}
+.ls-vg-num {
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  background: linear-gradient(180deg, #ffffff, rgb(105 191 248 / 0.35));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0.55;
+  transition: opacity 0.5s ease;
+}
+.is-on .ls-vg-num {
+  opacity: 1;
+}
+/* "Live" lamp in the corner. */
+.ls-vg-live {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin-top: 6px;
+}
+.ls-vg-live > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(105 191 248 / 0.4);
+  transition: background-color 0.4s ease;
+}
+.is-on .ls-vg-live > span {
+  background: #69bff8;
+  box-shadow: 0 0 10px #69bff8;
+}
+.is-on .ls-vg-live::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid #69bff8;
+  animation: ls-art-ping 1.4s ease-out infinite;
+}
+@keyframes ls-art-ping {
+  from {
+    scale: 0.4;
+    opacity: 1;
+  }
+  to {
+    scale: 2.2;
+    opacity: 0;
+  }
+}
+
+/* The phases' infographics. Calm by default, at full speed and light on the lit card. */
+.ls-vg-art {
+  height: 72px;
+  border-radius: 14px;
+  padding: 6px 8px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.015));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  transition: box-shadow 0.5s ease;
+}
+.is-on .ls-vg-art {
+  box-shadow:
+    inset 0 0 0 1px rgb(105 191 248 / 0.35),
+    inset 0 -20px 40px -24px rgb(105 191 248 / 0.35);
+}
+.ls-art {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ls-art * {
+  animation-play-state: paused;
+}
+.ls-vg:hover .ls-art *,
+.is-on .ls-art * {
+  animation-play-state: running;
+}
+.ls-art {
+  --a: rgb(105 191 248 / 0.45);
+}
+.is-on .ls-art {
+  --a: #69bff8;
+}
+/* 1: scanner over bars */
+.ls-art-bar {
+  fill: var(--a);
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: ls-bar 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.3s);
+}
+@keyframes ls-bar {
+  50% {
+    scale: 1 0.6;
+  }
+}
+.ls-art-scanner {
+  fill: #dcecff;
+  animation: ls-scan 2.4s ease-in-out infinite alternate;
+}
+.ls-art-scanfield {
+  fill: rgb(105 191 248 / 0.18);
+}
+@keyframes ls-scan {
+  from {
+    translate: 6px 0;
+  }
+  to {
+    translate: 112px 0;
+  }
+}
+/* 2: candidates through a filter */
+.ls-art-funnel {
+  fill: rgb(105 191 248 / 0.1);
+  stroke: var(--a);
+  stroke-width: 1.5;
+}
+.ls-art-drop {
+  fill: rgb(220 236 255 / 0.85);
+  animation: ls-drop 2.6s ease-in infinite;
+  animation-delay: calc(var(--i) * 0.35s);
+}
+@keyframes ls-drop {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  55% {
+    translate: 0 26px;
+    opacity: 0;
+  }
+  100% {
+    translate: 0 26px;
+    opacity: 0;
+  }
+}
+.ls-art-pick {
+  fill: #69bff8;
+  filter: drop-shadow(0 0 4px #69bff8);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ls-pick 2.6s ease-out infinite;
+}
+@keyframes ls-pick {
+  0%,
+  50% {
+    scale: 0;
+  }
+  65% {
+    scale: 1.3;
+  }
+  100% {
+    scale: 1;
+  }
+}
+/* 3: nodes linking up */
+.ls-art-link {
+  stroke: var(--a);
+  stroke-width: 1.5;
+  fill: none;
+  stroke-dasharray: 1;
+  animation: ls-link 3s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.2s);
+}
+@keyframes ls-link {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  45%,
+  85% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+.ls-art-node {
+  fill: rgb(105 191 248 / 0.22);
+  stroke: var(--a);
+  stroke-width: 1.5;
+}
+.ls-art-core {
+  fill: #dcecff;
+  filter: drop-shadow(0 0 5px #69bff8);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ls-core 1.5s ease-in-out infinite;
+}
+@keyframes ls-core {
+  50% {
+    scale: 1.25;
+  }
+}
+/* 4: blocks snapping in, a build bar */
+.ls-art-block {
+  fill: rgb(105 191 248 / 0.25);
+  stroke: var(--a);
+  stroke-width: 1.5;
+  animation: ls-block 3.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+  animation-delay: calc(var(--i) * 0.22s);
+}
+@keyframes ls-block {
+  0% {
+    translate: 0 -18px;
+    opacity: 0;
+  }
+  18%,
+  85% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+.ls-art-track {
+  fill: rgb(255 255 255 / 0.1);
+}
+.ls-art-fill {
+  fill: #69bff8;
+  transform-box: fill-box;
+  transform-origin: left;
+  animation: ls-fill 3.6s ease-in-out infinite;
+}
+@keyframes ls-fill {
+  0% {
+    scale: 0 1;
+  }
+  80%,
+  100% {
+    scale: 1 1;
+  }
+}
+/* 5: rising curve, a point running along it */
+.ls-art-grid {
+  stroke: rgb(255 255 255 / 0.07);
+}
+.ls-art-curve {
+  stroke: var(--a);
+  stroke-width: 2;
+  fill: none;
+  stroke-dasharray: 1;
+  animation: ls-curve 3.2s ease-out infinite;
+}
+@keyframes ls-curve {
+  from {
+    stroke-dashoffset: 1;
+  }
+  60%,
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ls-art-area {
+  fill: rgb(105 191 248 / 0.1);
+}
+.ls-art-dot {
+  fill: #dcecff;
+  filter: drop-shadow(0 0 5px #69bff8);
+}
+
+/* ---------- Closing: the panel's lights ---------- */
+
+.ls-close-fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ls-close-aurora {
+  position: absolute;
+  inset: -30%;
+  background:
+    radial-gradient(35% 30% at 30% 60%, rgb(26 111 224 / 0.45), transparent 70%),
+    radial-gradient(30% 28% at 70% 40%, rgb(105 191 248 / 0.25), transparent 70%),
+    radial-gradient(40% 30% at 50% 90%, rgb(0 75 160 / 0.5), transparent 70%);
+  filter: blur(20px);
+  animation: ls-aurora 16s ease-in-out infinite alternate;
+}
+@keyframes ls-aurora {
+  from {
+    rotate: 0deg;
+    scale: 1;
+  }
+  to {
+    rotate: 25deg;
+    scale: 1.15;
+  }
+}
+@property --spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+/* Circles laid back in 3D (so they read as wide ellipses); each turns in its own plane, carrying its light round. */
+.ls-close-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgb(105 191 248 / 0.24);
+  translate: -50% -50%;
+  transform: perspective(1600px) rotate(var(--tilt)) rotateX(var(--lay)) rotateZ(var(--spin));
+  animation: ls-orbit 22s linear infinite;
+}
+.ls-close-orbit > i {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: #dcecff;
+  box-shadow: 0 0 16px 5px #69bff8;
+}
+.ls-close-orbit-1 {
+  width: 112%;
+  --tilt: -7deg;
+  --lay: 74deg;
+}
+.ls-close-orbit-2 {
+  width: 86%;
+  --tilt: 9deg;
+  --lay: 68deg;
+  animation-duration: 30s;
+  animation-direction: reverse;
+}
+.ls-close-orbit-3 {
+  width: 60%;
+  --tilt: -2deg;
+  --lay: 60deg;
+  animation-duration: 17s;
+  border-color: rgb(105 191 248 / 0.15);
+}
+@keyframes ls-orbit {
+  to {
+    --spin: 360deg;
+  }
+}
+.ls-close-spark {
+  position: absolute;
+  bottom: -10px;
+  left: calc(4% + var(--i) * 6.8%);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #dcecff;
+  box-shadow: 0 0 8px 2px rgb(105 191 248 / 0.8);
+  opacity: 0;
+  animation: ls-spark-rise 7s linear infinite;
+  animation-delay: calc(var(--i) * -0.53s * 3);
+}
+/* 2026-12-19: renamed from ls-rise, which clashed with the chat bubbles' ls-rise above and hid every message. */
+@keyframes ls-spark-rise {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    translate: calc(sin(var(--i)) * 40px) -560px;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-stage-glow,
+  .ls-close-aurora,
+  .ls-close-orbit,
+  .ls-close-spark,
+  .ls-art *,
+  .ls-vg-runner,
+  .ls-use[data-on] .ls-use-dot {
+    animation: none !important;
+  }
+  .ls-art-dot {
+    display: none;
+  }
+}
+
+/* ---------- Ökosystem: the living ring (2026-12-14, the client: "make these cards more animated") ---------- */
+
+/* Each platform's icon in a small glowing well; it floats, and lights up on the card in front. */
+.ls-ring-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  color: #69bff8;
+  background: linear-gradient(160deg, rgb(105 191 248 / 0.22), rgb(26 111 224 / 0.08));
+  box-shadow: inset 0 0 0 1px rgb(105 191 248 / 0.3);
+  transition:
+    color 0.4s ease,
+    background 0.4s ease,
+    box-shadow 0.4s ease;
+}
+.ls-ring-icon > svg {
+  width: 15px;
+  height: 15px;
+  animation: ls-icon-float 3.2s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+@media (min-width: 768px) {
+  .ls-ring-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+  .ls-ring-icon > svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+@keyframes ls-icon-float {
+  50% {
+    translate: 0 -2px;
+    rotate: -6deg;
+  }
+}
+/* Data flowing along the connection under the tools line. */
+.ls-ring-flow {
+  position: relative;
+  display: block;
+  height: 2px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.07);
+}
+.ls-ring-flow > i {
+  position: absolute;
+  top: 0;
+  left: -12%;
+  width: 12%;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #69bff8);
+  animation: ls-flow 2.4s linear infinite;
+  animation-delay: var(--d);
+}
+.ls-ring-flow > i:nth-child(2) {
+  animation-delay: calc(var(--d) - 0.8s);
+}
+.ls-ring-flow > i:nth-child(3) {
+  animation-delay: calc(var(--d) - 1.6s);
+}
+@keyframes ls-flow {
+  to {
+    translate: 950% 0;
+  }
+}
+.ls-ring-flow > b {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  scale: 0 1;
+  background: linear-gradient(90deg, #1a6fe0, #69bff8, #dcecff);
+  box-shadow: 0 0 10px #69bff8;
+}
+/* The card in front: rim lit, icon bright, the sync running and its bar filling, a light sweeping across once. */
+.ls-ring-card[data-live] .ls-ring-front {
+  background:
+    radial-gradient(100% 90% at 100% 0%, rgb(105 191 248 / 0.32), rgb(26 111 224 / 0) 60%),
+    radial-gradient(80% 80% at 0% 100%, rgb(26 111 224 / 0.3), transparent 70%),
+    linear-gradient(180deg, #143270 0%, #0b2353 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 0 0 1.5px rgb(105 191 248 / 0.75),
+    inset 0 -30px 50px -30px rgb(105 191 248 / 0.35);
+}
+.ls-ring-card[data-live] .ls-ring-icon {
+  color: #fff;
+  background: linear-gradient(160deg, #69bff8, #1a6fe0);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 0 18px rgb(105 191 248 / 0.75);
+}
+.ls-ring-card[data-live] .ls-sync {
+  color: #dcecff;
+  box-shadow:
+    inset 0 0 0 1px rgb(105 191 248 / 0.7),
+    0 0 14px -2px rgb(105 191 248 / 0.6);
+}
+.ls-ring-card[data-live] .ls-sync-dot {
+  background: #69bff8;
+  box-shadow: 0 0 8px #69bff8;
+  animation: ls-dot-beat 0.9s ease-in-out infinite;
+}
+.ls-ring-card[data-live] .ls-ring-flow > b {
+  animation: ls-sync-fill 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes ls-sync-fill {
+  to {
+    scale: 1 1;
+  }
+}
+.ls-ring-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ls-ring-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -30% auto -30% -50%;
+  width: 40%;
+  rotate: 20deg;
+  background: linear-gradient(90deg, transparent, rgb(220 236 255 / 0.22), transparent);
+  opacity: 0;
+}
+.ls-ring-card[data-live] .ls-ring-sheen::after {
+  animation: ls-sheen 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+}
+.ls-ring-front > :not(.ls-ring-sheen) {
+  position: relative;
+}
+
+/* The hub at the ring's centre: the brand mark in a glowing core, waves going out from it. */
+.ls-ring-hub {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  z-index: 100;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  /* Raised above the ring's centre, so it floats over the card in front instead of hiding behind it. */
+  translate: 0 -150px;
+}
+/* A beam from the hub down to the card in front, a pulse running down it. */
+.ls-ring-hub::before,
+.ls-ring-hub::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 60px;
+  width: 2px;
+  height: 120px;
+  border-radius: 2px;
+}
+.ls-ring-hub::before {
+  background: linear-gradient(180deg, rgb(105 191 248 / 0.7), rgb(105 191 248 / 0.05));
+}
+.ls-ring-hub::after {
+  height: 26px;
+  background: linear-gradient(180deg, transparent, #dcecff);
+  box-shadow: 0 0 10px #69bff8;
+  animation: ls-beam 1.6s ease-in infinite;
+}
+@keyframes ls-beam {
+  from {
+    translate: 0 0;
+    opacity: 1;
+  }
+  to {
+    translate: 0 100px;
+    opacity: 0;
+  }
+}
+.ls-ring-hub-core {
+  position: absolute;
+  left: -60px;
+  top: -60px;
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  border-radius: 32px;
+  background: radial-gradient(circle at 50% 30%, #1b4a9c, #0a1f4a 70%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    inset 0 0 0 1px rgb(105 191 248 / 0.45),
+    0 0 60px 6px rgb(26 111 224 / 0.6);
+  animation: ls-hub-beat 2.8s ease-in-out infinite;
+}
+.ls-ring-hub-core img {
+  width: 64px;
+  height: auto;
+  filter: drop-shadow(0 0 10px rgb(105 191 248 / 0.8));
+}
+@keyframes ls-hub-beat {
+  50% {
+    scale: 1.06;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      inset 0 0 0 1px rgb(105 191 248 / 0.8),
+      0 0 90px 14px rgb(26 111 224 / 0.75);
+  }
+}
+.ls-ring-hub-wave {
+  position: absolute;
+  left: -60px;
+  top: -60px;
+  width: 120px;
+  height: 120px;
+  border-radius: 34px;
+  border: 1.5px solid rgb(105 191 248 / 0.7);
+  animation: ls-hub-wave 2.8s ease-out infinite;
+}
+@keyframes ls-hub-wave {
+  from {
+    scale: 1;
+    opacity: 0.9;
+  }
+  to {
+    scale: 2.6;
+    opacity: 0;
+  }
+}
+/* An orbit of light on the ring's floor: a dashed ellipse turning, a bright light running round it. */
+@property --floor {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.ls-ring-floor {
+  position: absolute;
+  left: 50%;
+  top: 74%;
+  width: min(1040px, 135%);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from var(--floor), transparent 0deg, rgb(105 191 248 / 0.9) 18deg, transparent 40deg, transparent 180deg, rgb(105 191 248 / 0.5) 198deg, transparent 220deg);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px), #000 100%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px), #000 100%, transparent 100%);
+  transform: scaleY(0.16);
+  filter: drop-shadow(0 0 6px #69bff8);
+  animation: ls-floor 9s linear infinite;
+}
+@keyframes ls-floor {
+  to {
+    --floor: 360deg;
+  }
+}
+@media (max-width: 767px) {
+  .ls-ring-hub {
+    translate: 0 -112px;
+  }
+  .ls-ring-hub::before,
+  .ls-ring-hub::after {
+    top: 40px;
+    height: 80px;
+  }
+  .ls-ring-hub-core,
+  .ls-ring-hub-wave {
+    left: -40px;
+    top: -40px;
+    width: 80px;
+    height: 80px;
+    border-radius: 22px;
+  }
+  .ls-ring-hub-core img {
+    width: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-ring-icon > svg,
+  .ls-ring-flow > i,
+  .ls-ring-hub-core,
+  .ls-ring-hub-wave,
+  .ls-ring-hub::after,
+  .ls-ring-floor,
+  .ls-ring-card[data-live] .ls-sync-dot,
+  .ls-ring-card[data-live] .ls-ring-sheen::after {
+    animation: none !important;
+  }
+  .ls-ring-card[data-live] .ls-ring-flow > b {
+    animation: none;
+    scale: 1 1;
   }
 }

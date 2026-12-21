@@ -1,111 +1,117 @@
 "use client";
 
+import { motion, useInView, useReducedMotion } from "motion/react";
 import Image from "next/image";
-import { Fragment } from "react";
-import { Container, Heading, PrimaryLink, SecondaryLink, Section } from "@/components/system/primitives";
+import { Fragment, useRef, type ReactNode } from "react";
+import { Container, PrimaryLink, Section } from "@/components/system/primitives";
 import { Tilt } from "@/components/ui/tilt";
+import { accentWordStyle } from "@/components/system/accent";
 import { useCopy } from "@/i18n/client";
-import { Tile } from "./bento";
-import { IconWell, useIconTurns, type WellHandle } from "./icon-well";
-import type { IconName } from "./icons";
 
 /*
   v11 Lösung: v1's layout and spacing (the client: "keep that position and spaces"). A split: on the left the photo
-  of Roman at his desk, turning gently towards the pointer (Motion Primitives Tilt), with the two short cards as
-  small plates under it; on the right the heading, the text and both actions. Below, across the full width, the
-  three pillars, redesigned as v2-style panels (see Pillar).
+  of Roman at his desk, turning gently towards the pointer (Motion Primitives Tilt); on the right the heading, the
+  text and the action.
 
-  Reading order: heading, text and actions first, then the photo and the plates, then the pillars. On phones the
-  photo and the plates are shown above the heading (CSS order; they hold nothing focusable).
+  2026-12-14: the three pillar tiles under the split (Plan, Systems, People) came off at the client's request, and
+  so did the two small cards under the photo (Clear plan, Connected processes).
+  Then (the client: "only one link like the first one, bigger, and the text more animated"): the second action is
+  gone and the first is larger with a slow glow; the heading's words rise out of a blur one after another, a light
+  keeps sweeping through its sky phrase, the text lights up word by word, and the action arrives last (WordsIn).
+
+  Reading order: heading, text and action first, then the photo. On phones the photo is shown above the heading (CSS
+  order; it holds nothing focusable).
 
   Round 5 (DE/EN): copy by language.
 */
 
-// A no-break space before each dot keeps the dot on its item's line when the list wraps.
-const NBSP = String.fromCharCode(0xa0);
 
-/** Items joined with dots for the eye; screen readers hear a comma between them instead of the dot. */
-function Joined({ items }: { items: readonly string[] }) {
-  return items.map((item, i) => (
-    <Fragment key={item}>
-      {i > 0 && (
-        <>
-          <span className="sr-only">,</span>
-          <span aria-hidden>{`${NBSP}·`}</span>{" "}
-        </>
-      )}
-      {item}
-    </Fragment>
-  ));
-}
+const EASE = [0.16, 1, 0.3, 1] as const;
+const WORD = 0.075; // s between the heading's words
+const TEXT_WORD = 0.028; // s between the text's words
 
-/*
-  The three pillars, which the client found "not so good" in v1 (outlined numbers drawn by the scroll, hairlines
-  between): v11 makes them three bento tiles, each with an animated icon (a route for Plan, linked points for
-  Systeme, people for Menschen; the developer turned the rendered 3D icons down), its word and its items as small
-  chips. They rise in once with the page's entrance; nothing is tied to the scroll.
+/**
+  The statement, its text and its action, arriving in turn once they are half on screen: the heading's words rise out
+  of a blur (the sky phrase last, a light sweeping through it from then on, v11.css), the text lights up word by
+  word, then the action springs in with its glow. Reduced motion: all at once, no sweep.
 */
-const PILLAR_ICONS: IconName[] = ["route", "waypoints", "users"];
+function WordsIn({ title, accent, text, children }: { title: string; accent: string; text: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const seen = useInView(box, { once: true, amount: 0.45 });
+  const reduced = useReducedMotion();
+  const show = seen || !!reduced;
+  const titleWords = title.split(" ");
+  const accentWords = accent.split(" ");
+  const textWords = text.split(" ");
+  const textStart = (titleWords.length + accentWords.length) * WORD + 0.35;
+  const actionAt = textStart + textWords.length * TEXT_WORD + 0.15;
+  const at = (delay: number) => (reduced ? 0 : delay);
 
-function Pillar({
-  index,
-  title,
-  items,
-  well,
-  bind,
-}: {
-  index: number;
-  title: string;
-  items: readonly string[];
-  well: (handle: WellHandle | null) => void;
-  bind: ReturnType<ReturnType<typeof useIconTurns>["trigger"]>;
-}) {
+  const word = (w: string, i: number, delay: number, accentWord = false) => (
+    <Fragment key={`${w}-${i}`}>
+      <span className="inline-block [clip-path:inset(-0.35em_-0.2em_-0.35em_-0.2em)]">
+        <motion.span
+          className="inline-block"
+          style={accentWord ? accentWordStyle(i, accent.split(" ").length) : undefined}
+          initial={false}
+          animate={show ? { y: "0%", opacity: 1, rotate: 0, filter: "blur(0px)" } : { y: "75%", opacity: 0, rotate: 4, filter: "blur(10px)" }}
+          transition={{ duration: reduced ? 0 : 0.95, delay: at(delay), ease: EASE }}
+        >
+          {w}
+        </motion.span>
+      </span>{" "}
+    </Fragment>
+  );
+
   return (
-    <li>
-      <Tile className="h-full" layout="flex flex-col justify-between gap-8 p-6 sm:p-8" bind={bind}>
-        {/* 2026-12-10: the "01" corner number came off (client feedback: too robotic); the icon carries the tile. */}
-        <div className="flex items-start justify-between gap-4">
-          <IconWell ref={well} name={PILLAR_ICONS[index]} />
-        </div>
-        <div>
-          <h3 className="text-[30px] leading-none font-medium tracking-[-0.025em] text-white lg:text-[34px]">{title}</h3>
-          <ul role="list" className="mt-5 flex flex-wrap gap-2">
-            {items.map((item) => (
-              <li key={item} className="rounded-[10px] bg-white/[0.06] px-3 py-1.5 text-[14px] leading-snug text-white/80 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]">
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Tile>
-    </li>
+    <div ref={box}>
+      <h2 className="t-h2 max-w-[640px] text-[36px] sm:text-[44px] lg:text-[48px] xl:text-[52px]">
+        {titleWords.map((w, i) => word(w, i, i * WORD))}
+        <span className="font-light">{accentWords.map((w, j) => word(w, j, (titleWords.length + j) * WORD + 0.1, true))}</span>
+      </h2>
+      <p className="t-lead mt-6 max-w-[540px]">
+        {textWords.map((w, i) => (
+          <Fragment key={`${w}-${i}`}>
+            <motion.span
+              className="inline-block"
+              initial={false}
+              animate={show ? { opacity: 1, y: 0 } : { opacity: 0.08, y: 6 }}
+              transition={{ duration: reduced ? 0 : 0.6, delay: at(textStart + i * TEXT_WORD), ease: EASE }}
+            >
+              {w}
+            </motion.span>{" "}
+          </Fragment>
+        ))}
+      </p>
+      <motion.div
+        className="v11-sol-cta-wrap mt-10 inline-flex"
+        data-on={show || undefined}
+        initial={false}
+        animate={show ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 24, scale: 0.92 }}
+        transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 18, delay: actionAt }}
+      >
+        {children}
+      </motion.div>
+    </div>
   );
 }
 
 export function SolutionSection() {
   const { LINKS, SOLUTION } = useCopy().site;
-  const { area: iconArea, well: iconWell, trigger: iconTrigger } = useIconTurns<HTMLOListElement>(SOLUTION.pillars.length);
   return (
     <Section id="loesung">
       <Container>
         <div className="grid gap-y-12 lg:grid-cols-2 lg:items-center lg:gap-x-16 xl:gap-x-20">
           <div className="lg:col-start-2 lg:row-start-1">
-            <Heading
-              title={SOLUTION.title}
-              accent={SOLUTION.accent}
-              className="max-w-[600px] text-[36px] sm:text-[44px] lg:text-[48px] xl:text-[50px]"
-            />
-            <p data-reveal="up" data-rd="2" className="t-lead mt-6 max-w-[520px]">
-              {SOLUTION.text}
-            </p>
-            <div data-reveal="up" data-rd="3" className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              {/* The original opens the hosted contact form here and the booking widget from the second button. */}
-              <PrimaryLink href={LINKS.contact}>{SOLUTION.primary}</PrimaryLink>
-              <SecondaryLink href={LINKS.booking}>{SOLUTION.secondary}</SecondaryLink>
-            </div>
+            <WordsIn title={SOLUTION.title} accent={SOLUTION.accent} text={SOLUTION.text}>
+              {/* The original opens the hosted contact form here. */}
+              <PrimaryLink href={LINKS.contact} size="lg" className="v11-sol-cta">
+                {SOLUTION.primary}
+              </PrimaryLink>
+            </WordsIn>
           </div>
 
-          {/* The photo opens from its bottom edge, then the two cards rise in under it. */}
+          {/* The photo opens from its bottom edge. */}
           <div className="order-first lg:order-none lg:col-start-1 lg:row-start-1">
             <Tilt
               rotationFactor={5}
@@ -116,32 +122,8 @@ export function SolutionSection() {
                 <Image src={SOLUTION.img} alt={SOLUTION.imgAlt} fill quality={85} sizes="(min-width:1024px) 600px, 100vw" className="object-cover" />
               </div>
             </Tilt>
-
-            {/* The two cards from the original, under the photo. Side by side once there are 400px for them. */}
-            <div className="@container mt-4">
-              <ol data-reveal-group data-rd="3" role="list" className="grid gap-3 @min-[400px]:grid-cols-2">
-                {SOLUTION.cards.map((card) => (
-                  <li key={card.title} className="glass rounded-panel p-5">
-                    {/* 2026-12-10: the "01" prefix came off (client feedback: too robotic); a sky dot stands in. */}
-                    <p className="flex items-center gap-2.5 text-[16px] leading-snug font-medium text-white">
-                      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-sky" />
-                      {card.title}
-                    </p>
-                    <p className="t-small mt-2">
-                      <Joined items={card.items} />
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </div>
           </div>
         </div>
-
-        <ol ref={iconArea} role="list" data-reveal-group className="mt-16 grid gap-4 md:mt-24 md:grid-cols-3 md:gap-5 lg:mt-28">
-          {SOLUTION.pillars.map((pillar, i) => (
-            <Pillar key={pillar.title} index={i} title={pillar.title} items={pillar.items} well={iconWell(i)} bind={iconTrigger(i)} />
-          ))}
-        </ol>
       </Container>
     </Section>
   );

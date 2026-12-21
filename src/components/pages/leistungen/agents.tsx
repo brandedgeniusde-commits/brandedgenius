@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Container, Section } from "@/components/system/primitives";
 import { useCopy } from "@/i18n/client";
-import { ServiceText, useReducedMotion, useSeenOnce } from "./shared";
+import { DemoStage, ServiceText, useReducedMotion, useSeenOnce } from "./shared";
 
 /*
   KI-Agenten & Workflows: his text on the left, his agent console on the right, working. The console is a window with
@@ -41,7 +41,9 @@ export function AgentsSection() {
             cta={AGENTS.cta}
           />
           <div className="lg:col-span-7 lg:pl-6 xl:pl-12">
-            <AgentConsole />
+            <DemoStage radius={24}>
+              <AgentConsole />
+            </DemoStage>
           </div>
         </div>
       </Container>
