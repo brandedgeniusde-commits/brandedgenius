@@ -4,7 +4,7 @@ import { Check, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Container, Heading, Section, TextLink } from "@/components/system/primitives";
 import { useCopy } from "@/i18n/client";
-import { DemoButton, UsePills, useReducedMotion, useSeenOnce } from "./shared";
+import { DemoButton, DemoStage, UsePills, useReducedMotion, useSeenOnce } from "./shared";
 
 /*
   Marketing- & Vertriebsautomatisierung: a split head (his heading on the left, his text and link on the right), then
@@ -47,7 +47,9 @@ export function MarketingSection() {
           </div>
         </div>
 
-        <Pipeline />
+        <DemoStage radius={26} tilt={false} className="mt-14 md:mt-20">
+          <Pipeline />
+        </DemoStage>
 
         <UsePills label={MARKETING.usesLabel} items={MARKETING.uses} center className="mx-auto mt-12 max-w-[920px] md:mt-14" />
       </Container>
@@ -76,16 +78,27 @@ function Pipeline() {
     const list = stations.current;
     if (!list) return undefined;
     const measure = () => {
-      const base = list.getBoundingClientRect();
+      // Layout offsets, not screen rects: the stage around the pipeline swings and scales in (DemoStage), and
+      // offsets ignore transforms, so the path always fits the stations.
+      const at = (el: HTMLElement) => {
+        let x = 0;
+        let y = 0;
+        for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) {
+          x += n.offsetLeft;
+          y += n.offsetTop;
+        }
+        return { x, y };
+      };
+      const base = at(list);
       const dots = Array.from(list.querySelectorAll<HTMLElement>("[data-dot]"));
       const pts = dots.map((dot) => {
-        const r = dot.getBoundingClientRect();
-        return { x: Math.round(r.left + r.width / 2 - base.left), y: Math.round(r.top + r.height / 2 - base.top) };
+        const p = at(dot);
+        return { x: Math.round(p.x - base.x + dot.offsetWidth / 2), y: Math.round(p.y - base.y + dot.offsetHeight / 2) };
       });
       const cum = [0];
       for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
       const d = pts.map((p, i) => `${i ? "L" : "M"} ${p.x} ${p.y}`).join(" ");
-      setGeo({ w: Math.round(base.width), h: Math.round(base.height), pts, d, cum, total: cum[cum.length - 1] });
+      setGeo({ w: list.offsetWidth, h: list.offsetHeight, pts, d, cum, total: cum[cum.length - 1] });
     };
     const ro = new ResizeObserver(measure);
     ro.observe(list);
@@ -138,7 +151,7 @@ function Pipeline() {
   const filled = geo && at >= 0 ? geo.cum[at] : 0;
 
   return (
-    <div ref={box} data-reveal="up" className="ls-track mt-14 md:mt-20">
+    <div ref={box} data-reveal="up" className="ls-track">
       <div className="ls-track-head">
         <p className="min-w-0 text-[15px] text-white/60" aria-live="polite">
           {MARKETING.pipelineLabel}

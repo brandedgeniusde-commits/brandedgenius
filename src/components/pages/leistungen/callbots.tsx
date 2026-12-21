@@ -7,7 +7,7 @@ import VOICE from "@/content/voice-demo.json";
 import { useCopy, useLocale } from "@/i18n/client";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
-import { DemoButton, ServiceText, useReducedMotion } from "./shared";
+import { DemoButton, ServiceText, useReducedMotion, DemoStage } from "./shared";
 
 /*
   KI-Callbots: his text on the left, his "Branded Genius Voice Engine" on the right as a device: a status line, a
@@ -68,7 +68,9 @@ export function CallbotsSection() {
         <div className="grid [&>*]:min-w-0 items-center gap-12 lg:grid-cols-12 lg:gap-x-10">
           <ServiceText className="lg:col-span-5" title={CALLBOTS.title} accent={CALLBOTS.accent} text={CALLBOTS.text} cta={CALLBOTS.cta} />
           <div className="lg:col-span-7 lg:pl-6 xl:pl-12">
-            <VoiceEngine />
+            <DemoStage radius={26}>
+              <VoiceEngine />
+            </DemoStage>
           </div>
         </div>
       </Container>

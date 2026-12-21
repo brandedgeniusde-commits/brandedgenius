@@ -2,13 +2,14 @@
 
 import { animate, motion, useMotionValue, useMotionValueEvent, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useEffectEvent, useRef, useState, type PointerEvent, type RefObject } from "react";
-import { Container, Heading, PrimaryLink, Section } from "@/components/system/primitives";
+import { Container, Section } from "@/components/system/primitives";
 import { Reveal } from "@/components/system/reveal";
 import { useSectionProgress } from "@/components/system/use-section-progress";
 import { BorderBeam } from "@/components/ui/border-beam";
 import type { SYSTEM } from "@/content/site";
 import { useCopy } from "@/i18n/client";
 import { cn } from "@/lib/utils";
+import { SystemHead } from "./system-head";
 import {
   DOT_R,
   ICE,
@@ -106,7 +107,7 @@ const LAYERS = [
 type Layer = (typeof LAYERS)[number];
 
 export function SystemSection() {
-  const { LINKS, SYSTEM } = useCopy().site;
+  const { SYSTEM } = useCopy().site;
   const NODES = SYSTEM.nodes;
   const diagram = useRef<HTMLDivElement>(null);
   const traces = useTraces(diagram);
@@ -193,18 +194,8 @@ export function SystemSection() {
   return (
     <Section id="system">
       <Container>
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:items-end lg:gap-x-16 xl:gap-x-24">
-          <div>
-            <Heading title={SYSTEM.title} accent={SYSTEM.accent} className="max-w-[880px]" />
-            <p data-reveal="up" data-rd="2" className="t-lead mt-6 max-w-[620px]">
-              {SYSTEM.text}
-            </p>
-            <div data-reveal="up" data-rd="3" className="mt-9">
-              <PrimaryLink href={LINKS.analysis}>{SYSTEM.cta}</PrimaryLink>
-            </div>
-          </div>
-          <Qualities />
-        </div>
+        {/* 2026-12-14: the button came off; the heading, claim and qualities animate in (system-head.tsx). */}
+        <SystemHead />
 
         <Reveal className="mt-16 md:mt-24">
           <div
@@ -251,24 +242,6 @@ function Hub() {
         <img src="/brand/mark.svg" alt="Branded Genius" width={89} height={56} className="block h-12 w-auto lg:h-[72px]" />
       </div>
     </div>
-  );
-}
-
-/* The four qualities, beside the heading on lg (two by two), under it on phones and tablets. Each hangs from a short
-   trace, as v1 drew them under the hub. */
-function Qualities() {
-  const { SYSTEM } = useCopy().site;
-  return (
-    <ul role="list" data-reveal="up" data-rd="3" className="mt-12 grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:mt-0 lg:gap-y-10">
-      {SYSTEM.qualities.map((quality) => (
-        <li key={quality.title} className="relative pt-5">
-          <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,rgb(105_191_248/0.55),rgb(105_191_248/0.08))]" />
-          <span aria-hidden className="absolute top-[-2.5px] left-0 size-1.5 rounded-full bg-sky" />
-          <h3 className="text-[17px] leading-snug font-medium text-white">{quality.title}</h3>
-          <p className="mt-1 text-[14px] leading-normal text-silver">{quality.text}</p>
-        </li>
-      ))}
-    </ul>
   );
 }
 

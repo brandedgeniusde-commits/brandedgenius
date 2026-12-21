@@ -2,9 +2,8 @@
 
 import { motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef } from "react";
-import { Container, Heading, PrimaryLink, SecondaryLink, Section } from "@/components/system/primitives";
+import { Container, Heading, PrimaryLink, Section } from "@/components/system/primitives";
 import { useSectionProgress } from "@/components/system/use-section-progress";
-import type { Project, ProjectSlug } from "@/content/pages/use-cases";
 import { useCopy } from "@/i18n/client";
 import { useLive } from "./use-live";
 
@@ -13,7 +12,7 @@ import { useLive } from "./use-live";
   projects return as small marks of their cover art (the LED wall, the film, the candles, the transfer, the mark, the
   chip, the skyline), set on an arc; from each a line draws down with the scroll, the seven lines converge, and where
   they meet one point lights: the next project. Once it is lit, light keeps running along the lines into it while
-  the section is on screen. Then his headline, his paragraph, his two buttons and his e-mail line. His project form
+  the section is on screen. Then his headline, his paragraph, his button (2026-12-14: one, larger) and his e-mail line. His project form
   is not built here (it has no backend on this site); the buttons lead to his booking and his contact form.
 
   Two drawings, one composition: a wide arc from tablets up, a tighter one on phones. Reduced motion: drawn and lit.
@@ -21,28 +20,35 @@ import { useLive } from "./use-live";
 */
 
 type Spot = { x: number; y: number };
-type Drawing = { w: number; h: number; size: number; point: Spot; spots: Spot[] };
+/** `labels`: the topic names under the circles (wide drawing only; on phones the arc carries the icons alone). */
+type Drawing = { w: number; h: number; size: number; labels: boolean; point: Spot; spots: Spot[] };
 
+/*
+  2026-12-19 (the client's reference): the arc now carries seven topics, each an icon in a glass circle with its name
+  under it, instead of the projects' cover marks. The lines leave from under the names and meet in the point.
+*/
 const WIDE: Drawing = {
   w: 1200,
-  h: 340,
-  size: 56,
-  point: { x: 600, y: 318 },
+  h: 470,
+  size: 130,
+  labels: true,
+  point: { x: 600, y: 448 },
   spots: [
-    { x: 110, y: 150 },
-    { x: 290, y: 92 },
-    { x: 445, y: 58 },
-    { x: 600, y: 44 },
-    { x: 755, y: 58 },
-    { x: 910, y: 92 },
-    { x: 1090, y: 150 },
+    { x: 130, y: 205 },
+    { x: 290, y: 150 },
+    { x: 445, y: 112 },
+    { x: 600, y: 96 },
+    { x: 755, y: 112 },
+    { x: 910, y: 150 },
+    { x: 1070, y: 205 },
   ],
 };
 
 const NARROW: Drawing = {
   w: 360,
   h: 300,
-  size: 36,
+  size: 50,
+  labels: false,
   point: { x: 180, y: 282 },
   spots: [
     { x: 26, y: 132 },
@@ -55,20 +61,25 @@ const NARROW: Drawing = {
   ],
 };
 
+/** The seven isometric glass illustrations cut from the client's mockup of 2026-12-21 (soft-edged, on the page's navy). */
+const TOPIC_ICONS = [1, 2, 3, 4, 5, 6, 7].map((n) => `/media/icons3d/uc-topic-${n}-cut.webp`);
+const LABEL_SIZE = 16;
+const LABEL_LEAD = 20;
+
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const r1 = (v: number) => Math.round(v * 10) / 10;
 /** Outer lines start first (they are longer), the middle one last; all are drawn by 0.86. */
 const drawn = (p: number, i: number) => clamp01((p - (3 - Math.abs(i - 3)) * 0.05) / 0.71);
 
-function lineFor(d: Drawing, s: Spot) {
-  const start = s.y + d.size * 0.72;
+function lineFor(d: Drawing, s: Spot, lines: number) {
+  const start = d.labels ? s.y + d.size / 2 + 14 + lines * LABEL_LEAD + 10 : s.y + d.size * 0.62;
   const bend = d.point.x + (s.x - d.point.x) * 0.12;
   return `M${s.x} ${r1(start)} C${s.x} ${r1(start + d.h * 0.34)} ${r1(bend)} ${r1(d.point.y - d.h * 0.24)} ${d.point.x} ${d.point.y}`;
 }
 
 export function ClosingSection() {
   const copy = useCopy();
-  const { UC_CLOSING, UC_ITEMS } = copy.useCases;
+  const { UC_CLOSING } = copy.useCases;
   const { LINKS } = copy.site;
   const band = useRef<HTMLDivElement>(null);
   const progress = useSectionProgress(band, ["start 90%", "end 55%"]);
@@ -97,8 +108,8 @@ export function ClosingSection() {
     <Section id="anfrage">
       <Container>
         <div ref={band} role="img" aria-label={UC_CLOSING.label} className="uc-converge uc-live" data-done="">
-          <Converge drawing={WIDE} items={UC_ITEMS} p={p} className="hidden md:block" />
-          <Converge drawing={NARROW} items={UC_ITEMS} p={p} className="md:hidden" />
+          <Converge drawing={WIDE} topics={UC_CLOSING.topics} p={p} className="hidden md:block" />
+          <Converge drawing={NARROW} topics={UC_CLOSING.topics} p={p} className="md:hidden" />
         </div>
 
         <div className="mx-auto mt-10 flex max-w-[1080px] flex-col items-center text-center md:mt-12">
@@ -107,9 +118,11 @@ export function ClosingSection() {
           <p data-reveal="up" data-rd="2" className="t-lead mt-6 max-w-[660px]">
             {UC_CLOSING.text}
           </p>
-          <div data-reveal="up" data-rd="3" className="mt-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:justify-center">
-            <PrimaryLink href={LINKS.booking}>{UC_CLOSING.primary}</PrimaryLink>
-            <SecondaryLink href={LINKS.contact}>{UC_CLOSING.secondary}</SecondaryLink>
+          {/* 2026-12-14: one large button (the second one came off). */}
+          <div data-reveal="up" data-rd="3" className="uc-cta-wrap mt-10 md:mt-12">
+            <PrimaryLink href={LINKS.booking} size="lg" className="uc-cta">
+              {UC_CLOSING.primary}
+            </PrimaryLink>
           </div>
           <p data-reveal="up" data-rd="4" className="mt-9 text-[15px] text-white/60">
             {UC_CLOSING.emailLabel}{" "}
@@ -123,7 +136,7 @@ export function ClosingSection() {
   );
 }
 
-function Converge({ drawing, items, p, className }: { drawing: Drawing; items: Project[]; p: MotionValue<number>; className?: string }) {
+function Converge({ drawing, topics, p, className }: { drawing: Drawing; topics: readonly (readonly string[])[]; p: MotionValue<number>; className?: string }) {
   const glow = useTransform(() => clamp01((p.get() - 0.78) / 0.2));
   const haloScale = useTransform(() => 0.4 + 0.6 * glow.get());
   const core = useTransform(() => 0.25 + 0.75 * glow.get());
@@ -137,13 +150,14 @@ function Converge({ drawing, items, p, className }: { drawing: Drawing; items: P
         </radialGradient>
       </defs>
       {drawing.spots.map((spot, i) => (
-        <Strand key={i} index={i} d={lineFor(drawing, spot)} p={p} />
+        <Strand key={i} index={i} d={lineFor(drawing, spot, topics[i]?.length ?? 1)} p={p} />
       ))}
-      {items.map((item, i) => (
-        <Mark key={item.slug} slug={item.slug} spot={drawing.spots[i]} size={drawing.size} index={i} p={p} />
+      {drawing.spots.map((spot, i) => (
+        <Topic key={i} icon={TOPIC_ICONS[i]} lines={drawing.labels ? (topics[i] ?? []) : []} spot={spot} size={drawing.size} index={i} p={p} />
       ))}
       <motion.circle cx={point.x} cy={point.y} r={drawing.size * 0.75} fill={`url(#uc-point-${drawing.w})`} style={{ opacity: glow, scale: haloScale }} className="uc-converge-halo" />
       <circle cx={point.x} cy={point.y} r={drawing.size * 0.2} fill="none" stroke="#69bff8" strokeWidth="1.5" className="uc-converge-ring" />
+      <circle cx={point.x} cy={point.y} r={drawing.size * 0.2} fill="none" stroke="#dcecff" strokeWidth="1" className="uc-converge-ring uc-converge-ring-2" />
       <motion.circle cx={point.x} cy={point.y} r={drawing.size * 0.1} fill="#f4f9ff" style={{ opacity: core }} />
     </svg>
   );
@@ -160,83 +174,20 @@ function Strand({ index, d, p }: { index: number; d: string; p: MotionValue<numb
   );
 }
 
-/** A project's cover art as a small mark (drawn in a 56 x 56 box around its centre). */
-function Mark({ slug, spot, size, index, p }: { slug: ProjectSlug; spot: Spot; size: number; index: number; p: MotionValue<number> }) {
+/** A topic: its glass icon tile, its name (one or two lines) under it. */
+function Topic({ icon, lines, spot, size, index, p }: { icon: string; lines: readonly string[]; spot: Spot; size: number; index: number; p: MotionValue<number> }) {
   const opacity = useTransform(() => clamp01(p.get() * 5 - (3 - Math.abs(index - 3)) * 0.35));
-  const k = size / 56;
+  const r = size / 2;
   return (
     <motion.g style={{ opacity }}>
-      <g transform={`translate(${spot.x} ${spot.y}) scale(${k})`} fill="none" stroke="#dcecff" strokeOpacity="0.7" strokeWidth={1.3 / k} strokeLinecap="round" strokeLinejoin="round">
-        <circle r="27" fill="#0a1d44" fillOpacity="0.6" stroke="#ffffff" strokeOpacity="0.12" />
-        {MARKS[slug]}
+      <g transform={`translate(${spot.x} ${spot.y})`}>
+        <image href={icon} x={-r} y={-r} width={size} height={size} preserveAspectRatio="xMidYMid meet" aria-hidden />
+        {lines.map((line, i) => (
+          <text key={line} y={r + 14 + LABEL_SIZE * 0.8 + i * LABEL_LEAD} textAnchor="middle" fontSize={LABEL_SIZE} fontWeight={500} fill="#f1f1ee" fillOpacity="0.92">
+            {line}
+          </text>
+        ))}
       </g>
     </motion.g>
   );
 }
-
-const MARKS: Record<ProjectSlug, React.ReactNode> = {
-  "mega-screen": (
-    <g stroke="none">
-      {Array.from({ length: 16 }, (_, i) => {
-        const lit = i === 5 || i === 6 || i === 9;
-        return <rect key={i} x={-16 + (i % 4) * 8.5} y={-16 + Math.floor(i / 4) * 8.5} width="6" height="6" rx="1.2" fill={lit ? "#69bff8" : "#dcecff"} fillOpacity={lit ? 0.95 : 0.3} />;
-      })}
-    </g>
-  ),
-  wrapwerk: (
-    <g>
-      {[-8, 0, 8].map((dy, i) => (
-        <path key={dy} d={`M-18 ${12 + dy} C-8 ${12 + dy} -4 ${dy - 2} 4 ${dy - 6} S14 ${dy - 12} 20 ${dy - 13}`} stroke="#69bff8" strokeOpacity={[0.55, 0.9, 0.45][i]} strokeWidth="4.5" />
-      ))}
-    </g>
-  ),
-  ledbow: (
-    <g>
-      {[
-        [-14, 6, 14],
-        [-7, 2, 10],
-        [0, 4, 8],
-        [7, -4, 3],
-        [14, -10, -2],
-      ].map(([x, top, bottom], i) => (
-        <g key={x} stroke={i === 2 ? "#dcecff" : "#69bff8"}>
-          <path d={`M${x} ${top - 4} V${bottom + 4}`} strokeOpacity="0.6" />
-          <rect x={x - 2.4} y={top} width="4.8" height={bottom - top} rx="0.8" fill={i === 2 ? "none" : "#69bff8"} fillOpacity="0.3" />
-        </g>
-      ))}
-    </g>
-  ),
-  cryptotransfer: (
-    <g>
-      <path d="M-12 12 C-12 -2 -4 -12 12 -12" stroke="#69bff8" strokeDasharray="2 3" />
-      <circle cx="-12" cy="12" r="4.5" fill="#69bff8" fillOpacity="0.9" stroke="none" />
-      <circle cx="12" cy="-12" r="4.5" />
-      <circle cx="12" cy="-12" r="1.6" fill="#dcecff" stroke="none" />
-    </g>
-  ),
-  elysium: (
-    <g>
-      <circle r="17" />
-      <path d="M0 -17 L17 0 L0 17 L-17 0 Z" strokeOpacity="0.55" />
-      <circle r="8" stroke="#69bff8" />
-      <circle r="1.8" fill="#69bff8" stroke="none" />
-    </g>
-  ),
-  "km-electronics": (
-    <g>
-      <rect x="-8" y="-8" width="16" height="16" rx="2.5" />
-      <rect x="-3" y="-3" width="6" height="6" rx="1" stroke="#69bff8" />
-      <path d="M-4 -8 V-12 M4 -8 V-12 M-4 8 V12 M4 8 V12 M-8 -4 H-12 M-8 4 H-12 M8 -4 H12 M8 4 H12" strokeOpacity="0.6" />
-      <path d="M12 -4 H17 L21 -8" stroke="#69bff8" strokeOpacity="0.85" />
-      <path d="M-12 4 H-17 L-21 8" strokeOpacity="0.5" />
-    </g>
-  ),
-  "martin-wildt": (
-    <g>
-      <path d="M-20 16 V6 H-12 V-2 H-5 V16 M-5 16 V-14 H5 V16 M5 16 V0 H12 V8 H20 V16" />
-      <path d="M0 -14 V-19" />
-      <path d="M-22 16 H22" strokeOpacity="0.5" />
-      <rect x="-1" y="-8" width="2" height="3" fill="#69bff8" stroke="none" />
-    </g>
-  ),
-};

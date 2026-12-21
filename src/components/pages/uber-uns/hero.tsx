@@ -1,7 +1,9 @@
 import Image from "next/image";
 import { Container, Heading, PrimaryLink } from "@/components/system/primitives";
 import { getCopy } from "@/i18n/server";
+import { TiltFrame } from "./fx";
 import { OnScreen } from "./on-screen";
+import { Words } from "./words";
 
 /*
   Über uns, the manifesto. The client's headline, very large and centred, rises line by line as the page loads, the
@@ -25,16 +27,26 @@ export async function UberHero() {
         <div aria-hidden className="uu-mark">
           <span className="uu-mark-sweep" />
         </div>
+        {/* 2026-12-14: an aurora drifting behind the headline and a light orbiting it, only while the hero is seen. */}
+        <div aria-hidden className="uu-aurora">
+          <span />
+          <span />
+          <span />
+        </div>
+        <div aria-hidden className="uu-orbit">
+          <span className="uu-orbit-ring" />
+          <span className="uu-orbit-dot" />
+          <span className="uu-orbit-ring uu-orbit-ring-b" />
+          <span className="uu-orbit-dot uu-orbit-dot-b" />
+        </div>
 
         <Container className="relative flex flex-col items-center pt-[136px] pb-16 text-center md:pt-[188px] md:pb-[136px]">
           <h1 id="uu-title" className="uu-manifesto">
             <span className="uu-line">
-              <span style={{ animationDelay: "0.15s" }}>{UU_HERO.title}</span>
+              <Words text={UU_HERO.title} start={0.15} />
             </span>{" "}
             <span className="uu-line uu-line-accent">
-              <span style={{ animationDelay: "0.32s" }}>
-                <span className="accent">{UU_HERO.accent}</span>
-              </span>
+              <Words text={UU_HERO.accent} start={0.15 + UU_HERO.title.split(" ").length * 0.07} accent />
             </span>
           </h1>
 
@@ -46,9 +58,12 @@ export async function UberHero() {
           </p>
 
           <div className="uu-rise mt-10 flex flex-col items-center md:mt-12" style={{ animationDelay: "1s" }}>
-            <PrimaryLink href="#expertise" size="lg">
-              {UU_HERO.cta}
-            </PrimaryLink>
+            {/* The single button, bigger, a glow breathing behind it (as on /use-cases). */}
+            <span className="uu-cta-wrap">
+              <PrimaryLink href="#expertise" size="lg" className="uu-cta">
+                {UU_HERO.cta}
+              </PrimaryLink>
+            </span>
             <p className="mt-6 flex flex-col items-center gap-1 text-[14px] text-white/55 sm:flex-row sm:gap-4">
               <span className="font-medium text-white/80">{UU_HERO.kind}</span>
               <span aria-hidden className="hidden h-px w-6 bg-white/25 sm:block" />
@@ -69,10 +84,13 @@ export async function UberHero() {
               {UU_WHO.text}
             </p>
           </div>
-          <figure data-reveal="photo" className="frame relative aspect-[3/2] w-full shadow-[0_40px_80px_-40px_rgb(1_4_12/0.95)] lg:col-span-6">
+          {/* The team photo itself is unchanged (Roman is in it): only its frame tilts, a light runs round its edge. */}
+          <TiltFrame className="lg:col-span-6" strength={5}>
+          <figure data-reveal="photo" className="frame relative aspect-[3/2] w-full shadow-[0_40px_80px_-40px_rgb(1_4_12/0.95)]">
             <Image src={UU_WHO.photo} alt={UU_WHO.alt} fill quality={85} sizes="(min-width: 1280px) 620px, (min-width: 1024px) 48vw, 92vw" className="object-cover object-[50%_28%]" />
             <span aria-hidden className="absolute inset-0 bg-[linear-gradient(0deg,rgb(4_12_30/0.45)_0%,rgb(4_12_30/0)_34%)]" />
           </figure>
+          </TiltFrame>
         </div>
       </Container>
     </section>

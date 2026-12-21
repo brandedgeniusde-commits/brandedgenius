@@ -1,0 +1,38 @@
+/*
+  The micro-UI wireframes (wire.tsx): a glass panel with a crisp 1px rim and slate fill. No glow, no shadow, no loop;
+  the one motion is the hover (or the card being lit), which brightens the rim and the drawing's accents.
+*/
+@layer components {
+  .wire {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    border-radius: 14px;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background: linear-gradient(180deg, rgb(30 41 59 / 0.5), rgb(15 23 42 / 0.55));
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    transition:
+      border-color 0.4s ease,
+      background-color 0.4s ease;
+  }
+  .wire-bare {
+    border: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .wire .wa {
+    opacity: 0.72;
+    transition: opacity 0.4s ease;
+  }
+  .wire[data-on],
+  .wire:hover,
+  .group:hover .wire {
+    border-color: rgb(56 189 248 / 0.32);
+  }
+  .wire[data-on] .wa,
+  .wire:hover .wa,
+  .group:hover .wire .wa {
+    opacity: 1;
+  }
+}

@@ -1,58 +1,93 @@
 "use client";
 
-import { motion, useTransform, type MotionValue } from "motion/react";
-import { useRef, useSyncExternalStore, type CSSProperties } from "react";
+import { motion, useInView } from "motion/react";
+import Image from "next/image";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Container, Heading, Section } from "@/components/system/primitives";
-import { useSectionProgress } from "@/components/system/use-section-progress";
 import type { Copy } from "@/content/copy";
 import { useCopy } from "@/i18n/client";
-import { useMedia, useReducedMotion } from "./shared";
+import { cn } from "@/lib/utils";
+import { useReducedMotion } from "./shared";
 
 /*
-  Unser Vorgehen: his five phases as a staircase rising from left to right, one solid stepped shape, each phase a
-  step with his title and line on it and its number large at its foot. The steps build one after another as the
-  staircase scrolls up into view (scroll-linked and reversible; nothing is held): each rises out of the baseline, its
-  tread lights, its words appear. His heading and line sit in the open space above the low steps.
-
-  Phones: the staircase turned on its side: the phases stacked, each step reaching further out than the one before,
-  so the right edge climbs out step by step; each step slides out as it scrolls in. Reduced motion: built.
-  Round 5 (DE/EN): copy by language.
+  Unser Vorgehen, renewed 2026-12-14 (the client: "make cards more animated ... infographics ... highly animated").
+  His five phases are glass cards on a rising staircase (each card stands a step higher than the one before), joined
+  by one growth line that draws from the lowest step to the highest, a light running up it from then on. The cards
+  flip up out of the depth one after another; each has its own small live infographic:
+  1. analysis: a scanner sweeping over the process bars; 2. assessment: candidates dropping through a filter, one lit;
+  3. design: the system's nodes linking up; 4. implementation: blocks snapping in while a build bar fills;
+  5. optimisation: a rising curve, a point running along it.
+  The light moves from phase to phase by itself while the section is on screen; hovering a card takes it there.
+  Phones and tablets: the cards stacked (no stair offsets). Reduced motion: everything simply there, no loops.
 */
 
 type Phase = Copy["leistungen"]["VORGEHEN"]["phases"][number];
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const easeOut = (t: number) => 1 - (1 - t) ** 3;
-
-const subscribeNothing = () => () => {};
-/** False on the server and while hydrating: the staircase is sent built, so it never depends on script to show. */
-const useMounted = () => useSyncExternalStore(subscribeNothing, () => true, () => false);
+const EASE = [0.16, 1, 0.3, 1] as const;
+const CYCLE_MS = 2600;
 
 export function VorgehenSection() {
   const { VORGEHEN } = useCopy().leistungen;
   const PHASES = VORGEHEN.phases;
-  const stairs = useRef<HTMLOListElement>(null);
-  const mounted = useMounted();
+  const grid = useRef<HTMLOListElement>(null);
+  const shown = useInView(grid, { once: true, margin: "0px 0px -12% 0px" });
+  const live = useInView(grid);
   const reduced = useReducedMotion();
-  const lg = useMedia("(min-width: 1024px)");
-  // Desktop: the staircase builds from when its foot is just under the screen's edge until its top reaches the
-  // header, so every step rises while it can be seen.
-  const progress = useSectionProgress(stairs, ["end 112%", "start 10%"]);
+  const [active, setActive] = useState(0);
+  const [held, setHeld] = useState(false);
+
+  useEffect(() => {
+    if (!live || !shown || held || reduced) return undefined;
+    const id = window.setInterval(() => setActive((a) => (a + 1) % PHASES.length), CYCLE_MS);
+    return () => window.clearInterval(id);
+  }, [live, shown, held, reduced, PHASES.length]);
+
+  const on = shown || reduced;
 
   return (
     <Section id="vorgehen">
       <Container>
-        <div className="ls-vorgehen relative">
-          <div className="ls-vorgehen-head">
-            <Heading title={VORGEHEN.title} accent={VORGEHEN.accent} className="ls-vorgehen-title" />
-            <p data-reveal="up" data-rd="2" className="t-body mt-5 max-w-[440px] text-white/72">
-              {VORGEHEN.text}
-            </p>
-          </div>
+        <div className="mx-auto max-w-[760px] text-center">
+          <Heading title={VORGEHEN.title} accent={VORGEHEN.accent} className="mx-auto" />
+          <p data-reveal="up" data-rd="2" className="t-lead mx-auto mt-5 max-w-[600px]">
+            {VORGEHEN.text}
+          </p>
+        </div>
 
-          <ol ref={stairs} className="ls-stairs">
+        <div className="ls-vg relative mt-14 md:mt-20">
+          {/* The growth line through the cards' top nodes (desktop staircase only). 2026-12-19: the svg needs w-full (an
+              svg does not stretch between left and right like a box: it stayed 1000px wide, so the line stopped
+              short of the fifth card); its ends sit on the first and last columns' centres (16px gaps). */}
+          <svg aria-hidden className="ls-vg-line pointer-events-none absolute inset-x-0 top-0 hidden w-full lg:block" viewBox="0 0 1000 160" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="ls-vg-grad" x1="0" x2="1">
+                <stop offset="0" stopColor="#69bff8" stopOpacity="0.15" />
+                <stop offset="1" stopColor="#69bff8" stopOpacity="0.8" />
+              </linearGradient>
+            </defs>
+            <motion.path
+              d="M 94.7 160 L 905.3 0"
+              stroke="url(#ls-vg-grad)"
+              strokeWidth="2"
+              fill="none"
+              initial={reduced ? false : { pathLength: 0 }}
+              animate={on ? { pathLength: 1 } : undefined}
+              transition={{ duration: 1.6, delay: 0.5, ease: EASE }}
+            />
+            {!reduced && <path className="ls-vg-runner" data-run={(shown && live) || undefined} d="M 94.7 160 L 905.3 0" pathLength={1} stroke="#dcecff" strokeWidth="3" fill="none" strokeLinecap="round" />}
+          </svg>
+
+          <ol ref={grid} role="list" className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:gap-4" onPointerLeave={() => setHeld(false)}>
             {PHASES.map((phase, k) => (
-              <Step key={phase.num} k={k} phase={phase} progress={progress} lg={lg} still={reduced || !mounted} />
+              <Card
+                key={phase.num}
+                k={k}
+                phase={phase}
+                shown={on}
+                reduced={reduced}
+                active={on && !reduced && k === active}
+                onHover={() => (setActive(k), setHeld(true))}
+              />
             ))}
           </ol>
         </div>
@@ -61,49 +96,53 @@ export function VorgehenSection() {
   );
 }
 
-function Step({
+function Card({
   k,
   phase,
-  progress,
-  lg,
-  still,
+  shown,
+  reduced,
+  active,
+  onHover,
 }: {
   k: number;
   phase: Phase;
-  progress: MotionValue<number>;
-  lg: boolean;
-  /** Built and not moving: reduced motion, or the server's render. */
-  still: boolean;
+  shown: boolean;
+  reduced: boolean;
+  active: boolean;
+  onHover: () => void;
 }) {
-  const item = useRef<HTMLLIElement>(null);
-  // Phones and tablets: each step builds on its own way into the screen.
-  const own = useSectionProgress(item, ["start 0.95", "start 0.62"]);
-
-  // Desktop: step k rises over its share of the staircase's progress (the windows overlap a little).
-  const rise = useTransform(() => {
-    if (still) return 1;
-    if (!lg) return easeOut(clamp01(own.get()));
-    const start = k * 0.15;
-    return easeOut(clamp01((progress.get() - start) / 0.4));
-  });
-  const y = useTransform(() => (lg ? `${(1 - rise.get()) * 104}%` : "0%"));
-  const x = useTransform(() => (lg ? "0px" : `${(1 - rise.get()) * -36}px`));
-  const opacity = useTransform(() => (lg ? 1 : rise.get()));
-  const words = useTransform(() => clamp01((rise.get() - 0.55) / 0.45));
-  const tread = useTransform(() => clamp01((rise.get() - 0.8) / 0.2));
-
   return (
-    <li ref={item} className="ls-stair" style={{ "--k": k } as CSSProperties}>
-      <motion.div className="ls-stair-block" style={{ y, x, opacity }}>
-        <motion.span aria-hidden className="ls-stair-tread" style={{ opacity: tread }} />
-        <motion.div style={{ opacity: words }} className="relative">
-          <h3 className="text-[19px] leading-tight font-medium tracking-[-0.01em] text-white xl:text-[20px]">{phase.title}</h3>
-          <p className="ls-stair-text mt-2.5">{phase.text}</p>
-        </motion.div>
-        <span aria-hidden className="ls-stair-num ghost-num">
-          {phase.num}
-        </span>
+    <li className="ls-vg-step [perspective:1400px]" style={{ "--k": k } as CSSProperties} onPointerEnter={onHover}>
+      <motion.div
+        className="h-full [transform-style:preserve-3d]"
+        initial={reduced ? false : { opacity: 0, y: 120, rotateX: -70, scale: 0.85, filter: "blur(8px)" }}
+        animate={shown ? { opacity: 1, y: 0, rotateX: 0, scale: 1, filter: "blur(0px)" } : undefined}
+        transition={{ duration: 1.2, delay: 0.15 + k * 0.16, ease: EASE }}
+      >
+        <div className={cn("ls-vg-card group relative h-full", active && "is-on")} tabIndex={0} onFocus={onHover}>
+          <span aria-hidden className="ls-vg-node" />
+          <div aria-hidden className="v11-pc-frame absolute inset-0 rounded-[24px]" />
+          <span aria-hidden className="ls-vg-sheen" />
+          <div className="relative flex h-full flex-col p-5 xl:p-6">
+            <div className="flex items-start justify-between">
+              <span className="ls-vg-num">{phase.num}</span>
+              <span aria-hidden className="ls-vg-live">
+                <span />
+              </span>
+            </div>
+            {/* 2026-12-19 (the client's mockup): an isometric glowing illustration per phase, in place of the small
+                line drawings. */}
+            <div aria-hidden className="relative -mx-3 mt-1 aspect-[6/5]">
+              <Image src={PHASE_ART[k % PHASE_ART.length]} alt="" fill sizes="(min-width: 1024px) 240px, (min-width: 640px) 45vw, 90vw" quality={85} className="object-contain" />
+            </div>
+            <h3 className="mt-4 text-[19px] leading-tight font-medium tracking-[-0.01em] text-balance text-white xl:text-[20px]">{phase.title}</h3>
+            <p className="mt-2 text-[14px] leading-[1.55] text-white/62">{phase.text}</p>
+          </div>
+        </div>
       </motion.div>
     </li>
   );
 }
+
+/** Each phase's illustration: cut from the client's mockup of 2026-12-21 (soft-edged, so it sits on the card's glass). */
+const PHASE_ART = [1, 2, 3, 4, 5].map((n) => `/media/pages/leistungen/vg-${n}-cut.webp`);

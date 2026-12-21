@@ -8,6 +8,7 @@ import { Container, Heading, Section } from "@/components/system/primitives";
 import { useCopy } from "@/i18n/client";
 import { Tile } from "./bento";
 import { CountUp } from "./count";
+import { BenefitCards, Principles } from "./impact-cards";
 
 /*
   v11 Business Impact as a bento (the developer: "avoid sections with too much text and use some cool layout"). One
@@ -35,20 +36,6 @@ import { CountUp } from "./count";
   Round 5 (DE/EN): copy by language (useCopy); each benefit's photo is keyed by its id, never by its title.
 */
 
-/* Round 5 (the client's Loom: a fitting picture for every heading): each tile has a picture generated for its title
-   (Figma AI, Gemini image model, 928x1152, the tile's own shape), the subject centred.
-   Round 6 (the client's Loom of 2026-11-24: "the report is empty", "a woman holding a laptop, makes no sense",
-   "looks like cheap stock pictures"): all four made again with GPT Image 2.5 (Figma AI, 1024x1280), each screen
-   showing its benefit in German (tasks done on their own and the hours saved, answers within seconds, a full
-   management dashboard, orders rising while the team stays the same); the lower third stays dark for the title.
-   Round 8 (the developer, 2026-11-25: "redo all images"): all four made again with GPT Image 2.5 Sunburst at 2K
-   through higgscheap (1536x2048), the same ideas, every screen label in German. */
-const BENEFIT_PHOTOS: Record<string, { src: string; position?: string }> = {
-  effizienz: { src: "/media/v11/impact/r8-effizienz.webp" },
-  reaktionszeit: { src: "/media/v11/impact/r8-reaktionszeit.webp" },
-  reporting: { src: "/media/v11/impact/r8-reporting.webp" },
-  skalierbarkeit: { src: "/media/v11/impact/r8-skalierbarkeit.webp" },
-};
 const EASE = [0.16, 1, 0.3, 1] as const;
 const FILL = { duration: 1.4, delay: 0.2 };
 
@@ -83,7 +70,11 @@ export function ImpactSection() {
             layout, his lead list in German.
           */}
           <Tile featured className="col-span-2 min-h-[380px] lg:col-span-7 lg:row-span-2" layout="relative flex h-full flex-col justify-between gap-12 overflow-hidden rounded-[24px] p-7 sm:p-9 lg:p-10">
-            <Image src="/media/v11/impact/r8-leads.webp" alt="" fill sizes="(min-width: 1024px) 760px, 100vw" className="object-cover opacity-60" />
+            {/* 2026-12-14 (the client: "add a background video, realistic and cinematic"): the same scene, alive, a 4s
+                clip made from this photo (PixVerse V6 through higgscheap), looped with a crossfade; the photo is its
+                poster and what reduced motion keeps. */}
+            {/* 2026-12-21 (the client: "also remove video ... just needed a static image"): the photo alone again. */}
+            <Image src="/media/v11/impact/r8-leads.webp" alt="" fill sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover opacity-60" />
             <span aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,rgb(7_22_52/0.94)_0%,rgb(7_22_52/0.72)_55%,rgb(7_22_52/0.35)_100%),linear-gradient(0deg,rgb(7_22_52/0.85)_0%,rgb(7_22_52/0)_55%)]" />
             <div className="relative">
               {/* 2026-12-10 (client feedback): the card's figure is a worked example, and the label above the title
@@ -103,39 +94,11 @@ export function ImpactSection() {
 
           {/* The three principles: type alone. */}
           <Tile className="col-span-2 lg:col-span-5 lg:row-span-2" layout="flex h-full flex-col justify-center px-6 py-4 sm:px-8 sm:py-6">
-            <ul role="list" className="divide-y divide-white/10">
-              {IMPACT.principles.map((principle) => (
-                <li key={principle.title} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-5 sm:py-6">
-                  <h3 className="text-[24px] leading-tight font-medium tracking-[-0.02em] text-white sm:text-[30px]">{principle.title}</h3>
-                  <p className="text-[15px] leading-snug text-white/55 sm:text-[16px]">{principle.text}</p>
-                </li>
-              ))}
-            </ul>
+            <Principles principles={IMPACT.principles} />
           </Tile>
 
-          {/* The four benefits: a photo each, the title on its dark foot. */}
-          {IMPACT.benefits.map((benefit) => {
-            const photo = BENEFIT_PHOTOS[benefit.id];
-            return (
-              <Tile key={benefit.id} className="col-span-1 aspect-[4/5] lg:col-span-3 lg:aspect-[4/4.4]" layout="relative h-full overflow-hidden rounded-[24px]">
-                {photo && (
-                  <Image
-                    src={photo.src}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1024px) 25vw, 50vw"
-                    className="object-cover"
-                    style={{ objectPosition: photo.position ?? "50% 50%" }}
-                  />
-                )}
-                <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(6_18_44/0)_40%,rgb(6_18_44/0.9)_100%)]" />
-                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-                  <h3 className="text-[16px] leading-snug font-medium tracking-[-0.01em] text-balance text-white sm:text-[20px]">{benefit.title}</h3>
-                  <p className="sr-only">{benefit.text}</p>
-                </div>
-              </Tile>
-            );
-          })}
+          {/* The four benefits: glass cards with a 3D icon each, flying in like the Versprechen cards (impact-cards.tsx). */}
+          <BenefitCards benefits={IMPACT.benefits} />
 
           {/* The goal: one wide tile, its sentence opens the booking. */}
           <Tile className="col-span-2 lg:col-span-12">

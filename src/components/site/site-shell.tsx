@@ -2,11 +2,13 @@ import type { ReactNode } from "react";
 import { Header } from "@/components/layout/header";
 import { RevealObserver } from "@/components/system/reveal-observer";
 import { SmoothScroll } from "@/components/system/smooth-scroll";
+import { KeepScroll } from "@/components/system/keep-scroll";
 import { V11Background } from "@/components/v11/background";
 import { LocaleProvider } from "@/i18n/client";
 import { getLocale } from "@/i18n/server";
 import { Footer } from "@/components/v11/footer";
 import "@/components/v11/v11.css";
+import "@/components/wire/wire.css";
 
 /*
   The site's one frame (2026-11-16: the client approved v11, which became the only version; every page now shares its
@@ -27,6 +29,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       <Footer />
       <RevealObserver />
       <SmoothScroll />
+      <KeepScroll />
     </div>
     </LocaleProvider>
   );

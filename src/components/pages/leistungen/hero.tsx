@@ -2,7 +2,7 @@
 
 import { Bot, MessageCircle, PhoneCall, Workflow, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, type CSSProperties, type FocusEvent, type PointerEvent } from "react";
-import { Container, Heading, PrimaryLink, SecondaryLink } from "@/components/system/primitives";
+import { Container, Heading, PrimaryLink } from "@/components/system/primitives";
 import type { ServiceId } from "@/content/pages/leistungen";
 import { useCopy } from "@/i18n/client";
 import { useOnScreen, useReducedMotion, useTabVisible } from "./shared";
@@ -61,13 +61,11 @@ export function HeroSection() {
           <p data-reveal="up" data-rd="2" className="ls-hero-lead mx-auto mt-4 max-w-[700px] sm:mt-6 lg:max-w-[880px]">
             {HERO.text}
           </p>
-          <div data-reveal="up" data-rd="3" className="mt-6 flex flex-col items-stretch justify-center gap-2.5 sm:mt-8 sm:flex-row sm:items-center sm:gap-3">
-            <PrimaryLink href={LINKS.analysis} className="h-[46px] sm:h-12">
+          {/* 2026-12-19 (the client): one button only, larger; the second ("Talk to an AI expert") was removed. */}
+          <div data-reveal="up" data-rd="3" className="mt-6 flex justify-center sm:mt-8">
+            <PrimaryLink href={LINKS.analysis} size="lg" className="h-14 w-full justify-center px-10 text-[17px] sm:h-16 sm:w-auto sm:min-w-[380px] sm:text-[18px]">
               {HERO.primary}
             </PrimaryLink>
-            <SecondaryLink href={LINKS.booking} className="h-[46px] sm:h-12">
-              {HERO.secondary}
-            </SecondaryLink>
           </div>
         </div>
         <Engine />
@@ -189,12 +187,13 @@ function Engine() {
         {SERVICES.map((service, k) => {
           const Icon = ICONS[service.id];
           const style = { "--px": START[k].x, "--py": START[k].y, "--a": `${DEGREES[k]}deg` } as CSSProperties;
+          // 2026-12-19: the AI agents and marketing sections were removed; their pills open the automation cards (#potenzial) instead.
           return (
             <li key={service.id} className="ls-orbit" style={style}>
               <div className="ls-orbit-y">
                 <div className="ls-orbit-d">
                   <a
-                    href={`#${service.id}`}
+                    href={`#${service.id === "ki-agenten" || service.id === "marketing" ? "potenzial" : service.id}`}
                     data-pill
                     className="ls-pill"
                     onPointerEnter={onPointerEnter(k)}

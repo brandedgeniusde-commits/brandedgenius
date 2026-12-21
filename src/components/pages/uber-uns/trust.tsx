@@ -1,9 +1,8 @@
-/* eslint-disable @next/next/no-img-element */
-import { Check } from "lucide-react";
 import { Fragment } from "react";
 import { Container, Heading } from "@/components/system/primitives";
 import { getCopy } from "@/i18n/server";
 import { OnScreen } from "./on-screen";
+import { PromiseTiles, SealShield } from "./trust-fx";
 
 /*
   Über uns, Vertrauen. A seal: two rings of the client's promises set on circular paths, turning very slowly in
@@ -15,6 +14,8 @@ import { OnScreen } from "./on-screen";
   Two drawings of the seal: one for wide screens and one for phones, each sized so the ring text renders at 13px or
   more. Every ring's text is spaced to close its circle exactly (textLength).
   Round 5 (DE/EN): copy by language; each drawing gets its rings' text from the copy when it renders.
+  2026-12-14 ("more highly animated"): a conic halo turns behind the seal with two sparks orbiting it, the centre is
+  a 3D glass shield drawing its check (trust-fx.tsx), and the seven promises are glass tiles with a moving light.
 */
 
 type Variant = { box: number; rings: { r: number; font: number }[]; hair: number[]; ticks: [number, number]; disc: number };
@@ -113,7 +114,6 @@ function SealArt({ v, text, id, className }: { v: Variant; text: RingText; id: s
 
 export async function UberTrust() {
   const { UU_TRUST } = (await getCopy()).uberUns;
-  const half = Math.ceil(UU_TRUST.promises.length / 2);
   return (
     <section id="vertrauen" className="relative py-16 md:py-24">
       <Container>
@@ -121,11 +121,11 @@ export async function UberTrust() {
           <OnScreen className="uu-seal relative mx-auto aspect-square w-full max-w-[340px] md:max-w-[460px] lg:col-span-5 lg:max-w-[480px]">
             <SealArt v={SM} text={UU_TRUST.rings.short} id="uu-seal-sm" className="absolute inset-0 md:hidden" />
             <SealArt v={LG} text={UU_TRUST.rings.full} id="uu-seal-lg" className="absolute inset-0 hidden md:block" />
-            {/* The centre: the bG mark and the client's standard. */}
+            {/* The centre: a flat line shield (2026-12-15; before, a 3D shield, and the bG mark) and the client's standard. */}
             <div className="absolute inset-0 grid place-items-center">
               <div className="flex flex-col items-center text-center">
-                <img src="/brand/mark.svg" alt="" width={721} height={454} className="h-auto w-[64px] md:w-[92px]" draggable={false} />
-                <p className="mt-3 max-w-[9em] text-[17px] leading-[1.15] font-medium tracking-[-0.01em] text-white md:mt-4 md:text-[22px]">{UU_TRUST.standard}</p>
+                <SealShield />
+                <p className="max-w-[9em] text-[17px] leading-[1.15] font-medium tracking-[-0.01em] text-white md:text-[22px]">{UU_TRUST.standard}</p>
               </div>
             </div>
           </OnScreen>
@@ -137,18 +137,7 @@ export async function UberTrust() {
             </p>
 
             <p className="mt-10 text-[15px] text-white/60 md:mt-12">{UU_TRUST.listLabel}</p>
-            <div className="mt-5 grid gap-x-10 gap-y-4 sm:grid-cols-2">
-              {[UU_TRUST.promises.slice(0, half), UU_TRUST.promises.slice(half)].map((col, c) => (
-                <ul key={c} role="list" className="flex flex-col gap-4">
-                  {col.map((promise, i) => (
-                    <li key={promise} data-reveal="tick" data-rd={Math.min(5, c * half + i + 1)} className="flex gap-3 text-[15px] leading-[1.5] text-white/80 md:text-[16px]">
-                      <Check aria-hidden strokeWidth={1.5} className="mt-[3px] size-4 shrink-0 text-sky" />
-                      {promise}
-                    </li>
-                  ))}
-                </ul>
-              ))}
-            </div>
+            <PromiseTiles promises={UU_TRUST.promises} />
           </div>
         </div>
       </Container>

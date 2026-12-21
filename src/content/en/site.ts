@@ -52,9 +52,9 @@ export const PROBLEM: Shape<typeof DE.PROBLEM> = {
     { title: "No measurable results", text: "Wins cannot be measured, the impact stays unclear and the potential fades." },
   ],
   reality: [
-    { label: "Tools", value: "Not connected to each other" },
-    { label: "Data", value: "In separate systems" },
-    { label: "Tasks", value: "Still done by hand" },
+    { label: "Tools", value: "Not connected to each other", text: "Isolated software and scattered tools slow down every workflow." },
+    { label: "Data", value: "In separate systems", text: "Scattered data blocks a clear view across your systems." },
+    { label: "Tasks", value: "Still done by hand", text: "Manual steps slow down execution and scaling." },
   ],
 };
 
@@ -63,12 +63,12 @@ export const REALITY: Shape<typeof DE.REALITY> = {
   accent: "never go live.",
   text: "Many companies invest in AI tools. Without a clear strategy and structure, the potential goes unused and the results never come.",
   items: [
-    { title: "No plan for AI", heading: { title: "No plan", accent: "for AI." }, text: "Every team tests its own tools. Nobody decides what comes first.", img: "/media/reality/r8-fahrplan.webp" },
-    { title: "Disconnected tools", heading: { title: "Disconnected", accent: "tools." }, text: "Your team copies data by hand between the CRM, email and spreadsheets.", img: "/media/reality/r8-tools.webp" },
-    { title: "Routine work costs time", heading: { title: "Routine work", accent: "costs time." }, text: "Your team still enters quotes, invoices and appointments by hand.", img: "/media/reality/r8-routine.webp" },
-    { title: "The team is unsure", heading: { title: "The team", accent: "is unsure." }, text: "Nobody knows which tools are allowed. So the AI sits unused.", img: "/media/reality/r8-unsicher.webp" },
-    { title: "Data protection comes too late", heading: { title: "Data protection", accent: "comes too late." }, text: "Just before launch, someone checks the rules. Then the project stops.", img: "/media/reality/r8-datenschutz.webp" },
-    { title: "Nobody measures the value", heading: { title: "Nobody measures", accent: "the value." }, text: "The AI is running. Nobody knows how much time and money it saves.", img: "/media/reality/r8-nutzen.webp" },
+    { title: "No plan for AI", heading: { title: "No plan", accent: "for AI." }, text: "Every team tests its own tools. Nobody decides what comes first.", img: "/media/reality/r13-fahrplan.webp" },
+    { title: "Disconnected tools", heading: { title: "Disconnected", accent: "tools." }, text: "Your team copies data by hand between the CRM, email and spreadsheets.", img: "/media/reality/r13-tools.webp" },
+    { title: "Routine work costs time", heading: { title: "Routine work", accent: "costs time." }, text: "Your team still enters quotes, invoices and appointments by hand.", img: "/media/reality/r13-routine.webp" },
+    { title: "The team is unsure", heading: { title: "The team", accent: "is unsure." }, text: "Nobody knows which tools are allowed. So the AI sits unused.", img: "/media/reality/r13-unsicher.webp" },
+    { title: "Data protection comes too late", heading: { title: "Data protection", accent: "comes too late." }, text: "Just before launch, someone checks the rules. Then the project stops.", img: "/media/reality/r13-datenschutz.webp" },
+    { title: "Nobody measures the value", heading: { title: "Nobody measures", accent: "the value." }, text: "The AI is running. Nobody knows how much time and money it saves.", img: "/media/reality/r13-nutzen.webp" },
   ],
 };
 
@@ -92,11 +92,53 @@ export const COMPARE: Shape<typeof DE.COMPARE> = {
 export const PROMISE: Shape<typeof DE.PROMISE> = {
   title: "We bring AI to where it creates real value:",
   accent: "your processes.",
+  intro: "Four promises we let you measure us by, and how we keep them.",
+  proofTitle: "How we get there",
+  more: "See details",
+  close: "Close",
+  prev: "Previous promise",
+  next: "Next promise",
   figures: [
-    { value: "3 to 6 months", label: "to the first measurable results" },
-    { value: "40 to 70%", label: "less manual work" },
-    { value: "100%", label: "of your teams up to speed" },
-    { value: "Lasting", label: "processes that stay and scale" },
+    {
+      value: "3 to 6 months",
+      label: "to the first measurable results",
+      tag: "Time to value",
+      proof: [
+        "Your pilot goes live within weeks, in one real process.",
+        "It is measured in daily work, against how things ran before.",
+        "Then refined and extended to further processes.",
+      ],
+    },
+    {
+      value: "40 to 70%",
+      label: "less manual work",
+      tag: "Efficiency",
+      proof: [
+        "Counted on the automated steps, not on the whole job.",
+        "Data entry, quotes, follow-ups and reports run by themselves.",
+        "Time saved is recorded per process, before and after.",
+      ],
+    },
+    {
+      value: "100%",
+      label: "of your teams up to speed",
+      tag: "Enablement",
+      proof: [
+        "Hands-on workshops for every team that works with the tools.",
+        "Clear rules on which AI tools are allowed, and for what.",
+        "Guides and fixed contacts for questions in daily work.",
+      ],
+    },
+    {
+      value: "Lasting",
+      label: "processes that stay and scale",
+      tag: "Sustainability",
+      proof: [
+        "Documented workflows instead of one-off experiments.",
+        "Monitoring and support after go-live, too.",
+        "Built to grow into new processes and locations.",
+      ],
+    },
   ],
   note: "How these figures come about: your pilot goes live within weeks; over the first 3 to 6 months it is measured in daily work, refined and extended to further processes - that is where the first reliable results come from.",
 };
@@ -196,6 +238,7 @@ export const CASES: Shape<typeof DE.CASES> = {
       kind: "Automation",
       name: "Marketing Automation",
       tagline: "Lead generation, rethought.",
+      card: { line: "Leads that find you.", value: "+43%", label: "more qualified leads", chip: "−62% manual work" },
       text: "Automated campaign control and smart lead qualification raise conversion rates. The gains are measurable and they last.",
       metrics: [
         { value: "+43%", label: "More qualified leads in 90 days" },
@@ -213,6 +256,7 @@ export const CASES: Shape<typeof DE.CASES> = {
       kind: "Automation",
       name: "Sales Automation",
       tagline: "More deals closed. Less manual sales work.",
+      card: { line: "Follow-ups that close.", value: "+31%", label: "close rate", chip: "+37% qualified meetings" },
       text: "AI-powered pipeline control and automated follow-ups turn qualified meetings into closed deals faster.",
       metrics: [
         { value: "+37%", label: "More qualified meetings in 90 days" },
@@ -230,6 +274,7 @@ export const CASES: Shape<typeof DE.CASES> = {
       kind: "Chatbot",
       name: "Customer Service Chatbot",
       tagline: "Answer faster. Look after customers better.",
+      card: { line: "Always there. Never rushed.", value: "24/7", label: "answers in seconds", chip: "61% faster first reply" },
       text: "The bot recognizes each request on its own and hands it over smoothly. That takes load off your service team and keeps you responsive 24/7.",
       metrics: [
         { value: "+61%", label: "Faster first response in customer service" },
@@ -247,6 +292,7 @@ export const CASES: Shape<typeof DE.CASES> = {
       kind: "Automation",
       name: "Back Office Automation",
       tagline: "Automate processes. Cut the workload sharply.",
+      card: { line: "Paperwork that does itself.", value: "−59%", label: "manual work", chip: "−41% process errors" },
       text: "Automatic document capture and error-free approval workflows speed up internal admin work significantly.",
       metrics: [
         { value: "+68%", label: "Faster case handling in 90 days" },
@@ -264,6 +310,7 @@ export const CASES: Shape<typeof DE.CASES> = {
       kind: "AI Assistant",
       name: "Phone AI Assistant",
       tagline: "Automate calls. Scale your availability the smart way.",
+      card: { line: "No call goes unanswered.", value: "+74%", label: "faster call answering", chip: "+36% booked appointments" },
       text: "Smart voice assistants qualify callers around the clock and book appointments on their own.",
       metrics: [
         { value: "+74%", label: "Faster call answering in 90 days" },
@@ -281,6 +328,7 @@ export const CASES: Shape<typeof DE.CASES> = {
       kind: "Follow-up",
       name: "CRM Follow-up",
       tagline: "Follow up on every lead. Stop losing potential.",
+      card: { line: "Every lead, followed up.", value: "+46%", label: "leads reactivated", chip: "+29% reply rate" },
       text: "Automated reactivation sequences make sure no valuable lead gets lost in follow-up.",
       metrics: [
         { value: "+46%", label: "More reactivated leads in 90 days" },
@@ -342,10 +390,10 @@ export const IMPACT: Shape<typeof DE.IMPACT> = {
     metric: "−84%",
   },
   benefits: [
-    { id: "effizienz", title: "More efficiency", text: "Repetitive routine tasks go away. Your team gains valuable time for core work." },
-    { id: "reaktionszeit", title: "Faster response time", text: "The system handles customer requests and leads automatically and reliably, in seconds." },
-    { id: "reporting", title: "Clearer reporting", text: "Key performance data and dashboards support sound, transparent business decisions." },
-    { id: "skalierbarkeit", title: "Easier scaling", text: "Automated workflows grow with your business volume, with no extra staff costs." },
+    { id: "effizienz", title: "More efficiency", tag: "Time", line: "Routine work runs itself.", text: "Repetitive routine tasks go away. Your team gains valuable time for core work." },
+    { id: "reaktionszeit", title: "Faster response time", tag: "Speed", line: "Answers in seconds, not hours.", text: "The system handles customer requests and leads automatically and reliably, in seconds." },
+    { id: "reporting", title: "Clearer reporting", tag: "Clarity", line: "Decisions on live data.", text: "Key performance data and dashboards support sound, transparent business decisions." },
+    { id: "skalierbarkeit", title: "Easier scaling", tag: "Growth", line: "More volume, same team.", text: "Automated workflows grow with your business volume, with no extra staff costs." },
   ],
   goal: {
     title: "AI that creates real",
@@ -408,6 +456,18 @@ export const CTA: Shape<typeof DE.CTA> = {
   primary: "Request an AI potential analysis",
   secondary: "Book a strategy call",
   checks: ["100% free & no obligation", "Concrete recommendations", "No preparation needed"],
+};
+
+export const CLOSING: Shape<typeof DE.CLOSING> = {
+  title: "Ready to automate",
+  accent: "your business with AI?",
+  text: "Together we look at your processes, find the steps that cost the most time and turn them into systems that run on their own. Clear, measurable and built around your team.",
+  steps: [
+    { title: "Understand", text: "Where time and money get lost today." },
+    { title: "Automate", text: "Workflows and AI agents take over the routine." },
+    { title: "Grow", text: "More output with the same team, measured from day one." },
+  ],
+  cta: "Request an AI potential analysis",
 };
 
 export const FOOTER: Shape<typeof DE.FOOTER> = {

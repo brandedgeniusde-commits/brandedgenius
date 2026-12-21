@@ -3,7 +3,7 @@
 import { motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
 import { createRef, useCallback, useEffect, useRef, useState, useSyncExternalStore, type FocusEvent, type ReactNode, type RefObject } from "react";
 import { useMounted } from "@/components/concepts/shared";
-import { Container, Heading, Section, SecondaryLink, TextLink } from "@/components/system/primitives";
+import { Container, Heading, Section, TextLink } from "@/components/system/primitives";
 import { useSectionProgress } from "@/components/system/use-section-progress";
 import { MagicCard } from "@/components/ui/magic-card";
 import type { SERVICES } from "@/content/site";
@@ -45,7 +45,8 @@ import { isSceneId, SceneBox, ServiceAnimation, type SceneId } from "./scenes";
 
 type Service = (typeof SERVICES.items)[number] & { id: SceneId };
 /* 2026-11-16: the site has a Leistungen page; each plate's link opens that service's live demo there. */
-const SERVICE_ANCHOR: Record<string, string> = { agents: "ki-agenten", chat: "chatbots", calls: "callbots", marketing: "marketing" };
+// 2026-12-19: the AI agents and marketing sections left /leistungen; their plates now open the page's automation cards (#potenzial).
+const SERVICE_ANCHOR: Record<string, string> = { agents: "potenzial", chat: "chatbots", calls: "callbots", marketing: "potenzial" };
 
 /** Sticky tops in px below the fixed header: 20px apart, and 12px apart from 92px on phones (below sm). */
 const TOPS = [112, 132, 152, 172];
@@ -206,7 +207,6 @@ function Plate({
 export function ServicesSection() {
   const { SERVICES } = useCopy().site;
   const ITEMS = SERVICES.items.filter((s): s is Service => isSceneId(s.id));
-  const href = useHref();
   const stacked = useMedia(STACKED);
   const magic = useMedia(FINE_POINTER);
   const phone = useMedia(PHONE);
@@ -236,11 +236,8 @@ export function ServicesSection() {
           <p data-reveal="up" data-rd="2" className="t-lead mt-6 max-w-[640px] md:mx-auto">
             {SERVICES.text}
           </p>
-          {/* 2026-12-10: a real button instead of a text link (client feedback: the plain link did not read as
-              interactive), in the site's secondary button style, centred with the heading from md up. */}
-          <div data-reveal="up" data-rd="3" className="mt-7 flex md:justify-center">
-            <SecondaryLink href={href("leistungen")}>{SERVICES.cta}</SecondaryLink>
-          </div>
+          {/* 2026-12-14: the "explore our services" button under the text came off at the client's request (each
+              plate keeps its own link). */}
         </div>
 
         <div role="list" className="relative">

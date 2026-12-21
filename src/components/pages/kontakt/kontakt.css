@@ -7,38 +7,6 @@
   One sky light runs along the rows in turn, as the line under the current area does there. It moves by transform
   only (no repaint), and stands still under reduced motion.
 */
-.kt-step {
-  position: relative;
-}
-.kt-step::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1px;
-  background: linear-gradient(90deg, rgb(105 191 248 / 0), #69bff8 45%, rgb(105 191 248 / 0));
-  transform: scaleX(0);
-  transform-origin: left;
-  opacity: 0;
-  animation: kt-row 8s cubic-bezier(0.45, 0, 0.25, 1) infinite;
-  animation-delay: calc(var(--kt-i, 0) * 2s);
-}
-@keyframes kt-row {
-  0% {
-    transform: scaleX(0);
-    opacity: 1;
-  }
-  20% {
-    transform: scaleX(1);
-    opacity: 1;
-  }
-  28%,
-  100% {
-    transform: scaleX(1);
-    opacity: 0;
-  }
-}
 .kt-ping {
   animation: kt-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
@@ -54,7 +22,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kt-step::after,
   .kt-ping {
     display: none;
   }
@@ -106,5 +73,305 @@
 @container (min-width: 492px) {
   .kt-form-frame {
     margin-top: -152px;
+  }
+}
+
+/* ---------- 2026-12-14: the animated pass (the client: "make the all pages more highly animated") ---------- */
+
+@property --kt-beam {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* The one call to action: larger, a glow breathing behind it. */
+.kt-cta-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.kt-cta-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -14px -24px;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgb(105 191 248 / 0.45), rgb(26 111 224 / 0.15) 60%, transparent);
+  filter: blur(14px);
+  pointer-events: none;
+  animation: kt-breathe 3.2s ease-in-out infinite;
+}
+.specular-button.kt-cta {
+  height: 66px;
+  padding: 0 42px;
+  font-size: 18px;
+  gap: 12px;
+}
+.kt-cta svg {
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 639px) {
+  .specular-button.kt-cta {
+    height: 58px;
+    padding: 0 30px;
+    font-size: 16.5px;
+  }
+}
+@keyframes kt-breathe {
+  50% {
+    opacity: 0.5;
+    scale: 1.1;
+  }
+}
+
+/* An aurora drifting behind the headline. */
+.kt-hero-aurora {
+  position: absolute;
+  inset: 0 0 -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(28% 40% at 22% 45%, rgb(26 111 224 / 0.35), transparent 70%),
+    radial-gradient(26% 36% at 75% 50%, rgb(105 191 248 / 0.16), transparent 70%);
+  filter: blur(30px);
+  animation: kt-aurora 14s ease-in-out infinite alternate;
+}
+@keyframes kt-aurora {
+  from {
+    translate: -3% 0;
+    scale: 1;
+  }
+  to {
+    translate: 3% -3%;
+    scale: 1.12;
+  }
+}
+
+/* "Direkter Draht": the glass panel, its aurora and a light round its edge. */
+.kt-line-aurora {
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  background:
+    radial-gradient(30% 30% at 20% 20%, rgb(26 111 224 / 0.4), transparent 70%),
+    radial-gradient(30% 30% at 80% 80%, rgb(105 191 248 / 0.16), transparent 70%);
+  filter: blur(20px);
+  animation: kt-spin 24s linear infinite;
+}
+@keyframes kt-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.kt-beam {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--kt-beam), transparent 0deg, transparent 270deg, #69bff8 330deg, #f4f9ff 352deg, transparent 360deg);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: kt-beam 5s linear infinite;
+}
+@keyframes kt-beam {
+  to {
+    --kt-beam: 360deg;
+  }
+}
+/* The line down the steps (behind the icons), a light running down it. */
+.kt-rail {
+  position: absolute;
+  left: 34px;
+  top: 24px;
+  bottom: 24px;
+  width: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.07);
+}
+.kt-rail-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: top;
+  background: linear-gradient(180deg, rgb(105 191 248 / 0.7), rgb(105 191 248 / 0.2));
+}
+.kt-rail-runner {
+  position: absolute;
+  left: 0;
+  top: -30%;
+  width: 100%;
+  height: 30%;
+  background: linear-gradient(180deg, transparent, #f4f9ff, transparent);
+  opacity: 0;
+}
+.kt-rail-runner[data-run] {
+  opacity: 1;
+  animation: kt-run 2.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+@keyframes kt-run {
+  to {
+    translate: 0 440%;
+  }
+}
+/* A step as a glass card: icon well, number and label, its line; the lit card moves out, its rim and icon glow. */
+.kt-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px 12px 12px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.015));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  transition:
+    translate 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.5s ease,
+    box-shadow 0.5s ease;
+}
+.kt-card.is-on {
+  translate: -6px 0;
+  background: linear-gradient(90deg, rgb(26 111 224 / 0.36), rgb(105 191 248 / 0.06));
+  box-shadow:
+    inset 0 0 0 1.5px rgb(105 191 248 / 0.65),
+    0 18px 40px -20px rgb(26 111 224 / 0.8);
+}
+.kt-card-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  color: #69bff8;
+  background: linear-gradient(160deg, #0f2a62, #0a1d46);
+  box-shadow: inset 0 0 0 1px rgb(105 191 248 / 0.3);
+  transition:
+    color 0.4s ease,
+    background 0.4s ease,
+    box-shadow 0.4s ease;
+}
+.kt-card-icon > svg {
+  width: 20px;
+  height: 20px;
+}
+.kt-card.is-on .kt-card-icon {
+  color: #fff;
+  background: linear-gradient(160deg, #69bff8, #1a6fe0);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 0 20px rgb(105 191 248 / 0.75);
+}
+.kt-card.is-on .kt-card-icon > svg {
+  animation: kt-icon-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes kt-icon-pop {
+  0% {
+    scale: 0.6;
+    rotate: -20deg;
+  }
+}
+.kt-card-live {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+}
+.kt-card-live > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(105 191 248 / 0.35);
+  transition: background-color 0.4s ease;
+}
+.kt-card.is-on .kt-card-live > span {
+  background: #69bff8;
+  box-shadow: 0 0 10px #69bff8;
+}
+.kt-card.is-on .kt-card-live::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid #69bff8;
+  animation: kt-ping 1.4s ease-out infinite;
+}
+.kt-card-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.kt-card-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -50%;
+  width: 35%;
+  rotate: 18deg;
+  background: linear-gradient(90deg, transparent, rgb(220 236 255 / 0.18), transparent);
+  opacity: 0;
+}
+.kt-card.is-on .kt-card-sheen::after {
+  animation: kt-sheen 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes kt-sheen {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 1;
+    translate: 480% 0;
+  }
+}
+
+/* The form's stage: an aurora behind the panel; the panel's rim lights while his form has the focus. */
+.kt-stage-aurora {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  width: min(1100px, 120%);
+  height: 70%;
+  translate: -50% 0;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(26 111 224 / 0.32), rgb(26 111 224 / 0.08) 60%, transparent);
+  filter: blur(40px);
+  animation: kt-breathe 7s ease-in-out infinite;
+}
+.kt-form-panel {
+  transition: box-shadow 0.5s ease;
+}
+.kt-form-panel.is-focused {
+  box-shadow:
+    inset 0 0 0 1.5px rgb(105 191 248 / 0.7),
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 0 80px -16px rgb(26 111 224 / 0.75),
+    0 40px 90px -40px rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-cta-wrap::before,
+  .kt-hero-aurora,
+  .kt-line-aurora,
+  .kt-beam,
+  .kt-rail-runner,
+  .kt-stage-aurora,
+  .kt-card.is-on .kt-card-icon > svg,
+  .kt-card.is-on .kt-card-live::before,
+  .kt-card.is-on .kt-card-sheen::after {
+    animation: none !important;
   }
 }

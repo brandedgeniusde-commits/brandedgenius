@@ -62,9 +62,10 @@ export const PROBLEM = {
     { title: "Keine messbaren Ergebnisse", text: "Erfolge sind nicht messbar, Wirkung bleibt unklar, Potenzial verpufft." },
   ],
   reality: [
-    { label: "Tools", value: "Nicht miteinander verbunden" },
-    { label: "Daten", value: "In einzelnen Systemen" },
-    { label: "Aufgaben", value: "Weiterhin manuell" },
+    // 2026-12-19 (the client's mockup): each fact is a card with a short line under its title.
+    { label: "Tools", value: "Nicht miteinander verbunden", text: "Isolierte Software und verstreute Tools bremsen jeden Ablauf." },
+    { label: "Daten", value: "In einzelnen Systemen", text: "Verteilte Daten verhindern den Überblick über alle Systeme." },
+    { label: "Aufgaben", value: "Weiterhin manuell", text: "Manuelle Schritte bremsen Umsetzung und Wachstum." },
   ],
 };
 
@@ -82,12 +83,12 @@ export const REALITY = {
   // Round 8 (the developer, 2026-11-25: "redo all images"): the same six moments made again with GPT Image 2.5
   // Sunburst at 2K through higgscheap (2048x1360), each screen checked for its German text.
   items: [
-    { title: "Kein Fahrplan für KI", heading: { title: "Kein Fahrplan", accent: "für KI." }, text: "Jedes Team testet eigene Tools. Niemand legt fest, was zuerst kommt.", img: "/media/reality/r8-fahrplan.webp" },
-    { title: "Tools ohne Verbindung", heading: { title: "Tools ohne", accent: "Verbindung." }, text: "Ihr Team kopiert Daten von Hand zwischen CRM, E-Mail und Tabellen.", img: "/media/reality/r8-tools.webp" },
-    { title: "Routinearbeit kostet Zeit", heading: { title: "Routinearbeit", accent: "kostet Zeit." }, text: "Ihr Team tippt Angebote, Rechnungen und Termine immer noch von Hand ein.", img: "/media/reality/r8-routine.webp" },
-    { title: "Das Team ist unsicher", heading: { title: "Das Team", accent: "ist unsicher." }, text: "Niemand weiß, welche Tools erlaubt sind. Also bleibt die KI liegen.", img: "/media/reality/r8-unsicher.webp" },
-    { title: "Datenschutz kommt zu spät", heading: { title: "Datenschutz", accent: "kommt zu spät." }, text: "Kurz vor dem Start prüft jemand die Regeln. Dann steht das Projekt still.", img: "/media/reality/r8-datenschutz.webp" },
-    { title: "Niemand misst den Nutzen", heading: { title: "Niemand misst", accent: "den Nutzen." }, text: "Die KI läuft. Wie viel Zeit und Geld sie spart, weiß niemand.", img: "/media/reality/r8-nutzen.webp" },
+    { title: "Kein Fahrplan für KI", heading: { title: "Kein Fahrplan", accent: "für KI." }, text: "Jedes Team testet eigene Tools. Niemand legt fest, was zuerst kommt.", img: "/media/reality/r13-fahrplan.webp" },
+    { title: "Tools ohne Verbindung", heading: { title: "Tools ohne", accent: "Verbindung." }, text: "Ihr Team kopiert Daten von Hand zwischen CRM, E-Mail und Tabellen.", img: "/media/reality/r13-tools.webp" },
+    { title: "Routinearbeit kostet Zeit", heading: { title: "Routinearbeit", accent: "kostet Zeit." }, text: "Ihr Team tippt Angebote, Rechnungen und Termine immer noch von Hand ein.", img: "/media/reality/r13-routine.webp" },
+    { title: "Das Team ist unsicher", heading: { title: "Das Team", accent: "ist unsicher." }, text: "Niemand weiß, welche Tools erlaubt sind. Also bleibt die KI liegen.", img: "/media/reality/r13-unsicher.webp" },
+    { title: "Datenschutz kommt zu spät", heading: { title: "Datenschutz", accent: "kommt zu spät." }, text: "Kurz vor dem Start prüft jemand die Regeln. Dann steht das Projekt still.", img: "/media/reality/r13-datenschutz.webp" },
+    { title: "Niemand misst den Nutzen", heading: { title: "Niemand misst", accent: "den Nutzen." }, text: "Die KI läuft. Wie viel Zeit und Geld sie spart, weiß niemand.", img: "/media/reality/r13-nutzen.webp" },
   ],
 };
 
@@ -123,11 +124,55 @@ export const COMPARE = {
 export const PROMISE = {
   title: "Wir bringen KI dorthin, wo sie echten Mehrwert schafft –",
   accent: "in Ihre Prozesse.",
+  // 2026-12-14 (the client: "cards give just numbers, nothing that proves them"): each figure now says what it
+  // stands for (tag) and how it comes about (proof), shown on the card and beside it.
+  intro: "Vier Zusagen, an denen wir uns messen lassen – und wie wir sie einlösen.",
+  proofTitle: "So erreichen wir das",
+  more: "Details ansehen",
+  close: "Schließen",
+  prev: "Vorherige Zusage",
+  next: "Nächste Zusage",
   figures: [
-    { value: "3–6 Monate", label: "bis zu ersten messbaren Ergebnissen" },
-    { value: "40–70 %", label: "weniger manuelle Aufwände" },
-    { value: "100 %", label: "Befähigung Ihrer Teams" },
-    { value: "Nachhaltig", label: "Prozesse, die bleiben und skalieren" },
+    {
+      value: "3–6 Monate",
+      label: "bis zu ersten messbaren Ergebnissen",
+      tag: "Zeit bis zum Ergebnis",
+      proof: [
+        "Der Pilot geht in wenigen Wochen in einem echten Prozess live.",
+        "Gemessen wird im Arbeitsalltag – gegen den Stand vorher.",
+        "Danach optimiert und auf weitere Prozesse ausgeweitet.",
+      ],
+    },
+    {
+      value: "40–70 %",
+      label: "weniger manuelle Aufwände",
+      tag: "Effizienz",
+      proof: [
+        "Bezogen auf die automatisierten Schritte, nicht auf den ganzen Job.",
+        "Dateneingabe, Angebote, Nachfassen und Berichte laufen von selbst.",
+        "Die Zeitersparnis wird je Prozess vorher und nachher erfasst.",
+      ],
+    },
+    {
+      value: "100 %",
+      label: "Befähigung Ihrer Teams",
+      tag: "Befähigung",
+      proof: [
+        "Praxis-Workshops für jedes Team, das mit den Tools arbeitet.",
+        "Klare Regeln, welche KI-Tools erlaubt sind und wofür.",
+        "Leitfäden und feste Ansprechpartner für Fragen im Alltag.",
+      ],
+    },
+    {
+      value: "Nachhaltig",
+      label: "Prozesse, die bleiben und skalieren",
+      tag: "Nachhaltigkeit",
+      proof: [
+        "Dokumentierte Workflows statt einmaliger Experimente.",
+        "Monitoring und Betreuung auch nach dem Go-live.",
+        "Gebaut, um auf neue Prozesse und Standorte zu wachsen.",
+      ],
+    },
   ],
   // 2026-12-10 (client feedback): one line on how the fast pilot and the 3–6 months fit together.
   note: "So kommen die Zahlen zustande: Der Pilot geht in wenigen Wochen live; über die ersten 3–6 Monate wird er im Alltag gemessen, optimiert und auf weitere Prozesse ausgeweitet – daraus entstehen die ersten belastbaren Ergebnisse.",
@@ -220,6 +265,8 @@ export type CaseStudy = {
   kind: string;
   name: string;
   tagline: string;
+  /** The deck card's own short copy (2026-12-14: "little text", one result shown its own way per card). */
+  card: { line: string; value: string; label: string; chip: string };
   text: string;
   metrics: { value: string; label: string }[];
   quote: string;
@@ -244,6 +291,7 @@ export const CASES = {
       kind: "Automation",
       name: "Marketing Automation",
       tagline: "Lead-Generierung neu gedacht.",
+      card: { line: "Leads, die von selbst kommen.", value: "+43%", label: "mehr qualifizierte Leads", chip: "−62% manueller Aufwand" },
       text: "Automatisierte Kampagnensteuerung und intelligente Lead-Qualifizierung steigern die Conversion-Raten messbar und nachhaltig.",
       metrics: [
         { value: "+43%", label: "Mehr qualifizierte Leads in 90 Tagen" },
@@ -261,6 +309,7 @@ export const CASES = {
       kind: "Automation",
       name: "Vertrieb Automation",
       tagline: "Mehr Abschlüsse. Weniger manuelle Vertriebsarbeit.",
+      card: { line: "Follow-ups, die abschließen.", value: "+31%", label: "Abschlussrate", chip: "+37% qualifizierte Termine" },
       text: "KI-gestützte Pipeline-Steuerung und automatisierte Follow-ups verwandeln qualifizierte Termine schneller in erfolgreiche Abschlüsse.",
       metrics: [
         { value: "+37%", label: "Mehr qualifizierte Termine in 90 Tagen" },
@@ -278,6 +327,7 @@ export const CASES = {
       kind: "Chatbot",
       name: "Kundenservice Chatbot",
       tagline: "Schneller antworten. Kunden besser betreuen.",
+      card: { line: "Immer da. Nie gehetzt.", value: "24/7", label: "Antworten in Sekunden", chip: "61% schnellere Erstreaktion" },
       text: "Autonome Anfrage-Erkennung und nahtlose Übergaben entlasten das Serviceteam und sichern 24/7-Reaktionszeiten.",
       metrics: [
         { value: "+61%", label: "Schnellere Erstreaktion im Kundenservice" },
@@ -295,6 +345,7 @@ export const CASES = {
       kind: "Automation",
       name: "Backoffice Automation",
       tagline: "Prozesse automatisieren. Aufwand deutlich reduzieren.",
+      card: { line: "Papierkram erledigt sich selbst.", value: "−59%", label: "manueller Aufwand", chip: "−41% Prozessfehler" },
       text: "Automatische Dokumentenerfassung und fehlerfreie Freigabe-Workflows beschleunigen interne Verwaltungsabläufe signifikant.",
       metrics: [
         { value: "+68%", label: "Schnellere Vorgangsbearbeitung in 90 Tagen" },
@@ -312,6 +363,7 @@ export const CASES = {
       kind: "AI Assistant",
       name: "Telefonie AI Assistant",
       tagline: "Anrufe automatisieren. Erreichbarkeit intelligent skalieren.",
+      card: { line: "Kein Anruf geht mehr verloren.", value: "+74%", label: "schnellere Anrufannahme", chip: "+36% gebuchte Termine" },
       text: "Smarte Sprachassistenten qualifizieren Anrufer rund um die Uhr und buchen Termine eigenständig.",
       metrics: [
         { value: "+74%", label: "Schnellere Anrufannahme in 90 Tagen" },
@@ -329,6 +381,7 @@ export const CASES = {
       kind: "Follow-up",
       name: "CRM Follow-up",
       tagline: "Leads nachfassen. Kein Potenzial mehr verlieren.",
+      card: { line: "Jeder Lead wird nachgefasst.", value: "+46%", label: "reaktivierte Leads", chip: "+29% Rückmeldequote" },
       text: "Automatisierte Reaktivierungssequenzen stellen sicher, dass kein wertvoller Lead im Nachfassprozess verloren geht.",
       metrics: [
         { value: "+46%", label: "Mehr reaktivierte Leads in 90 Tagen" },
@@ -393,10 +446,10 @@ export const IMPACT = {
   },
   // Each benefit's id (round 5, DE/EN) picks its photo; the shown words never do.
   benefits: [
-    { id: "effizienz", title: "Mehr Effizienz", text: "Repetitive Routineaufgaben entfallen – Ihr Team gewinnt wertvolle Zeit für Kernaufgaben." },
-    { id: "reaktionszeit", title: "Schnellere Reaktionszeit", text: "Kundenanfragen und Leads werden in Sekundenschnelle automatisiert und verlässlich bearbeitet." },
-    { id: "reporting", title: "Klareres Reporting", text: "Zentrale Leistungsdaten und Dashboards ermöglichen fundierte, transparente Unternehmensentscheidungen." },
-    { id: "skalierbarkeit", title: "Höhere Skalierbarkeit", text: "Automatisierte Workflows wachsen ohne zusätzliche Personalkosten flexibel mit Ihrem Geschäftsvolumen." },
+    { id: "effizienz", title: "Mehr Effizienz", tag: "Zeit", line: "Routinearbeit läuft von selbst.", text: "Repetitive Routineaufgaben entfallen – Ihr Team gewinnt wertvolle Zeit für Kernaufgaben." },
+    { id: "reaktionszeit", title: "Schnellere Reaktionszeit", tag: "Tempo", line: "Antworten in Sekunden statt Stunden.", text: "Kundenanfragen und Leads werden in Sekundenschnelle automatisiert und verlässlich bearbeitet." },
+    { id: "reporting", title: "Klareres Reporting", tag: "Klarheit", line: "Entscheidungen auf Live-Daten.", text: "Zentrale Leistungsdaten und Dashboards ermöglichen fundierte, transparente Unternehmensentscheidungen." },
+    { id: "skalierbarkeit", title: "Höhere Skalierbarkeit", tag: "Wachstum", line: "Mehr Volumen, gleiches Team.", text: "Automatisierte Workflows wachsen ohne zusätzliche Personalkosten flexibel mit Ihrem Geschäftsvolumen." },
   ],
   goal: {
     title: "KI, die echten",
@@ -468,6 +521,21 @@ export const CTA = {
   primary: "KI-Potenzialanalyse anfragen",
   secondary: "Strategiegespräch buchen",
   checks: ["100% kostenlos & unverbindlich", "Konkrete Handlungsempfehlungen", "Keine Vorbereitung nötig"],
+};
+
+// 2026-12-14 (the client: the closing panel "remove CTAs/links and make it more good text and animated"): the
+// homepage's closing statement (v11 closing.tsx); the CTA above stays for the other pages that still use it.
+export const CLOSING = {
+  title: "Bereit, Ihr Unternehmen",
+  accent: "mit KI zu automatisieren?",
+  text: "Wir schauen gemeinsam auf Ihre Prozesse, finden die Schritte, die am meisten Zeit kosten, und machen daraus Systeme, die von selbst laufen. Klar, messbar und passend zu Ihrem Team.",
+  steps: [
+    { title: "Verstehen", text: "Wo heute Zeit und Geld verloren gehen." },
+    { title: "Automatisieren", text: "Workflows und KI-Agenten übernehmen die Routine." },
+    { title: "Wachsen", text: "Mehr Leistung mit demselben Team, messbar ab Tag eins." },
+  ],
+  // 2026-12-19 (client): one long button at the end, to the contact form (LINKS.contact).
+  cta: "KI-Potenzialanalyse anfragen",
 };
 
 export const FOOTER = {

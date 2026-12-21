@@ -1,9 +1,11 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
-import { useCallback, useEffect, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode, type RefObject } from "react";
+import { motion, useInView, useSpring } from "motion/react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { Heading, TextLink } from "@/components/system/primitives";
 import { useCopy } from "@/i18n/client";
+import { BorderBeam } from "@/components/ui/border-beam";
 import { cn } from "@/lib/utils";
 
 /*
@@ -66,25 +68,49 @@ export function useSeenOnce(ref: RefObject<Element | null>, share = 0.45) {
 }
 
 /**
- * A use case list as small quiet pills (his "Mögliche Einsatzbereiche" and the like), under a plain label. Phones: one
- * row you swipe sideways (faded at its edges) instead of eight to ten stacked lines, so the list never reads as a text
- * block (the client: "too much text").
+ * A use case list as pills (his "Mögliche Einsatzbereiche" and the like), under a plain label. Phones: one row you
+ * swipe sideways (faded at its edges) instead of eight to ten stacked lines (the client: "too much text").
+ * 2026-12-14 (the client: "make cards more animated"): the pills pop in one after another out of a blur, then a light
+ * moves from pill to pill by itself while the list is on screen (its dot glows, its rim lights); hovering a pill
+ * takes the light there. Reduced motion: plain pills.
  */
 export function UsePills({ label, items, className, center = false }: { label: string; items: readonly string[]; className?: string; center?: boolean }) {
+  const list = useRef<HTMLUListElement>(null);
+  const shown = useInView(list, { once: true, margin: "0px 0px -12% 0px" });
+  const live = useInView(list);
+  const reduced = useReducedMotion();
+  const [lit, setLit] = useState(0);
+  const [held, setHeld] = useState(false);
+
+  useEffect(() => {
+    if (!live || !shown || held || reduced) return undefined;
+    const id = window.setInterval(() => setLit((i) => (i + 1) % items.length), 1700);
+    return () => window.clearInterval(id);
+  }, [live, shown, held, reduced, items.length]);
+
   return (
     <div className={cn("min-w-0", className)}>
       <p className={cn("text-[14px] leading-snug text-silver", center && "text-center")}>{label}</p>
       <ul
+        ref={list}
         role="list"
-        data-reveal-group
-        data-rd="1"
         data-lenis-prevent-horizontal
+        onPointerLeave={() => setHeld(false)}
         className={cn("ls-use-row mt-3 flex gap-2 sm:flex-wrap", center && "sm:justify-center")}
       >
-        {items.map((item) => (
-          <li key={item} className="ls-use">
+        {items.map((item, i) => (
+          <motion.li
+            key={item}
+            className="ls-use"
+            data-on={(!reduced && shown && i === lit) || undefined}
+            onPointerEnter={() => (setLit(i), setHeld(true))}
+            initial={reduced ? false : { opacity: 0, y: 16, scale: 0.7, filter: "blur(6px)" }}
+            animate={shown || reduced ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" } : undefined}
+            transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.1 + i * 0.07 }}
+          >
+            <span aria-hidden className="ls-use-dot" />
             {item}
-          </li>
+          </motion.li>
         ))}
       </ul>
     </div>
@@ -152,5 +178,53 @@ export function keepCompounds(text: string): ReactNode {
     ) : (
       part
     )
+  );
+}
+
+/**
+ * 2026-12-14 (the client: "more animated and eye catchy"): the stage a live demo stands on. It swings up out of the
+ * depth when it first comes into view, then tilts toward the pointer (a soft glare follows it), a light runs around
+ * its edge and a glow breathes behind it. `radius` matches the demo's own corners; `tilt` off for the wide pipeline.
+ * Reduced motion: the demo as it was.
+ */
+export function DemoStage({ children, radius, tilt = true, className }: { children: ReactNode; radius: number; tilt?: boolean; className?: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const shown = useInView(box, { once: true, margin: "0px 0px -15% 0px" });
+  const reduced = useReducedMotion();
+  const rx = useSpring(0, { stiffness: 140, damping: 18 });
+  const ry = useSpring(0, { stiffness: 140, damping: 18 });
+  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const el = box.current;
+    if (!el || !tilt || reduced || e.pointerType !== "mouse") return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    rx.set((0.5 - py) * 7);
+    ry.set((px - 0.5) * 9);
+    el.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
+    el.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
+  };
+  const leave = () => {
+    rx.set(0);
+    ry.set(0);
+  };
+  return (
+    <div className={cn("ls-stage relative [perspective:1400px]", className)}>
+      <span aria-hidden className="ls-stage-glow" />
+      <motion.div
+        ref={box}
+        onPointerMove={move}
+        onPointerLeave={leave}
+        className="ls-stage-body relative"
+        style={{ borderRadius: radius, rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }}
+        initial={reduced ? false : { opacity: 0, y: 90, rotateX: 26, scale: 0.9, filter: "blur(10px)" }}
+        animate={shown || reduced ? { opacity: 1, y: 0, rotateX: 0, scale: 1, filter: "blur(0px)" } : undefined}
+        transition={{ duration: 1.3, ease: [0.16, 1, 0.3, 1] }}
+      >
+        {children}
+        <span aria-hidden className="ls-stage-glare" />
+        <BorderBeam colorFrom="#dcecff" colorTo="#69bff8" duration={12} size={220} className="ls-stage-beam" />
+      </motion.div>
+    </div>
   );
 }

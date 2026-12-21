@@ -1,9 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Container, Heading, keepCompounds, Section } from "@/components/system/primitives";
+import Image from "next/image";
 import { useCopy } from "@/i18n/client";
+import { useCycle } from "./fx";
+
+// 2026-12-16: the wireframes came off the workshop page (client); each tile's back carries its photo again.
 
 /*
   Herausforderungen: his four challenges as four tiles in 3D that turn over one after another as they come into view.
@@ -31,6 +34,10 @@ export function KwChallenges() {
   const { KW_CHALLENGES } = useCopy().kiWorkshop;
   const list = useRef<HTMLOListElement>(null);
   const [turned, setTurned] = useState<boolean[]>(() => KW_CHALLENGES.items.map(() => false));
+  // 2026-12-14: the tiles fly up in 3D, tilt under the pointer, and a light walks from tile to tile.
+  // 2026-12-19 (the client: no hover effect on these pictures): no tilt, glare or hold under the pointer; the lit tile
+  // no longer lifts or zooms its photo (ki-workshop.css, .kw-flip-still).
+  const { ref: cyRef, on: cyOn, lit: cyLit } = useCycle<HTMLDivElement>(KW_CHALLENGES.items.length, 2600);
 
   useEffect(() => {
     const el = list.current;
@@ -76,9 +83,17 @@ export function KwChallenges() {
           </p>
         </div>
 
-        <ol ref={list} role="list" className="mt-12 grid gap-4 sm:grid-cols-2 md:mt-16 lg:mt-20 lg:gap-5 xl:grid-cols-4">
+        <div ref={cyRef} data-live={cyOn ? "" : undefined} className="kw-lit-scope">
+        <ol ref={list} role="list" data-reveal-group className="kw-fly-group mt-12 grid gap-4 sm:grid-cols-2 md:mt-16 lg:mt-20 lg:gap-5 xl:grid-cols-4">
           {KW_CHALLENGES.items.map((item, i) => (
-            <li key={item.title} data-tile={i} data-turned={turned[i] ? "" : undefined} className="kw-flip">
+            <li
+              key={item.title}
+              data-tile={i}
+              data-turned={turned[i] ? "" : undefined}
+              data-lit={cyLit === i ? "" : undefined}
+              className="kw-flip kw-flip-still"
+            >
+              <span aria-hidden className="kw-beam" />
               <div className="kw-flip-card">
                 <div className="kw-face kw-face-front">
                   {/* 2026-12-10: the "01" corner number came off (client feedback: too robotic). */}
@@ -86,7 +101,13 @@ export function KwChallenges() {
                 </div>
                 <div className="kw-face kw-face-back">
                   <span aria-hidden className="kw-flip-photo">
-                    <Image src={item.img} alt="" fill sizes="(min-width: 1280px) 300px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                    <Image
+                      src={item.img}
+                      alt=""
+                      fill
+                      unoptimized
+                      className="object-cover"
+                    />
                   </span>
                   <p aria-hidden className="kw-flip-mini">{item.title}</p>
                   {/* "KI-Tools" stays whole: on the wider tiles the line broke after "KI-". */}
@@ -96,6 +117,7 @@ export function KwChallenges() {
             </li>
           ))}
         </ol>
+        </div>
       </Container>
     </Section>
   );

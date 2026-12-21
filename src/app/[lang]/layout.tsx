@@ -6,6 +6,7 @@ import { MotionProvider } from "@/components/system/motion-provider";
 import { isLocale, LOCALES } from "@/i18n/config";
 import { ldJson, ROBOTS, SHARE_IMAGE, SITE_NAME, SITE_URL, siteGraph } from "@/lib/seo";
 import "../globals.css";
+import { KEEP_SCROLL_BOOT } from "@/components/system/keep-scroll-boot";
 
 /*
   The one brand face: General Sans (Indian Type Foundry, via Fontshare), upright only, as a variable font covering
@@ -52,7 +53,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = await lang();
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={locale} className={`dark ${brand.variable}`}>
+    // suppressHydrationWarning: the head script below may mark <html> (data-keep) before React takes over.
+    <html lang={locale} className={`dark ${brand.variable}`} suppressHydrationWarning>
+      <head>
+        {/* After a language switch: hide the content until it is back at the reader's spot (keep-scroll.tsx). */}
+        <script dangerouslySetInnerHTML={{ __html: KEEP_SCROLL_BOOT }} />
+      </head>
       <body>
         <MotionProvider>{children}</MotionProvider>
         {/* The business, its founder and the website, for search engines (lib/seo.ts). */}

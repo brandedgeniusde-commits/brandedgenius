@@ -23,7 +23,6 @@ import { use, useEffect, useSyncExternalStore } from "react";
 const SECTIONS = {
   realitaet: dynamic(() => import("./reasons").then((m) => m.ReasonsSection)),
   unterschied: dynamic(() => import("./compare").then((m) => m.CompareSection)),
-  mehrwert: dynamic(() => import("./promise").then((m) => m.PromiseSection)),
   loesung: dynamic(() => import("./solution").then((m) => m.SolutionSection)),
   system: dynamic(() => import("./system-hub").then((m) => m.SystemSection)),
   leistungen: dynamic(() => import("./services").then((m) => m.ServicesSection)),
@@ -33,6 +32,7 @@ const SECTIONS = {
   impact: dynamic(() => import("./impact").then((m) => m.ImpactSection)),
   "ki-workshop": dynamic(() => import("./workshop").then((m) => m.WorkshopSection)),
   kundenstimmen: dynamic(() => import("./voices").then((m) => m.VoicesSection)),
+  kontakt: dynamic(() => import("./closing").then((m) => m.ClosingSection)),
 };
 
 /** A section's id on the page: the element that is watched until the section is needed. */

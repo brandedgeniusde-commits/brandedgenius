@@ -6,6 +6,7 @@ import { Container, Heading, Section } from "@/components/system/primitives";
 import { useSectionProgress } from "@/components/system/use-section-progress";
 import { useCopy } from "@/i18n/client";
 import { cn } from "@/lib/utils";
+import { useLive } from "./use-live";
 
 /*
   Mehrwert (2026-11-16): his six benefits as a radar chart. Six axes carry his six titles; one shape grows from a
@@ -86,6 +87,7 @@ export function BenefitsSection() {
   );
 
   const pick = (i: number) => setPicked({ axis: i, count });
+  useLive(chart);
 
   return (
     <Section id="mehrwert">
@@ -101,7 +103,9 @@ export function BenefitsSection() {
           </div>
 
           <div className="xl:order-1 xl:col-span-7">
-            <div ref={chart} className="uc-radar" data-reveal="up" data-rd="1">
+            <div ref={chart} className="uc-radar uc-live" data-reveal="up" data-rd="1">
+              {/* 2026-12-14: a radar sweep turning over the chart (CSS). */}
+              <span aria-hidden className="uc-radar-sweep" />
               <svg viewBox="-300 -300 600 600" aria-hidden focusable="false" className="uc-radar-svg">
                 <g fill="none" stroke="#ffffff">
                   {[0.25, 0.5, 0.75].map((k) => (
@@ -114,7 +118,7 @@ export function BenefitsSection() {
                   })}
                 </g>
                 <path d={ring(BASE, AXES)} fill="none" stroke="#dcecff" strokeOpacity="0.22" strokeDasharray="2 5" />
-                <motion.polygon points={points} fill="#69bff8" fillOpacity="0.13" stroke="#69bff8" strokeWidth="2" strokeLinejoin="round" />
+                <motion.polygon points={points} className="uc-radar-shape" fill="#69bff8" fillOpacity="0.13" stroke="#69bff8" strokeWidth="2" strokeLinejoin="round" />
                 {ITEMS.map((_, i) => (
                   <Vertex key={i} index={i} p={p} lit={i < count} active={i === active} />
                 ))}
@@ -168,6 +172,7 @@ function Vertex({ index, p, lit, active }: { index: number; p: MotionValue<numbe
   return (
     <g className={cn("uc-radar-point", lit && "is-lit", active && "is-active")}>
       <motion.circle cx={cx} cy={cy} r="16" className="uc-radar-halo" />
+      <motion.circle cx={cx} cy={cy} r="10" className="uc-radar-ping" />
       <motion.circle cx={cx} cy={cy} r="5" className="uc-radar-dot" />
     </g>
   );

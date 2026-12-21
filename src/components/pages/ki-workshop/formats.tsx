@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEv
 import { Container, Heading, Section } from "@/components/system/primitives";
 import type { FormatKey } from "@/content/pages/ki-workshop";
 import { useCopy } from "@/i18n/client";
+import { TiltFrame, useOnScreen, useTilt } from "./fx";
 
 /*
   Formate: his four formats as a Venn diagram. Two large circles, "Vor-Ort-Workshop" and "Online-Seminar"; where they
@@ -33,6 +34,7 @@ import { useCopy } from "@/i18n/client";
 
 type Format = { key: FormatKey; title: string; label: string; text: string; alt: string };
 const HOVER_INTENT_MS = 90;
+const AUTO_MS = 4200;
 
 type Point = { x: number; y: number };
 type Venn = {
@@ -132,6 +134,14 @@ function Diagram({
       <circle cx={a.x} cy={a.y} r={r} pathLength={1} className="kw-venn-ring" style={{ "--d": "220ms" } as CSSProperties} />
       <circle cx={b.x} cy={b.y} r={r} pathLength={1} className="kw-venn-ring" style={{ "--d": "380ms" } as CSSProperties} />
       <path key={on} d={paths[on]} fillRule="evenodd" pathLength={1} className="kw-venn-edge" />
+      {/* 2026-12-14: the chosen region breathes, and a dashed orbit with a light circles each of the two circles. */}
+      <path key={`p-${on}`} d={paths[on]} fillRule="evenodd" className="kw-venn-pulse" />
+      {[a, b].map((c, i) => (
+        <g key={i} className="kw-venn-orbit" data-rev={i ? "" : undefined} style={{ transformOrigin: `${c.x}px ${c.y}px` } as CSSProperties}>
+          <circle cx={c.x} cy={c.y} r={r + 12} className="kw-venn-orbit-ring" />
+          <circle cx={c.x} cy={c.y - r - 12} r={3.5} className="kw-venn-orbit-dot" />
+        </g>
+      ))}
     </svg>
   );
 }
@@ -153,6 +163,17 @@ export function KwFormats() {
   const [active, setActive] = useState(0);
   const [drawn, setDrawn] = useState(false);
   const baseId = useId();
+  // 2026-12-14: while on screen and until someone chooses, the formats take turns by themselves.
+  const [scope, seen] = useOnScreen<HTMLDivElement>();
+  const [touched, setTouched] = useState(false);
+  const tilt = useTilt<HTMLDivElement>(7);
+
+  useEffect(() => {
+    if (!seen || touched || !drawn) return undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const id = window.setInterval(() => setActive((i) => (i + 1) % ITEMS.length), AUTO_MS);
+    return () => window.clearInterval(id);
+  }, [seen, touched, drawn, ITEMS.length]);
 
   useEffect(() => {
     const el = box.current;
@@ -174,11 +195,13 @@ export function KwFormats() {
   const indexOf = (key: FormatKey) => ITEMS.findIndex((item) => item.key === key);
   const select = (index: number) => {
     window.clearTimeout(hover.current);
+    setTouched(true);
     setActive(index);
   };
   const hoverSelect = (key: FormatKey, pointerType: string) => {
     if (pointerType !== "mouse") return;
     window.clearTimeout(hover.current);
+    setTouched(true);
     hover.current = window.setTimeout(() => setActive(indexOf(key)), HOVER_INTENT_MS);
   };
   const onKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -197,7 +220,7 @@ export function KwFormats() {
   return (
     <Section id="formate">
       <Container>
-        <div className="grid gap-y-10 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-12">
+        <div ref={scope} data-live={seen ? "" : undefined} className="grid gap-y-10 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-12">
           <div className="lg:col-span-5 lg:row-start-1">
             <Heading title={KW_FORMATS.title} accent={KW_FORMATS.accent} className="kw-break" />
           </div>
@@ -212,6 +235,8 @@ export function KwFormats() {
                 </radialGradient>
               </defs>
             </svg>
+            <div aria-hidden className="kw-aurora kw-aurora-venn -z-10" />
+            <div {...tilt} className="kw-tilt-plain">
             <div ref={box} data-drawn={drawn ? "" : undefined} className="kw-venn kw-venn-box">
               <Diagram geo={TALL} paths={TALL_PATHS} on={on} onPick={(key) => select(indexOf(key))} onHover={hoverSelect} className="absolute inset-0 size-full sm:hidden" />
               <Diagram
@@ -262,6 +287,7 @@ export function KwFormats() {
                 })}
               </div>
             </div>
+            </div>
           </div>
 
           {/* The chosen format: Roman's photo, his label and his description. */}
@@ -275,9 +301,12 @@ export function KwFormats() {
                 data-on={i === active ? "" : undefined}
                 className="kw-panel"
               >
-                <div className="frame relative aspect-[16/10] rounded-[22px]">
-                  <FormatPhoto item={item} />
-                </div>
+                {/* The photo (Roman's own pictures) is unchanged; only its holder tilts and lights. */}
+                <TiltFrame radius={22} className="kw-panel-photo">
+                  <div className="frame relative aspect-[16/10] rounded-[22px]">
+                    <FormatPhoto item={item} />
+                  </div>
+                </TiltFrame>
                 <h3 className="mt-6 text-[24px] leading-[1.2] font-medium tracking-[-0.015em] text-white lg:text-[26px]">{item.title}</h3>
                 <p className="mt-1.5 text-[14px] leading-snug text-sky">{item.label}</p>
                 <p className="t-body mt-3 max-w-[480px]">{item.text}</p>
