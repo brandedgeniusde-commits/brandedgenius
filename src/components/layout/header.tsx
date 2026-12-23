@@ -6,7 +6,7 @@ import { saveScrollSpot } from "@/components/system/keep-scroll";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { PrimaryLink, SecondaryLink } from "@/components/system/primitives";
-import { pageOf, pathFor, publicPath, switchPath, type Locale } from "@/i18n/config";
+import { isBilingual, pathFor, publicPath, switchPath, type Locale } from "@/i18n/config";
 import { useCopy, useHref, useLocale, useWords } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "./brand-logo";
@@ -68,7 +68,8 @@ function LanguageSwitch({ className, onPick }: { className?: string; onPick?: ()
     page; now the reader stays where they are, and a short note says the page is German only, with a way to the
     English home page.
   */
-  const germanOnly = !pageOf(path);
+  // 2026-12-22: the blog is in both languages now (its articles translated by DeepL).
+  const germanOnly = !isBilingual(path);
   const [note, setNote] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {

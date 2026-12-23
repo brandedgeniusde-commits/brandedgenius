@@ -115,10 +115,10 @@ const nextConfig: NextConfig = {
         { source: "/blog/:slug/", destination: "/de/blog/:slug/" },
         { source: "/blog/seite/:n/", destination: "/de/blog/seite/:n/" },
         { source: "/standorte/:slug/", destination: "/de/standorte/:slug/" },
-        // The posts and city pages are German only. An English address that is not one of the old ones redirected
-        // above is no page.
-        { source: "/en/:cat(blog|wikipedia|standorte)/:slug/", destination: "/404/not-found" },
-        { source: "/en/blog/seite/:n/", destination: "/404/not-found" },
+        // The glossary and the city pages are German only. An English address that is not one of the old ones
+        // redirected above is no page. 2026-12-22: the blog is also in English (/en/blog/, translated by DeepL,
+        // src/content/blog-en.ts); its addresses are the app's own routes and need no rewrite.
+        { source: "/en/:cat(wikipedia|standorte)/:slug/", destination: "/404/not-found" },
         ...Object.entries(EN_SLUGS).map(([en, folder]) => ({ source: `/en/${en}/`, destination: `/en/${folder}/` })),
         // Any other one-segment address would be taken for a language by app/[lang] and end in a blank error page:
         // send it to an address no route matches, so app/global-not-found.tsx answers with its 404. (The languages

@@ -604,12 +604,6 @@
   "why": "Framer page"
  },
  {
-  "source": "/en/blog/",
-  "destination": "/blog/",
-  "permanent": true,
-  "why": "Framer page"
- },
- {
   "source": "/en/blog/5-alltaegliche-geschaeftsaufgaben-mit-ki-automatisieren/",
   "destination": "/blog/ki-automatisierung-produktivitaet-und-effizienz-steigern/",
   "permanent": true,

@@ -48,7 +48,7 @@ export type Loaded<T> = { ok: true; data: T } | { ok: false };
 const RETRY = { stale: 30, revalidate: 30, expire: 300 };
 
 /** Runs the reads of one cached function: its answer is kept a minute, a failure 30 seconds. */
-async function load<T>(work: () => Promise<T>): Promise<Loaded<T>> {
+export async function load<T>(work: () => Promise<T>): Promise<Loaded<T>> {
   try {
     const data = await work();
     cacheLife("minutes");
@@ -72,8 +72,8 @@ export type SbPost = PostRow & { body_markdown: string | null; seo_title: string
 const LIST_COLUMNS = "id,slug,title,excerpt,featured_image_path,featured_image_alt,published_at";
 const POST_COLUMNS = `${LIST_COLUMNS},body_markdown,seo_title,seo_description`;
 
-/** An article's address: under the blog list. */
-export const postPath = (slug: string) => `/blog/${slug}/`;
+/** An article's address: under the blog list (the English translation under /en, 2026-12-22, content/blog-en.ts). */
+export const postPath = (slug: string, english = false) => `${english ? "/en" : ""}/blog/${slug}/`;
 
 /** A row of the blog list. */
 export type ListItem = { key: string; path: string; title: string; excerpt: string; date: string; image: { src: string; alt: string } | null };

@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { Container } from "@/components/system/primitives";
 import { LISTS, WIKI, germanDate, type WpLegal } from "@/content/wp";
+import type { Locale } from "@/i18n/config";
 import { breadcrumbGraph, ldJson, postGraph } from "@/lib/seo";
 import "./wp.css";
 
@@ -17,15 +18,55 @@ const LIST_OF = {
   wikipedia: { name: "KI Wikipedia", path: "/wikipedia/", more: "Weitere Begriffe", all: "Zum KI-Glossar" },
 } as const;
 
+/*
+  2026-12-22: the blog in English (/en/blog/, its articles translated by DeepL, content/blog-en.ts). Its labels, here
+  in both languages; the glossary and the legal pages stay German only and use the German ones.
+*/
+const WORDS = {
+  de: {
+    home: { name: "Startseite", path: "/" },
+    crumbs: "Brotkrumen",
+    blog: LIST_OF.blog,
+    pages: "Seiten",
+    page: (n: number, of: number) => `Seite ${n} von ${of}`,
+    newer: "Neuere Beiträge",
+    older: "Ältere Beiträge",
+    empty: "Noch keine Beiträge veröffentlicht. Schauen Sie bald wieder vorbei.",
+    failed: "Die Inhalte können gerade nicht geladen werden. Bitte versuchen Sie es in einer Minute erneut.",
+    date: germanDate,
+  },
+  en: {
+    home: { name: "Home", path: "/en/" },
+    crumbs: "Breadcrumbs",
+    blog: { name: "Blog", path: "/en/blog/", more: "More articles", all: "All articles" },
+    pages: "Pages",
+    page: (n: number, of: number) => `Page ${n} of ${of}`,
+    newer: "Newer articles",
+    older: "Older articles",
+    empty: "No articles published yet. Check back soon.",
+    failed: "The content cannot be loaded right now. Please try again in a minute.",
+    date: (iso: string) => new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" }).format(new Date(iso)),
+  },
+} satisfies Record<Locale, unknown>;
+
+/** The blog list's heading, lead and search snippet in English (the German ones are the old site's, src/content/wp). */
+export const BLOG_EN = {
+  path: "/en/blog/",
+  seoTitle: "AI Blog & Insights | Branded Genius",
+  description: "Current articles, trends and practical insights on artificial intelligence, automation, digital processes and modern business solutions.",
+  h1: "Blog & AI Insights",
+  intro: "Current strategies, guides and case insights on putting artificial intelligence to work in mid-sized companies.",
+};
+
 /**
  * The trail above a heading: where the page sits on the site. Given the page's own address (`here`), the same trail is
  * also written as BreadcrumbList structured data (technical SEO, 2026-12-10); posts leave it out, as postGraph already
  * carries theirs.
  */
-export function Crumbs({ items, here }: { items: { name: string; path?: string }[]; here?: string }) {
+export function Crumbs({ items, here, locale = "de" }: { items: { name: string; path?: string }[]; here?: string; locale?: Locale }) {
   return (
     <>
-      <nav aria-label="Brotkrumen" className="wp-crumbs">
+      <nav aria-label={WORDS[locale].crumbs} className="wp-crumbs">
         <ol>
           {items.map((item) => (
             <li key={item.name}>{item.path ? <a href={item.path}>{item.name}</a> : <span aria-current="page">{item.name}</span>}</li>
@@ -57,18 +98,19 @@ export type ArticleData = {
 export type Row = { key: string; path: string; title: string; excerpt: string; date?: string; image?: { src: string; alt: string } | null };
 
 /** The article (its body is passed in: the WordPress HTML or the rendered Markdown), then a few more from its list. */
-export function PostArticle({ post, more, children }: { post: ArticleData; more: Row[]; children: ReactNode }) {
-  const list = LIST_OF[post.cat];
+export function PostArticle({ post, more, children, locale = "de" }: { post: ArticleData; more: Row[]; children: ReactNode; locale?: Locale }) {
+  const words = WORDS[locale];
+  const list = post.cat === "blog" ? words.blog : LIST_OF[post.cat];
   return (
     <>
       <article className="wp-page">
         <Container>
           <div className="wp-column">
-            <Crumbs items={[{ name: "Startseite", path: "/" }, { name: list.name, path: list.path }, { name: post.title }]} />
+            <Crumbs items={[words.home, { name: list.name, path: list.path }, { name: post.title }]} locale={locale} />
             <h1 className="wp-title">{post.h1}</h1>
             <p className="wp-meta">
               <span>Roman Tränkle</span>
-              <time dateTime={post.date}>{germanDate(post.date)}</time>
+              <time dateTime={post.date}>{words.date(post.date)}</time>
             </p>
             {post.image ? (
               <figure className="wp-figure wp-img-fallback">
@@ -90,7 +132,7 @@ export function PostArticle({ post, more, children }: { post: ArticleData; more:
               <h2 id="wp-more" className="wp-more-title">
                 {list.more}
               </h2>
-              <RowList rows={more} />
+              <RowList rows={more} locale={locale} />
               <p className="mt-6">
                 <a href={list.path} className="wp-link">
                   {list.all}
@@ -100,13 +142,13 @@ export function PostArticle({ post, more, children }: { post: ArticleData; more:
           ) : null}
         </Container>
       </article>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(postGraph(post, { name: list.name, path: list.path })) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(postGraph(post, { name: list.name, path: list.path }, { home: words.home, locale })) }} />
     </>
   );
 }
 
 /** Hairline rows: title and excerpt, with the date and the picture where the row has them. */
-function RowList({ rows, blog = false }: { rows: Row[]; blog?: boolean }) {
+function RowList({ rows, blog = false, locale = "de" }: { rows: Row[]; blog?: boolean; locale?: Locale }) {
   const Tag = blog ? "ol" : "ul";
   return (
     <Tag role="list" className={blog ? "wp-list wp-list-blog" : "wp-list"}>
@@ -116,7 +158,7 @@ function RowList({ rows, blog = false }: { rows: Row[]; blog?: boolean }) {
             <span className="wp-row-text">
               {p.date ? (
                 <time dateTime={p.date} className="wp-row-date">
-                  {germanDate(p.date)}
+                  {WORDS[locale].date(p.date)}
                 </time>
               ) : null}
               <span className="wp-row-title">{p.title}</span>
@@ -136,32 +178,31 @@ function RowList({ rows, blog = false }: { rows: Row[]; blog?: boolean }) {
 }
 
 /** The blog list, one page of it (12 rows), with links to the newer and older pages. */
-export function BlogList({ rows, page, pages }: { rows: Row[]; page: number; pages: number }) {
-  const list = LISTS.blog;
+export function BlogList({ rows, page, pages, locale = "de" }: { rows: Row[]; page: number; pages: number; locale?: Locale }) {
+  const words = WORDS[locale];
+  const list = locale === "en" ? BLOG_EN : LISTS.blog;
   const pageHref = (n: number) => (n === 1 ? list.path : `${list.path}seite/${n}/`);
   return (
     <section className="wp-page">
       <Container>
         <div className="wp-column wp-column-wide">
-          <Crumbs items={[{ name: "Startseite", path: "/" }, { name: "Blogs" }]} here={list.path} />
+          <Crumbs items={[words.home, { name: words.blog.name }]} here={list.path} locale={locale} />
           <h1 className="wp-title wp-title-xl">{list.h1}</h1>
-          {page === 1 ? <p className="wp-intro">{list.intro}</p> : <p className="wp-intro">Seite {page} von {pages}</p>}
-          {rows.length ? <RowList rows={rows} blog /> : <p className="wp-intro wp-empty">Noch keine Beiträge veröffentlicht. Schauen Sie bald wieder vorbei.</p>}
+          {page === 1 ? <p className="wp-intro">{list.intro}</p> : <p className="wp-intro">{words.page(page, pages)}</p>}
+          {rows.length ? <RowList rows={rows} blog locale={locale} /> : <p className="wp-intro wp-empty">{words.empty}</p>}
           {pages > 1 ? (
-            <nav aria-label="Seiten" className="wp-pager">
+            <nav aria-label={words.pages} className="wp-pager">
               {page > 1 ? (
                 <a href={pageHref(page - 1)} rel="prev" className="wp-link">
-                  Neuere Beiträge
+                  {words.newer}
                 </a>
               ) : (
                 <span />
               )}
-              <span className="wp-pager-count">
-                Seite {page} von {pages}
-              </span>
+              <span className="wp-pager-count">{words.page(page, pages)}</span>
               {page < pages ? (
                 <a href={pageHref(page + 1)} rel="next" className="wp-link">
-                  Ältere Beiträge
+                  {words.older}
                 </a>
               ) : (
                 <span />
@@ -175,14 +216,14 @@ export function BlogList({ rows, page, pages }: { rows: Row[]; page: number; pag
 }
 
 /** What a page shows when Supabase cannot be read: its heading, a line, and the way back (the read is retried soon). */
-export function LoadError({ title, back }: { title: string; back: { name: string; path: string } }) {
+export function LoadError({ title, back, locale = "de" }: { title: string; back: { name: string; path: string }; locale?: Locale }) {
   return (
     <section className="wp-page">
       <Container>
         <div className="wp-column">
           <h1 className="wp-title">{title}</h1>
           <p role="alert" className="wp-intro">
-            Die Inhalte können gerade nicht geladen werden. Bitte versuchen Sie es in einer Minute erneut.
+            {WORDS[locale].failed}
           </p>
           <p className="mt-8">
             <a href={back.path} className="wp-link">

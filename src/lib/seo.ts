@@ -86,6 +86,23 @@ export function germanMetadata(path: string, meta: { title: string; description:
   };
 }
 
+/**
+  2026-12-22: a blog page (the list, one of its later pages, an article) in either language. German keeps its own
+  title and description; the English page (/en + the German address, translated by DeepL) is its pair, so each
+  canonical points at itself and both name the other, with German as x-default.
+*/
+export function blogMetadata(locale: Locale, germanPath: string, meta: Parameters<typeof germanMetadata>[1]): Metadata {
+  const de = slashed(germanPath);
+  const en = `/en${de}`;
+  const path = locale === "de" ? de : en;
+  const base = germanMetadata(path, meta);
+  return {
+    ...base,
+    alternates: { canonical: path, languages: { de, en, "x-default": de } },
+    openGraph: { ...base.openGraph, locale: locale === "de" ? "de_DE" : "en_US", alternateLocale: [locale === "de" ? "en_US" : "de_DE"] },
+  };
+}
+
 /* ---------- Structured data (JSON-LD) ---------- */
 
 const ORG_ID = `${SITE_URL}/#organization`;
@@ -134,7 +151,12 @@ export function siteGraph(locale: Locale) {
 }
 
 /** A post: the article itself and its trail (home, its list, the post), as the old site described it (BlogPosting). */
-export function postGraph(post: { path: string; title: string; description: string | null; date: string; modified: string; image: { src: string } | null }, list: { name: string; path: string }) {
+export function postGraph(
+  post: { path: string; title: string; description: string | null; date: string; modified: string; image: { src: string } | null },
+  list: { name: string; path: string },
+  // 2026-12-22: the blog's English articles (/en/blog/) name their own language and home page.
+  page: { home: { name: string; path: string }; locale: Locale } = { home: { name: "Startseite", path: "/" }, locale: "de" }
+) {
   const url = absolute(post.path);
   return {
     "@context": "https://schema.org",
@@ -150,12 +172,12 @@ export function postGraph(post: { path: string; title: string; description: stri
         publisher: { "@id": ORG_ID },
         mainEntityOfPage: url,
         image: new URL(post.image?.src ?? SHARE_IMAGE.url, SITE_URL).href,
-        inLanguage: "de-DE",
+        inLanguage: page.locale === "de" ? "de-DE" : "en-US",
       },
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Startseite", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 1, name: page.home.name, item: absolute(page.home.path) },
           { "@type": "ListItem", position: 2, name: list.name, item: absolute(list.path) },
           { "@type": "ListItem", position: 3, name: post.title, item: url },
         ],
