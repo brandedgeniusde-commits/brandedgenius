@@ -9,7 +9,7 @@ export async function generateStaticParams({ params }: { params: { lang: string 
   const list = await blogPage(1);
   const pages = list.ok ? list.data.pages : 1;
   // At least one entry (Cache Components); a page that does not exist answers 404.
-  return params.lang === "de" && pages > 1 ? Array.from({ length: pages - 1 }, (_, i) => ({ page: String(i + 2) })) : [{ page: "2" }];
+  return (params.lang === "de" || params.lang === "en") && pages > 1 ? Array.from({ length: pages - 1 }, (_, i) => ({ page: String(i + 2) })) : [{ page: "2" }];
 }
 
 // A page added after the build renders in full before anything is sent, so a page past the last is a real 404.

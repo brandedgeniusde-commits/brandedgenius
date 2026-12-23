@@ -66,8 +66,23 @@ export function pageOf(pathname: string): { page: PageKey; locale: Locale } | nu
   return null;
 }
 
+/*
+  2026-12-22: the blog in both languages (/blog/... and /en/blog/..., the English translated by DeepL from the German
+  articles, same slugs). Not one of PAGES (its articles come and go with Supabase): an address under it, as the part
+  after the language, or null.
+*/
+export function blogPathOf(pathname: string) {
+  const match = publicPath(pathname).match(/^(?:\/en)?(\/blog(?:\/.*)?)$/);
+  return match ? match[1] : null;
+}
+
+/** Whether an address exists in both languages: one of the site's pages, or the blog. */
+export const isBilingual = (pathname: string) => Boolean(pageOf(pathname) || blogPathOf(pathname));
+
 /** The same page in the other language (the home page when the address is not one of the site's pages). */
 export function switchPath(pathname: string, to: Locale) {
+  const blog = blogPathOf(pathname);
+  if (blog) return `${to === "en" ? "/en" : ""}${blog.replace(/\/+$/, "")}/`;
   const hit = pageOf(pathname);
   return pathFor(to, hit ? hit.page : "home");
 }

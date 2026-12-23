@@ -13,6 +13,9 @@ import { absolute } from "@/lib/seo";
   Supabase cannot be read they are left out for the 30 seconds until the next try (content/supabase.ts).
 */
 
+/** A German blog address in a language. */
+const postPathIn = (locale: string, dePath: string) => (locale === "en" ? `/en${dePath}` : dePath);
+
 /** The day the six pages' current content went live. */
 const PAGES_UPDATED = "2026-11-24";
 
@@ -28,14 +31,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   );
   const latest = (dates: string[]) => dates.reduce((a, b) => (a > b ? a : b));
+  // 2026-12-22: the blog in both languages (the English translated by DeepL), each with its pair.
+  const pair = (dePath: string) => ({ languages: { de: absolute(dePath), en: absolute(`/en${dePath}`), "x-default": absolute(dePath) } });
+  const blogModified = latest([LISTS.blog.modified, ...sbPosts.map((p) => new Date(p.published_at).toISOString())]);
   const lists = [
-    { url: absolute(LISTS.blog.path), lastModified: latest([LISTS.blog.modified, ...sbPosts.map((p) => new Date(p.published_at).toISOString())]) },
+    ...LOCALES.map((locale) => ({ url: absolute(postPathIn(locale, LISTS.blog.path)), lastModified: blogModified, alternates: pair(LISTS.blog.path) })),
     { url: absolute(LISTS.wikipedia.path), lastModified: latest([LISTS.wikipedia.modified, ...WIKI.map((p) => p.modified)]) },
   ];
   const legal = Object.values(LEGAL).map((page) => ({ url: absolute(page.path), lastModified: page.modified }));
   const posts = WIKI.map((post) => ({ url: absolute(post.path), lastModified: post.modified }));
   const supabase = [
-    ...sbPosts.map((p) => ({ url: absolute(postPath(p.slug)), lastModified: p.published_at })),
+    ...sbPosts.flatMap((p) => LOCALES.map((locale) => ({ url: absolute(postPath(p.slug, locale === "en")), lastModified: p.published_at, alternates: pair(postPath(p.slug)) }))),
     ...cities.map((c) => ({ url: absolute(cityPath(c.slug)), lastModified: c.published_at })),
   ];
   return [...pages, ...lists, ...legal, ...posts, ...supabase];

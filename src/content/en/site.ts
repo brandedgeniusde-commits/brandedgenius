@@ -475,8 +475,9 @@ export const FOOTER: Shape<typeof DE.FOOTER> = {
   accent: "talk.",
   text: "Grow your business with AI-powered solutions.",
   cta: "Book a consultation",
-  // The English pages from the English NAV; the blog and the AI Wikipedia are the client's German pages.
-  discover: { title: "Explore", links: [...NAV.slice(1, 5), { label: "Blog", href: LINKS.blog }, { label: "AI Wikipedia", href: LINKS.wiki }] },
+  // The English pages from the English NAV; the AI Wikipedia is the client's German page. 2026-12-22: the blog is in
+  // English too (its articles translated by DeepL).
+  discover: { title: "Explore", links: [...NAV.slice(1, 5), { label: "Blog", href: "/en/blog/" }, { label: "AI Wikipedia", href: LINKS.wiki }] },
   connect: {
     title: "Connect",
     links: [{ label: "Contact", href: LINKS.contact }],
