@@ -79,8 +79,10 @@ export function ImpactSection() {
             <div className="relative">
               {/* 2026-12-10 (client feedback): the card's figure is a worked example, and the label above the title
                   now says so on the card itself ("Beispiel-Szenario" / "Example scenario", site.ts). */}
-              <p className="text-[13px] font-medium tracking-[0.08em] text-sky/90 uppercase">{IMPACT.live.label}</p>
-              <h3 className="t-h3 mt-2">{IMPACT.live.title}</h3>
+              {/* 2026-12-26 (the client's mockup): no label above; the title with its accent, then one sentence. */}
+              <h3 className="t-h2 max-w-[560px]">
+                {IMPACT.live.title} <span className="accent">{IMPACT.live.accent}</span>
+              </h3>
               <p className="mt-3 max-w-[420px] text-[16px] leading-relaxed text-white/70">{IMPACT.live.text}</p>
             </div>
             <div ref={metric} className="relative">
@@ -102,25 +104,24 @@ export function ImpactSection() {
 
           {/* The goal: one wide tile, its sentence opens the booking. */}
           <Tile className="col-span-2 lg:col-span-12">
-            <a
-              href={LINKS.booking}
-              target="_blank"
-              rel="noopener"
-              className="group flex flex-col gap-8 p-7 sm:p-9 md:flex-row md:items-end md:justify-between lg:p-10"
-            >
+            {/* 2026-12-26 (the client): only the arrow is the link, not the whole tile. */}
+            <div className="flex flex-col gap-8 p-7 sm:p-9 md:flex-row md:items-end md:justify-between lg:p-10">
               <div className="max-w-[720px]">
                 <h3 className="t-h2">
                   {IMPACT.goal.title} <span className="accent">{IMPACT.goal.accent}</span>
                 </h3>
                 <p className="mt-4 text-[17px] leading-relaxed text-white/75">{IMPACT.goal.cta}</p>
               </div>
-              <span
-                aria-hidden
-                className="grid size-14 shrink-0 place-items-center rounded-button border border-white/20 text-white transition-[background-color,border-color] duration-200 ease-out group-hover:border-sky/70 group-hover:bg-[#0857bd] group-focus-visible:border-sky/70 group-focus-visible:bg-[#0857bd]"
+              <a
+                href={LINKS.booking}
+                target="_blank"
+                rel="noopener"
+                aria-label={IMPACT.goal.cta}
+                className="group grid size-14 shrink-0 place-items-center self-start rounded-button border border-white/20 text-white transition-[background-color,border-color] duration-200 ease-out hover:border-sky/70 hover:bg-[#0857bd] focus-visible:border-sky/70 focus-visible:bg-[#0857bd] md:self-auto"
               >
-                <ArrowUpRight strokeWidth={1.75} className="size-6 transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </span>
-            </a>
+                <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-6 transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            </div>
           </Tile>
         </div>
       </Container>

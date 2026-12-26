@@ -17,10 +17,11 @@ export const LINKS = {
 };
 
 export const MEDIA = {
-  heroVideo: "/media/hero.mp4",
-  // 2026-11-24: the same film for phones, re-encoded at half the size (752 KB, SSIM 0.984 against the original).
-  heroVideoPhone: "/media/hero-mobile.mp4",
-  heroPoster: "/media/hero-poster.webp",
+  // 2026-12-26: the client's new film (Hero_Section_Video.mp4: two robots in suits with the BG logo), watermark
+  // removed, sound dropped, re-encoded near-lossless (CRF 15). Phones get the same file so nothing is downscaled.
+  heroVideo: "/media/hero-v2.mp4",
+  heroVideoPhone: "/media/hero-v2.mp4",
+  heroPoster: "/media/hero-v2-poster.webp",
 };
 
 // The site's pages (2026-11-16), at the same addresses as the client's own site (brandedgenius.de/leistungen/ ...).
@@ -47,6 +48,9 @@ export const HERO = {
   primary: "Potenzialanalyse anfragen",
   secondary: "Strategiegespräch",
   claim: ["Strategisch.", "Automatisiert.", "Messbar."],
+  /** 2026-12-26 (the client's hero mockup): the line under the headline and the one button. */
+  lead: "Wir machen KI zu echtem Geschäftserfolg – mit smarten Workflows, vernetzten Systemen und skalierbarer Automatisierung.",
+  cta: "Kostenlose Beratung anfragen",
 };
 
 export const PROBLEM = {
@@ -83,12 +87,12 @@ export const REALITY = {
   // Round 8 (the developer, 2026-11-25: "redo all images"): the same six moments made again with GPT Image 2.5
   // Sunburst at 2K through higgscheap (2048x1360), each screen checked for its German text.
   items: [
-    { title: "Kein Fahrplan für KI", heading: { title: "Kein Fahrplan", accent: "für KI." }, text: "Jedes Team testet eigene Tools. Niemand legt fest, was zuerst kommt.", img: "/media/reality/r13-fahrplan.webp" },
-    { title: "Tools ohne Verbindung", heading: { title: "Tools ohne", accent: "Verbindung." }, text: "Ihr Team kopiert Daten von Hand zwischen CRM, E-Mail und Tabellen.", img: "/media/reality/r13-tools.webp" },
-    { title: "Routinearbeit kostet Zeit", heading: { title: "Routinearbeit", accent: "kostet Zeit." }, text: "Ihr Team tippt Angebote, Rechnungen und Termine immer noch von Hand ein.", img: "/media/reality/r13-routine.webp" },
-    { title: "Das Team ist unsicher", heading: { title: "Das Team", accent: "ist unsicher." }, text: "Niemand weiß, welche Tools erlaubt sind. Also bleibt die KI liegen.", img: "/media/reality/r13-unsicher.webp" },
-    { title: "Datenschutz kommt zu spät", heading: { title: "Datenschutz", accent: "kommt zu spät." }, text: "Kurz vor dem Start prüft jemand die Regeln. Dann steht das Projekt still.", img: "/media/reality/r13-datenschutz.webp" },
-    { title: "Niemand misst den Nutzen", heading: { title: "Niemand misst", accent: "den Nutzen." }, text: "Die KI läuft. Wie viel Zeit und Geld sie spart, weiß niemand.", img: "/media/reality/r13-nutzen.webp" },
+    { title: "Kein Fahrplan für KI", heading: { title: "Kein Fahrplan", accent: "für KI." }, text: "Jedes Team testet eigene Tools. Niemand legt fest, was zuerst kommt.", img: "/media/reality/r16-fahrplan.webp" },
+    { title: "Tools ohne Verbindung", heading: { title: "Tools ohne", accent: "Verbindung." }, text: "Ihr Team kopiert Daten von Hand zwischen CRM, E-Mail und Tabellen.", img: "/media/reality/r16-tools.webp" },
+    { title: "Routinearbeit kostet Zeit", heading: { title: "Routinearbeit", accent: "kostet Zeit." }, text: "Ihr Team tippt Angebote, Rechnungen und Termine immer noch von Hand ein.", img: "/media/reality/r16-routine.webp" },
+    { title: "Das Team ist unsicher", heading: { title: "Das Team", accent: "ist unsicher." }, text: "Niemand weiß, welche Tools erlaubt sind. Also bleibt die KI liegen.", img: "/media/reality/r16-unsicher.webp" },
+    { title: "Datenschutz kommt zu spät", heading: { title: "Datenschutz", accent: "kommt zu spät." }, text: "Kurz vor dem Start prüft jemand die Regeln. Dann steht das Projekt still.", img: "/media/reality/r17-datenschutz.webp" },
+    { title: "Niemand misst den Nutzen", heading: { title: "Niemand misst", accent: "den Nutzen." }, text: "Die KI läuft. Wie viel Zeit und Geld sie spart, weiß niemand.", img: "/media/reality/r17-nutzen.webp" },
   ],
 };
 
@@ -437,18 +441,18 @@ export const IMPACT = {
     { title: "Messbar", text: "Statt unklar" },
   ],
   live: {
-    // 2026-12-10 (client feedback): the −84% is an example scenario, and the label says so.
-    label: "Beispiel-Szenario",
-    title: "KI-Workflow: Lead-Qualifizierung",
-    text: "Automatisierte Beantwortung und direkte Synchronisierung ins CRM.",
-    metricLabel: "Prozess-Durchlaufzeit",
-    metric: "−84%",
+    // 2026-12-26 (the client's mockup): new wording, no label above the title.
+    title: "Automatisierte",
+    accent: "Kundenanfragen",
+    text: "KI beantwortet Anfragen, erkennt potenzielle Kunden und aktualisiert automatisch Ihr CRM.",
+    metricLabel: "Weniger Zeitaufwand für die Bearbeitung von Anfragen.",
+    metric: "84%",
   },
   // Each benefit's id (round 5, DE/EN) picks its photo; the shown words never do.
   benefits: [
     { id: "effizienz", title: "Mehr Effizienz", tag: "Zeit", line: "Routinearbeit läuft von selbst.", text: "Repetitive Routineaufgaben entfallen – Ihr Team gewinnt wertvolle Zeit für Kernaufgaben." },
     { id: "reaktionszeit", title: "Schnellere Reaktionszeit", tag: "Tempo", line: "Antworten in Sekunden statt Stunden.", text: "Kundenanfragen und Leads werden in Sekundenschnelle automatisiert und verlässlich bearbeitet." },
-    { id: "reporting", title: "Klareres Reporting", tag: "Klarheit", line: "Entscheidungen auf Live-Daten.", text: "Zentrale Leistungsdaten und Dashboards ermöglichen fundierte, transparente Unternehmensentscheidungen." },
+    { id: "reporting", title: "Datenbasierte Entscheidungen", tag: "Einblicke", line: "Klare Reports und Echtzeit-Einblicke für bessere Geschäftsergebnisse.", text: "Zentrale Leistungsdaten und Dashboards ermöglichen fundierte, transparente Unternehmensentscheidungen." },
     { id: "skalierbarkeit", title: "Höhere Skalierbarkeit", tag: "Wachstum", line: "Mehr Volumen, gleiches Team.", text: "Automatisierte Workflows wachsen ohne zusätzliche Personalkosten flexibel mit Ihrem Geschäftsvolumen." },
   ],
   goal: {

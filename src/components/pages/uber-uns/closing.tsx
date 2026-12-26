@@ -1,6 +1,5 @@
 import { Container, Heading, PrimaryLink } from "@/components/system/primitives";
 import { getCopy } from "@/i18n/server";
-import { AssuranceCards } from "./assurance";
 import { OnScreen } from "./on-screen";
 
 /*
@@ -47,11 +46,7 @@ export async function UberClosing() {
             </PrimaryLink>
           </span>
         </div>
-
-        <div className="mx-auto mt-16 max-w-[1040px] md:mt-20">
-          <div data-reveal="rule" className="uu-rule-centre hairline" />
-          <AssuranceCards lines={UU_CTA.assurance} />
-        </div>
+        {/* 2026-12-26 (the client): the three reassurance cards under the button came off. */}
       </Container>
     </section>
   );

@@ -12,7 +12,9 @@ export const KW_META = {
 };
 
 export const KW_MEDIA = {
-  hero: "/media/process/training.webp",
+  // 2026-12-26 (the client: another, better-fitting photo of Roman): Roman leading a team discussion (upright, like
+  // the desktop frame, and not shown anywhere else on this page).
+  hero: "/media/photos/roman-meeting.webp",
   onsite: "/media/workshop/vor-ort.webp",
   // Round 9 (2026-11-26): online and custom are Roman's own pictures from his Drive folder (the homepage uses them too).
   online: "/media/workshop/r9-roman-online.webp",
@@ -33,7 +35,7 @@ export const KW_HERO = {
   points: ["Auf Ihre Geschäftsprozesse abgestimmt", "Remote, vor Ort oder hybrid", "Für Teams und Führungskräfte", "Verständlich und direkt anwendbar"],
   cta: "KI-Workshop anfragen",
   tag: { name: "Roman Tränkle", role: "KI-Trainer & Umsetzungspartner", note: "Praxisnahes Training" },
-  alt: "Roman Tränkle im Workshop mit einem Team",
+  alt: "Roman Tränkle leitet eine Workshop-Runde mit einem Team am Besprechungstisch",
 };
 
 export const KW_CHALLENGES = {
@@ -42,10 +44,10 @@ export const KW_CHALLENGES = {
   text: "KI-Tools sind verfügbar, doch häufig fehlt das Wissen, wie sie sicher, produktiv und einheitlich im Unternehmen eingesetzt werden können.",
   // Round 7 (Roman's Loom of 2026-11-24: "one sentence, small one"): each line is his own, shortened by leaving words out.
   items: [
-    { title: "Unsicherheit im Team", text: "Mitarbeiter wissen nicht, welche KI-Tools sie nutzen dürfen.", img: "/media/pages/ki-workshop/r9-problem-team-orig.jpg" },
-    { title: "Tool-Chaos", text: "Anwendungen werden getestet, aber nicht in Prozesse integriert.", img: "/media/pages/ki-workshop/r9-problem-tools-orig.jpg" },
-    { title: "Fehlende Richtlinien", text: "Datenschutz und interne Regeln sind noch nicht definiert.", img: "/media/pages/ki-workshop/r9-problem-regeln-orig.jpg" },
-    { title: "Zu wenig Praxis", text: "Viele Schulungen erklären nur die Theorie.", img: "/media/pages/ki-workshop/r9-problem-praxis-orig.jpg" },
+    { title: "Unsicherheit im Team", text: "Mitarbeiter wissen nicht, welche KI-Tools sie nutzen dürfen.", img: "/media/pages/ki-workshop/r10-problem-team.webp" },
+    { title: "Tool-Chaos", text: "Anwendungen werden getestet, aber nicht in Prozesse integriert.", img: "/media/pages/ki-workshop/r10-problem-tools.webp" },
+    { title: "Fehlende Richtlinien", text: "Datenschutz und interne Regeln sind noch nicht definiert.", img: "/media/pages/ki-workshop/r10-problem-regeln.webp" },
+    { title: "Zu wenig Praxis", text: "Viele Schulungen erklären nur die Theorie.", img: "/media/pages/ki-workshop/r10-problem-praxis.webp" },
   ],
 };
 

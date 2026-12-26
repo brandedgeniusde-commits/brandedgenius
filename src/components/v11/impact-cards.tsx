@@ -25,7 +25,9 @@ import { Wire, type WireName } from "@/components/wire/wire";
 // 2026-12-16 (client: the wireframes looked childish): on the home page each card carries a cinematic photo of its
 // benefit instead (public/media/impact); the /leistungen page passes its own four (public/media/pages/leistungen).
 // 2026-12-19: the four photos supplied for this section, in reverse order of how they were sent.
-const HOME_PHOTOS = ["/media/impact/b1-effizienz-orig.jpg", "/media/impact/b2-reaktion-orig.jpg", "/media/impact/b3-reporting-orig.jpg", "/media/impact/b4-skalierung-orig.jpg"];
+// 2026-12-26: four new photos, again in reverse order (document pipeline, support headset, dashboard, office team),
+// kept at full size.
+const HOME_PHOTOS = ["/media/impact/b1-effizienz-v2.webp", "/media/impact/b2-reaktion-v2.webp", "/media/impact/b3-reporting-v2.jpg", "/media/impact/b4-skalierung-v2.webp"];
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 function useReduced() {
@@ -40,39 +42,23 @@ function useReduced() {
   );
 }
 
-const HIDDEN = { opacity: 0, x: 700, y: 40, z: 320, rotateY: -38, rotateX: 0, filter: "blur(10px)" };
 const SHOWN = { opacity: 1, x: 0, y: 0, z: 0, rotateY: 0, rotateX: 0, filter: "blur(0px)" };
-const fly = (i: number) => ({
-  opacity: [0, 1, 1],
-  x: [700 + i * 60, -40 + i * 10, 0],
-  y: [40, -36, 0],
-  z: [320, -620, 0],
-  rotateY: [-38, 22, 0],
-  rotateX: [0, 12, 0],
-  filter: ["blur(10px)", "blur(0px)", "blur(0px)"],
-});
 
 type Benefit = { id?: string; title: string; tag: string; line: string; text?: string };
 
 /** `photos` swaps the home page's photos (the /leistungen page brings its own); `wires` shows drawings instead; `className` replaces the grid's classes. */
 // `wide` (2026-12-21): the photo keeps its own 16:9 shape instead of the 4:3 frame, so nothing at its sides is cut off.
 export function BenefitCards({ benefits, photos = HOME_PHOTOS, wires, className, wide }: { benefits: readonly Benefit[]; photos?: readonly string[]; wires?: readonly WireName[]; className?: string; wide?: boolean }) {
-  const reduced = useReduced();
-  const grid = useRef<HTMLUListElement>(null);
-  const arrived = useInView(grid, { once: true, amount: 0.2 });
   return (
-    <ul ref={grid} role="list" className={className ?? "col-span-2 grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-12 lg:grid-cols-4 lg:gap-4"}>
+    <ul role="list" className={className ?? "col-span-2 grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-12 lg:grid-cols-4 lg:gap-4"}>
       {benefits.map((benefit, i) => (
         <li key={benefit.id ?? benefit.title} className="[perspective:1600px]">
           <motion.div
             className="h-full [transform-style:preserve-3d]"
+            // 2026-12-26 (the client: "very bad effect when we reach this section"): the fly-in is off; the cards are simply there.
             initial={false}
-            animate={reduced ? SHOWN : arrived ? fly(i) : HIDDEN}
-            transition={
-              reduced || !arrived
-                ? { duration: 0 }
-                : { duration: 1.9, delay: 0.05 + i * 0.16, times: [0, 0.5, 1], ease: ["easeOut", [0.22, 1, 0.36, 1]] }
-            }
+            animate={SHOWN}
+            transition={{ duration: 0 }}
           >
             <Card benefit={benefit} wire={wires?.[i % wires.length]} photo={photos[i % photos.length]} wide={wide} />
           </motion.div>

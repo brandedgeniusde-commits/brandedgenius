@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { KwAcademy } from "@/components/pages/ki-workshop/academy";
 import { KwChallenges } from "@/components/pages/ki-workshop/challenges";
 import { KwDepartments } from "@/components/pages/ki-workshop/departments";
 import { KwFaq } from "@/components/pages/ki-workshop/faq";
@@ -7,7 +6,6 @@ import { KwFormats } from "@/components/pages/ki-workshop/formats";
 import { KwHero } from "@/components/pages/ki-workshop/hero";
 import { KwModules } from "@/components/pages/ki-workshop/modules";
 import { KwResults } from "@/components/pages/ki-workshop/results";
-import { KwSteps } from "@/components/pages/ki-workshop/steps";
 import { KwTrainer } from "@/components/pages/ki-workshop/trainer";
 import { SiteShell } from "@/components/site/site-shell";
 import { getCopy, getLocale } from "@/i18n/server";
@@ -39,9 +37,7 @@ export default function KiWorkshopPage() {
       <KwModules />
       <KwDepartments />
       <KwFormats />
-      <KwSteps />
       <KwTrainer />
-      <KwAcademy />
       <KwFaq />
     </SiteShell>
   );

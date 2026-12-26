@@ -1,7 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { Container, Heading, SecondaryLink } from "@/components/system/primitives";
-import { getCopy, getWords } from "@/i18n/server";
+import { pathFor } from "@/i18n/config";
+import { getCopy, getLocale, getWords } from "@/i18n/server";
 
 /* The footer's own words (round 5, DE/EN); the rest comes from the page's copy. */
 const WORDS = {
@@ -49,6 +50,7 @@ function Column({ title, links, align = "left" }: { title: string; links: { labe
 // the English pages.
 export async function Footer() {
   const { CONTACT, FOOTER, HEADER, LINKS } = (await getCopy()).site;
+  const locale = await getLocale();
   const words = await getWords(WORDS);
   return (
     <footer className="relative isolate overflow-hidden border-t border-white/[0.07] pt-16 pb-8 md:pt-24">
@@ -62,7 +64,8 @@ export async function Footer() {
             <Heading title={FOOTER.title} accent={FOOTER.accent} />
             <p className="t-lead mt-4 max-w-[440px]">{FOOTER.text}</p>
           </div>
-          <SecondaryLink href={LINKS.contact} size="lg" className="shrink-0 self-start md:self-auto">
+          {/* 2026-12-26 (the client): like the header button, it leads to the contact page. */}
+          <SecondaryLink href={pathFor(locale, "kontakt")} size="lg" className="shrink-0 self-start md:self-auto">
             {HEADER.cta}
           </SecondaryLink>
         </div>

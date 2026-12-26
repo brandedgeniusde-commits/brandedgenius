@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { CallbotsSection } from "@/components/pages/leistungen/callbots";
 import { ChatbotsSection } from "@/components/pages/leistungen/chatbots";
-import { ClosingSection } from "@/components/pages/leistungen/closing";
 import { EcosystemSection } from "@/components/pages/leistungen/ecosystem";
 import { HeroSection } from "@/components/pages/leistungen/hero";
 import { PotenzialSection } from "@/components/pages/leistungen/potenzial";
@@ -36,7 +35,6 @@ export default function LeistungenPage() {
       {/* 2026-12-19: the marketing & sales pipeline section (marketing.tsx) was removed at the client's request. */}
       <EcosystemSection />
       <VorgehenSection />
-      <ClosingSection />
     </SiteShell>
   );
 }

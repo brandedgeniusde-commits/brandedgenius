@@ -224,7 +224,8 @@ export function Header() {
 
         <div className="flex items-center gap-2">
           <LanguageSwitch className="hidden sm:flex" />
-          <SecondaryLink href={LINKS.contact} className="hidden h-11 px-5 text-[14px] sm:inline-flex md:h-12 md:px-6 md:text-[15px]">
+          {/* 2026-12-26 (the client): the button leads to the contact page, not the hosted form. */}
+          <SecondaryLink href={href("kontakt")} className="hidden h-11 px-5 text-[14px] sm:inline-flex md:h-12 md:px-6 md:text-[15px]">
             {HEADER.cta}
           </SecondaryLink>
           <SecondaryLink href={LINKS.contact} className="h-11 px-4 text-[14px] sm:hidden">

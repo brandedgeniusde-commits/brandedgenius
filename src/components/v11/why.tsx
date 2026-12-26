@@ -28,17 +28,27 @@ import { WhyTiles, type Reason } from "./why-tiles";
   reason's id (content/site.ts WHY.reasons), never by its words.
 */
 type ReasonMedia =
-  | { kind: "photo"; src: string; position?: string }
+  | { kind: "photo"; src: string; position?: string; sizes?: string; quality?: number }
   | { kind: "clip"; src: string; poster: string }
   | { kind: "icon"; icon: IconName }
   | { kind: "text" };
 const REASON_MEDIA: Record<string, ReasonMedia> = {
   positionierung: { kind: "photo", src: "/media/photos/roman-standing.webp", position: "50% 20%" },
-  erfahrung: { kind: "photo", src: "/media/photos/roman-consult.webp", position: "50% 35%" },
-  "business-use": { kind: "clip", src: "/media/v11/clips/arbeit.mp4", poster: "/media/v11/clips/arbeit-poster.webp" },
-  "aus-einer-hand": { kind: "text" },
+  // 2026-12-26 (the client: the woman at the edge was cut in half): a crop of the same photo with Roman alone.
+  erfahrung: { kind: "photo", src: "/media/photos/roman-consult-solo.webp", position: "50% 30%" },
+  // 2026-12-26 (the client): the blurred clip frame gave way to a sharp photo of the AI phone assistant on a desk. It
+  // spans three columns, so it is served at that width (not the one-column default) and framed on the man and the screen.
+  // Later the same day: upscaled to 4K and served at quality 95 ("don't lower the quality").
+  "business-use": { kind: "photo", src: "/media/photos/ki-telefonassistent.webp", position: "50% 4%", sizes: "(min-width: 1024px) 66vw, 100vw", quality: 95 },
+  // 2026-12-26 (the client: "too much text and no image"): Roman with a team at their laptops, title only.
+  "aus-einer-hand": { kind: "photo", src: "/media/workshop/r9-roman-individuell.webp", position: "74% 30%" },
   pilotprojekte: { kind: "icon", icon: "rocket" },
   workshops: { kind: "photo", src: "/media/photos/roman-meeting.webp", position: "50% 30%" },
+};
+/* The English page shows the same photo with the phone screen in English. */
+const REASON_MEDIA_EN: Record<string, ReasonMedia> = {
+  ...REASON_MEDIA,
+  "business-use": { ...(REASON_MEDIA["business-use"] as Extract<ReasonMedia, { kind: "photo" }>), src: "/media/photos/ki-telefonassistent-en.webp" },
 };
 /* Reading order on phones, and each tile's place in the desktop grid (four columns, two rows). */
 // 2026-12-19 (the client: remove the third card of the first row, "Fast pilot projects", and widen the second to fill
@@ -108,6 +118,7 @@ const VIEW = { once: true, margin: "0px 0px -10% 0px" } as const;
 export function WhySection() {
   const { WHY } = useCopy().site;
   const words = useWords(WORDS);
+  const media = useWords({ de: REASON_MEDIA, en: REASON_MEDIA_EN });
   const reasons = REASON_ORDER.map((id) => WHY.reasons.find((r) => r.id === id)).filter((r): r is Reason => Boolean(r));
 
   return (
@@ -157,7 +168,7 @@ export function WhySection() {
           <p className="t-lead max-w-[640px]">{WHY.text}</p>
         </InView>
 
-        <WhyTiles reasons={reasons} media={REASON_MEDIA} place={REASON_PLACE} />
+        <WhyTiles reasons={reasons} media={media} place={REASON_PLACE} />
       </Container>
     </Section>
   );

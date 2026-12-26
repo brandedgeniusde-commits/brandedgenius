@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
   // 85 for the content photos: the dark scenes band at the default 75. 2026-12-11: the Supabase articles' pictures come
   // from the project's public Storage (src/content/supabase.ts).
   images: {
-    qualities: [75, 85],
+    qualities: [75, 85, 95],
     remotePatterns: process.env.NEXT_PUBLIC_SUPABASE_URL ? [new URL(`${process.env.NEXT_PUBLIC_SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/object/public/blog-images/**`)] : [],
   },
   partialPrefetching: true,

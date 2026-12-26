@@ -23,7 +23,7 @@ export const KW_HERO: Shape<typeof DE.KW_HERO> = {
   points: ["Tailored to your business processes", "Remote, on site or hybrid", "For teams and managers", "Clear and ready to use right away"],
   cta: "Request an AI workshop",
   tag: { name: "Roman Tränkle", role: "AI trainer & implementation partner", note: "Hands-on training" },
-  alt: "Roman Tränkle in a workshop with a team",
+  alt: "Roman Tränkle leading a workshop session with a team at the meeting table",
 };
 
 export const KW_CHALLENGES: Shape<typeof DE.KW_CHALLENGES> = {
@@ -31,11 +31,11 @@ export const KW_CHALLENGES: Shape<typeof DE.KW_CHALLENGES> = {
   accent: "A clear structure is still missing.",
   text: "AI tools are available. What is often missing is the know-how to use them safely, productively and consistently across the company.",
   items: [
-    { title: "Uncertainty in the team", text: "Employees do not know which AI tools they are allowed to use.", img: "/media/pages/ki-workshop/r9-problem-team-orig.jpg" },
+    { title: "Uncertainty in the team", text: "Employees do not know which AI tools they are allowed to use.", img: "/media/pages/ki-workshop/r10-problem-team.webp" },
     // Round 9: "existing" left out (his German has no such word), so the line keeps to two lines like the others.
-    { title: "Tool chaos", text: "Teams test apps without building them into processes.", img: "/media/pages/ki-workshop/r9-problem-tools-orig.jpg" },
-    { title: "Missing guidelines", text: "Data protection and internal rules are not defined yet.", img: "/media/pages/ki-workshop/r9-problem-regeln-orig.jpg" },
-    { title: "Too little practice", text: "Many training courses only explain the theory.", img: "/media/pages/ki-workshop/r9-problem-praxis-orig.jpg" },
+    { title: "Tool chaos", text: "Teams test apps without building them into processes.", img: "/media/pages/ki-workshop/r10-problem-tools.webp" },
+    { title: "Missing guidelines", text: "Data protection and internal rules are not defined yet.", img: "/media/pages/ki-workshop/r10-problem-regeln.webp" },
+    { title: "Too little practice", text: "Many training courses only explain the theory.", img: "/media/pages/ki-workshop/r10-problem-praxis.webp" },
   ],
 };
 

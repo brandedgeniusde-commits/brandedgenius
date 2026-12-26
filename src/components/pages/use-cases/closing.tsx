@@ -20,61 +20,75 @@ import { useLive } from "./use-live";
 */
 
 type Spot = { x: number; y: number };
-/** `labels`: the topic names under the circles (wide drawing only; on phones the arc carries the icons alone). */
-type Drawing = { w: number; h: number; size: number; labels: boolean; point: Spot; spots: Spot[] };
+/**
+  `spots`: where each topic's first line sits (its baseline); `title`/`sub`: the two lines' font sizes; `lead`: the
+  gap between them; `rule`: the short underline's width. `node`: the radius of the meeting point's inner circle.
+*/
+type Drawing = { w: number; h: number; title: number; sub: number; lead: number; rule: number; node: number; point: Spot; spots: Spot[] };
 
 /*
-  2026-12-19 (the client's reference): the arc now carries seven topics, each an icon in a glass circle with its name
-  under it, instead of the projects' cover marks. The lines leave from under the names and meet in the point.
+  2026-12-26 (the client's reference): the glass icons came off. Each topic is now its name alone, a bold first line
+  and a lighter second one over a short rule, on the same arc; the lines leave from under the rule and meet in a
+  diamond inside a ringed point.
 */
 const WIDE: Drawing = {
   w: 1200,
-  h: 470,
-  size: 130,
-  labels: true,
-  point: { x: 600, y: 448 },
+  h: 430,
+  title: 19,
+  sub: 17,
+  lead: 25,
+  rule: 44,
+  node: 17,
+  point: { x: 600, y: 392 },
   spots: [
-    { x: 130, y: 205 },
-    { x: 290, y: 150 },
-    { x: 445, y: 112 },
-    { x: 600, y: 96 },
-    { x: 755, y: 112 },
-    { x: 910, y: 150 },
-    { x: 1070, y: 205 },
+    { x: 105, y: 196 },
+    { x: 275, y: 138 },
+    { x: 437, y: 84 },
+    { x: 600, y: 56 },
+    { x: 763, y: 84 },
+    { x: 925, y: 138 },
+    { x: 1095, y: 196 },
   ],
 };
 
+/* Phones: the same seven names, staggered on two rows so neighbours never touch. */
 const NARROW: Drawing = {
-  w: 360,
-  h: 300,
-  size: 50,
-  labels: false,
-  point: { x: 180, y: 282 },
+  w: 400,
+  h: 340,
+  title: 13,
+  sub: 12,
+  lead: 16,
+  rule: 24,
+  node: 11,
+  point: { x: 200, y: 312 },
   spots: [
-    { x: 26, y: 132 },
-    { x: 78, y: 90 },
-    { x: 129, y: 63 },
-    { x: 180, y: 52 },
-    { x: 231, y: 63 },
-    { x: 282, y: 90 },
-    { x: 334, y: 132 },
+    { x: 48, y: 118 },
+    { x: 99, y: 44 },
+    { x: 149, y: 118 },
+    { x: 200, y: 44 },
+    { x: 251, y: 118 },
+    { x: 301, y: 44 },
+    { x: 352, y: 118 },
   ],
 };
 
-/** The seven isometric glass illustrations cut from the client's mockup of 2026-12-21 (soft-edged, on the page's navy). */
-const TOPIC_ICONS = [1, 2, 3, 4, 5, 6, 7].map((n) => `/media/icons3d/uc-topic-${n}-cut.webp`);
-const LABEL_SIZE = 16;
-const LABEL_LEAD = 20;
+/** The rule sits this far under the second line's baseline; the line starts this far under the rule. */
+const RULE_GAP = 0.75;
+const LINE_GAP = 0.7;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const r1 = (v: number) => Math.round(v * 10) / 10;
 /** Outer lines start first (they are longer), the middle one last; all are drawn by 0.86. */
 const drawn = (p: number, i: number) => clamp01((p - (3 - Math.abs(i - 3)) * 0.05) / 0.71);
 
-function lineFor(d: Drawing, s: Spot, lines: number) {
-  const start = d.labels ? s.y + d.size / 2 + 14 + lines * LABEL_LEAD + 10 : s.y + d.size * 0.62;
+function ruleY(d: Drawing, s: Spot) {
+  return s.y + d.lead + d.sub * RULE_GAP;
+}
+
+function lineFor(d: Drawing, s: Spot) {
+  const start = ruleY(d, s) + d.sub * LINE_GAP;
   const bend = d.point.x + (s.x - d.point.x) * 0.12;
-  return `M${s.x} ${r1(start)} C${s.x} ${r1(start + d.h * 0.34)} ${r1(bend)} ${r1(d.point.y - d.h * 0.24)} ${d.point.x} ${d.point.y}`;
+  return `M${s.x} ${r1(start)} C${s.x} ${r1(start + d.h * 0.3)} ${r1(bend)} ${r1(d.point.y - d.h * 0.22)} ${d.point.x} ${d.point.y}`;
 }
 
 export function ClosingSection() {
@@ -139,26 +153,28 @@ export function ClosingSection() {
 function Converge({ drawing, topics, p, className }: { drawing: Drawing; topics: readonly (readonly string[])[]; p: MotionValue<number>; className?: string }) {
   const glow = useTransform(() => clamp01((p.get() - 0.78) / 0.2));
   const haloScale = useTransform(() => 0.4 + 0.6 * glow.get());
-  const core = useTransform(() => 0.25 + 0.75 * glow.get());
-  const { point } = drawing;
+  const core = useTransform(() => 0.35 + 0.65 * glow.get());
+  const { point, node } = drawing;
+  const k = node * 0.46;
   return (
     <svg viewBox={`0 0 ${drawing.w} ${drawing.h}`} aria-hidden focusable="false" className={`uc-converge-svg ${className ?? ""}`}>
       <defs>
         <radialGradient id={`uc-point-${drawing.w}`}>
-          <stop offset="0" stopColor="#69bff8" stopOpacity="0.55" />
+          <stop offset="0" stopColor="#69bff8" stopOpacity="0.5" />
           <stop offset="1" stopColor="#69bff8" stopOpacity="0" />
         </radialGradient>
       </defs>
       {drawing.spots.map((spot, i) => (
-        <Strand key={i} index={i} d={lineFor(drawing, spot, topics[i]?.length ?? 1)} p={p} />
+        <Strand key={i} index={i} d={lineFor(drawing, spot)} p={p} />
       ))}
       {drawing.spots.map((spot, i) => (
-        <Topic key={i} icon={TOPIC_ICONS[i]} lines={drawing.labels ? (topics[i] ?? []) : []} spot={spot} size={drawing.size} index={i} p={p} />
+        <Topic key={i} lines={topics[i] ?? []} spot={spot} drawing={drawing} index={i} p={p} />
       ))}
-      <motion.circle cx={point.x} cy={point.y} r={drawing.size * 0.75} fill={`url(#uc-point-${drawing.w})`} style={{ opacity: glow, scale: haloScale }} className="uc-converge-halo" />
-      <circle cx={point.x} cy={point.y} r={drawing.size * 0.2} fill="none" stroke="#69bff8" strokeWidth="1.5" className="uc-converge-ring" />
-      <circle cx={point.x} cy={point.y} r={drawing.size * 0.2} fill="none" stroke="#dcecff" strokeWidth="1" className="uc-converge-ring uc-converge-ring-2" />
-      <motion.circle cx={point.x} cy={point.y} r={drawing.size * 0.1} fill="#f4f9ff" style={{ opacity: core }} />
+      <motion.ellipse cx={point.x} cy={point.y} rx={node * 5.2} ry={node * 3} fill={`url(#uc-point-${drawing.w})`} style={{ opacity: glow, scale: haloScale }} className="uc-converge-halo" />
+      <circle cx={point.x} cy={point.y} r={node * 1.55} fill="none" stroke="#69bff8" strokeOpacity="0.3" strokeWidth="1" />
+      <circle cx={point.x} cy={point.y} r={node * 1.55} fill="none" stroke="#69bff8" strokeWidth="1.5" className="uc-converge-ring" />
+      <circle cx={point.x} cy={point.y} r={node} fill="#0b1f45" stroke="#69bff8" strokeOpacity="0.7" strokeWidth="1.25" />
+      <motion.path d={`M${point.x} ${r1(point.y - k)} L${r1(point.x + k)} ${point.y} L${point.x} ${r1(point.y + k)} L${r1(point.x - k)} ${point.y} Z`} fill="#e3f1ff" style={{ opacity: core }} />
     </svg>
   );
 }
@@ -174,20 +190,22 @@ function Strand({ index, d, p }: { index: number; d: string; p: MotionValue<numb
   );
 }
 
-/** A topic: its glass icon tile, its name (one or two lines) under it. */
-function Topic({ icon, lines, spot, size, index, p }: { icon: string; lines: readonly string[]; spot: Spot; size: number; index: number; p: MotionValue<number> }) {
+/** A topic: its bold first line, its lighter second line and a short rule under them. */
+function Topic({ lines, spot, drawing, index, p }: { lines: readonly string[]; spot: Spot; drawing: Drawing; index: number; p: MotionValue<number> }) {
   const opacity = useTransform(() => clamp01(p.get() * 5 - (3 - Math.abs(index - 3)) * 0.35));
-  const r = size / 2;
+  const [first, second] = lines;
+  const rule = ruleY(drawing, spot);
   return (
     <motion.g style={{ opacity }}>
-      <g transform={`translate(${spot.x} ${spot.y})`}>
-        <image href={icon} x={-r} y={-r} width={size} height={size} preserveAspectRatio="xMidYMid meet" aria-hidden />
-        {lines.map((line, i) => (
-          <text key={line} y={r + 14 + LABEL_SIZE * 0.8 + i * LABEL_LEAD} textAnchor="middle" fontSize={LABEL_SIZE} fontWeight={500} fill="#f1f1ee" fillOpacity="0.92">
-            {line}
-          </text>
-        ))}
-      </g>
+      <text x={spot.x} y={spot.y} textAnchor="middle" fontSize={drawing.title} fontWeight={600} fill="#ffffff">
+        {first}
+      </text>
+      {second ? (
+        <text x={spot.x} y={spot.y + drawing.lead} textAnchor="middle" fontSize={drawing.sub} fontWeight={400} fill="#c9d8ee" fillOpacity="0.85">
+          {second}
+        </text>
+      ) : null}
+      <line x1={spot.x - drawing.rule / 2} x2={spot.x + drawing.rule / 2} y1={rule} y2={rule} stroke="#9fc4ea" strokeOpacity="0.45" strokeWidth="1.25" />
     </motion.g>
   );
 }

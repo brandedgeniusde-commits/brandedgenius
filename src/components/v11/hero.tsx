@@ -129,7 +129,7 @@ export function HeroIntoProblem() {
               <source src={MEDIA.heroVideoPhone} type="video/mp4" media="(max-width: 767px)" />
               <source src={MEDIA.heroVideo} type="video/mp4" />
             </video>
-            <Image src="/media/hero-final.webp" alt="" fill sizes="100vw" className="hidden object-cover object-[50%_28%] motion-reduce:block lg:object-[50%_0%]" />
+            <Image src={MEDIA.heroPoster} alt="" fill sizes="100vw" className="hidden object-cover object-[50%_28%] motion-reduce:block lg:object-[50%_0%]" />
           </motion.div>
           {/* Desktop: a navy ground rises at the foot of the film so the headline reads. */}
           <div
@@ -138,9 +138,9 @@ export function HeroIntoProblem() {
           />
 
           {/* The headline, centred at the foot of the screen; on phones clear of the version pill below it. */}
-          <div className="relative z-10 mx-auto flex w-full max-w-[1280px] shrink-0 flex-col px-5 pt-2 pb-16 md:px-8 lg:h-full lg:justify-end lg:pt-0 lg:pb-14">
+          <div className="relative z-10 mx-auto flex w-full max-w-[1280px] shrink-0 flex-col px-5 pt-2 pb-16 md:px-8 lg:h-full lg:justify-end lg:pt-0 lg:pb-4">
             {/* "KI-Automatisierung," is 7.8em wide; the display scale keeps it on one line down to a 360px phone. */}
-            <h1 className="t-display text-center">
+            <h1 className="t-display text-center lg:text-[clamp(2.25rem,6.4vh,4.5rem)]">
               <span className="-mb-[0.12em] block overflow-hidden pb-[0.12em]">
                 <motion.span className="block whitespace-nowrap" {...line(0.25)}>
                   {HERO.title}
@@ -156,7 +156,7 @@ export function HeroIntoProblem() {
         </section>
 
         {/* The second section: the top of v1's Problem section, in the page's normal flow. */}
-        <section ref={panel} id="problem" aria-label="Problem" className="relative">
+        <section ref={panel} id="problem" aria-label="Problem" className="v11-plain-ground relative">
           <ProblemTop active={arrived || reduced} />
         </section>
     </>

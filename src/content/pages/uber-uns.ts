@@ -65,7 +65,7 @@ export const UU_EXPERTISE = {
       title: "KI-Strategie und Beratung",
       tag: "Klarheit & ROI-Fokus",
       text: "Wir analysieren Ihr Unternehmen, identifizieren sinnvolle Einsatzmöglichkeiten für KI und entwickeln einen klaren Umsetzungsplan.",
-      img: "/media/pages/uber-uns/r8-strategie-orig.jpg",
+      img: "/media/pages/uber-uns/r8-strategie-de.webp", // 2026-12-26: the same photo with the whiteboard in German
     },
     {
       title: "KI-Agenten und Automatisierung",
@@ -77,7 +77,7 @@ export const UU_EXPERTISE = {
       title: "Marketing und Leadgenerierung",
       tag: "Mehr qualifizierte Anfragen",
       text: "Wir entwickeln datenbasierte Kampagnen und digitale Strategien, mit denen Unternehmen ihre Zielgruppen erreichen und qualifizierte Anfragen gewinnen.",
-      img: "/media/pages/uber-uns/r8-marketing-orig.jpg",
+      img: "/media/pages/uber-uns/r8-marketing-de.webp", // 2026-12-26: the same photo with the screen in German
     },
     {
       title: "CRM- und Vertriebsautomatisierung",
