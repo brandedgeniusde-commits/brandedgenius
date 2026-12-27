@@ -40,6 +40,24 @@ export const UU_MISSION = {
   ],
 };
 
+/*
+  2026-12-28 (the client): the team, in place of the mission's three goals. Six people from different parts of the
+  company, each a card with a portrait, name and role (AI-generated portraits, team-*.webp).
+*/
+export const UU_TEAM = {
+  title: "Das Team hinter",
+  accent: "Ihren KI-Lösungen.",
+  lead: "Design, Entwicklung, Daten und Projektleitung: Unsere Spezialistinnen und Spezialisten bringen KI gemeinsam in Ihr Unternehmen.",
+  members: [
+    { name: "Lena Hoffmann", role: "UI/UX Designerin", img: "/media/pages/uber-uns/team-lena.webp" },
+    { name: "Jonas Becker", role: "KI-Entwickler", img: "/media/pages/uber-uns/team-jonas.webp" },
+    { name: "Sarah Klein", role: "Automation Engineer", img: "/media/pages/uber-uns/team-sarah.webp" },
+    { name: "Felix Schneider", role: "Data Scientist", img: "/media/pages/uber-uns/team-felix.webp" },
+    { name: "Julia Wagner", role: "Projektmanagerin", img: "/media/pages/uber-uns/team-julia.webp" },
+    { name: "Markus Richter", role: "Full-Stack-Entwickler", img: "/media/pages/uber-uns/team-markus.webp" },
+  ],
+};
+
 export const UU_FOUNDER = {
   name: "Roman Tränkle –",
   role: "Gründer von Branded Genius",

@@ -53,7 +53,7 @@ export async function Footer() {
   const locale = await getLocale();
   const words = await getWords(WORDS);
   return (
-    <footer className="relative isolate overflow-hidden border-t border-white/[0.07] pt-16 pb-8 md:pt-24">
+    <footer className="relative isolate overflow-hidden pt-16 pb-8 md:pt-24">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[520px] bg-[radial-gradient(60%_100%_at_50%_100%,rgb(105_191_248/0.16),rgb(0_75_160/0.1)_45%,transparent_75%)]"

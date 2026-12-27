@@ -81,7 +81,7 @@ export function HeroIntoProblem() {
         <section
           ref={hero}
           id="top"
-          className="v11-hero-ground relative z-[2] flex flex-col overflow-hidden md:h-svh bg-[linear-gradient(160deg,#082250_0%,#05112c_100%)] lg:bg-[#080d1b] lg:bg-none"
+          className="v11-hero-ground relative z-[2] flex flex-col overflow-hidden md:portrait:h-svh lg:h-svh bg-[linear-gradient(160deg,#082250_0%,#05112c_100%)] lg:bg-[#08111a] lg:bg-none"
         >
           {/*
             Phones (below 768px, 2026-12-27): the 16:9 film shows in a 4:3 frame, so both robots, heads and hands, stay in
@@ -96,7 +96,7 @@ export function HeroIntoProblem() {
             initial={{ scale: 1.04 }}
             animate={{ scale: 1 }}
             transition={{ duration: 1.6, delay: 0.1, ease: EASE }}
-            className="v11-film-phone relative z-[2] mt-[72px] aspect-[4/3] w-full md:aspect-auto md:min-h-[96px] md:flex-1 lg:absolute lg:inset-x-0 lg:top-[72px] lg:bottom-0 lg:mt-0 lg:min-h-0 lg:[mask-image:linear-gradient(to_bottom,transparent_0,#000_28px)]"
+            className="v11-film-phone relative z-[2] mt-[72px] aspect-[4/3] w-full md:landscape:aspect-video md:portrait:aspect-auto md:portrait:min-h-[96px] md:portrait:flex-1 lg:absolute lg:aspect-auto lg:inset-x-0 lg:top-[72px] lg:bottom-0 lg:mt-0 lg:min-h-0"
           >
             {/*
               The film's first frame, loaded with priority and painted with the page (the page's largest paint).

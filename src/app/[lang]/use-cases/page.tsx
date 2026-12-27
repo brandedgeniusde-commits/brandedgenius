@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { BenefitsSection } from "@/components/pages/use-cases/benefits";
 import { ClosingSection } from "@/components/pages/use-cases/closing";
 import { UseCasesHero } from "@/components/pages/use-cases/hero";
 import { ProjectsSection } from "@/components/pages/use-cases/projects";
@@ -33,7 +32,6 @@ export default function UseCasesPage() {
     <SiteShell>
       <UseCasesHero />
       <ProjectsSection />
-      <BenefitsSection />
       <ClosingSection />
     </SiteShell>
   );

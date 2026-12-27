@@ -478,10 +478,11 @@ export const WORKSHOP = {
   // audience; it also ends the English slide of the earlier photo) and Card 4 (him coaching a small team). Vor-Ort
   // keeps his real photo, which already shows that format and which he called fine on 2026-11-18.
   formats: [
-    { title: "Vor-Ort Workshops", text: "Interaktive Hands-on-Workshops direkt in Ihrem Unternehmen vor Ort.", img: "/media/workshop/vor-ort.webp" },
     { title: "Online Seminare", text: "Kompakte Live-Online-Trainings mit praxisnahen Übungen und individuellem Austausch.", img: "/media/workshop/r9-roman-online.webp" },
-    { title: "Leadership Workshops", text: "Strategische Entscheidungskompetenz und Zukunftssicherheit für Führungskräfte und Vorstände.", img: "/media/workshop/r9-roman-leadership.webp" },
-    { title: "Individuelle Trainings", text: "Maßgeschneiderte Schulungsinhalte für spezifische Fachabteilungen und konkrete Anwendungsfälle.", img: "/media/workshop/r9-roman-individuell.webp" },
+    // 2026-12-28 (the client: only online seminars): the on-site card became the online team training.
+    { title: "Online-Teamtrainings", text: "Geschlossene Live-Online-Seminare exklusiv für Ihr Team, mit Beispielen aus Ihrem Unternehmen.", img: "/media/workshop/online-team.webp" },
+    { title: "Leadership Workshops", text: "Live online: strategische Entscheidungskompetenz und Zukunftssicherheit für Führungskräfte und Vorstände.", img: "/media/workshop/r9-roman-leadership.webp" },
+    { title: "Individuelle Trainings", text: "Maßgeschneiderte Online-Schulungen für spezifische Fachabteilungen und konkrete Anwendungsfälle.", img: "/media/workshop/online-custom.webp" },
   ],
   topicsLabel: "Themenbeispiele",
   topics: [

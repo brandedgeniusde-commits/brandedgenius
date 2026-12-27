@@ -41,6 +41,20 @@ export const UU_MISSION: Shape<typeof DE.UU_MISSION> = {
   ],
 };
 
+export const UU_TEAM: Shape<typeof DE.UU_TEAM> = {
+  title: "The team behind",
+  accent: "your AI solutions.",
+  lead: "Design, development, data and project management: our specialists work together to bring AI into your business.",
+  members: [
+    { name: "Lena Hoffmann", role: "UI/UX Designer", img: "/media/pages/uber-uns/team-lena.webp" },
+    { name: "Jonas Becker", role: "AI Engineer", img: "/media/pages/uber-uns/team-jonas.webp" },
+    { name: "Sarah Klein", role: "Automation Engineer", img: "/media/pages/uber-uns/team-sarah.webp" },
+    { name: "Felix Schneider", role: "Data Scientist", img: "/media/pages/uber-uns/team-felix.webp" },
+    { name: "Julia Wagner", role: "Project Manager", img: "/media/pages/uber-uns/team-julia.webp" },
+    { name: "Markus Richter", role: "Full-Stack Developer", img: "/media/pages/uber-uns/team-markus.webp" },
+  ],
+};
+
 export const UU_FOUNDER: Shape<typeof DE.UU_FOUNDER> = {
   name: "Roman Tränkle,",
   role: "founder of Branded Genius",

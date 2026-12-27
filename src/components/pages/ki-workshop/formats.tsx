@@ -1,208 +1,53 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Container, Heading, Section } from "@/components/system/primitives";
-import type { FormatKey } from "@/content/pages/ki-workshop";
 import { useCopy } from "@/i18n/client";
-import { TiltFrame, useOnScreen, useTilt } from "./fx";
+import { TiltFrame, useOnScreen } from "./fx";
 
 /*
-  Formate: his four formats as a Venn diagram. Two large circles, "Vor-Ort-Workshop" and "Online-Seminar"; where they
-  overlap, "Hybrid-Workshop"; around both, an outer ring, "Individuelles Training". Fine sky lines with soft fills; the
-  lines draw when the diagram comes into view. Every region is selectable (hover, focus, tap, arrow keys): it lights
-  (its own fill and a brighter edge drawn around exactly that region) and the panel shows the format's photo, his
-  label and his description. Vor-Ort-Workshop is selected at first. His four notes stand as a quiet line under it.
-
-  The regions are computed from the two circles (their crossing points and arcs), so each one is a real shape you can
-  hit; the outer ring is the ellipse with both circles cut out. Two geometries: wide from 640px, tall below it (the
-  circles stacked, so every name still fits inside its region on a phone). The names are HTML buttons laid over the
-  drawing (a tab list), so they stay sharp and reachable by keyboard; the drawing itself is decorative.
-
-  The photos: Roman on site in a seminar room, an online seminar, a hybrid session and a tailored session with a small
-  team. Round 6 (Roman, 2026-11-24, of the two generated pictures of him: "this is not me ... remove that"): online
-  and tailored showed the format without him (GPT Image 2.5) until his own photos came; round 9 (2026-11-26) puts in
-  his own pictures from his Drive (KW_MEDIA).
-  Round 8: both made again at 2K through higgscheap; the online slide now names each step of its workflow.
-  Round 9 (the developer, 2026-11-26: "looks very blurry and doesnt makes sense"): hybrid was the on-site and the
-  online photo cut in half side by side, each half loaded at 245px and stretched to about 400px to fill its tall
-  frame. It is now one picture made for it (GPT Image 2.5 Sunburst, 2K): the group at the table, the remote
-  participants and a workflow slide on the wall display, and no trainer in the frame, because every other format
-  shows Roman as the trainer (r9-hybrid-group.webp; a new name, so no image cache serves the earlier version).
-  Round 5 (DE/EN): copy by language; the regions and photos key on the format's key, never its name.
+  Formate (2026-12-28, the client: "we provide only online seminars, not on site or hybrid"): the Venn diagram of
+  on site, online, hybrid and custom is gone. Three online formats now: Live-Online-Seminar, Online-Teamtraining and
+  Individuelles Online-Training. On the left the heading, a line on how they run and the three formats as a tab list
+  (glass rows, a number, the name and its label); on the right the chosen format's photo with its description. Every
+  row is selectable (hover, focus, tap, arrow keys); while on screen and until someone chooses, they take turns by
+  themselves. The photos: Roman's own picture for the live seminar, and two made for the team and custom trainings.
 */
 
-type Format = { key: FormatKey; title: string; label: string; text: string; alt: string };
+type Format = { key: string; title: string; label: string; text: string; alt: string };
 const HOVER_INTENT_MS = 90;
-const AUTO_MS = 4200;
-
-type Point = { x: number; y: number };
-type Venn = {
-  w: number;
-  h: number;
-  ell: { cx: number; cy: number; rx: number; ry: number };
-  a: Point;
-  b: Point;
-  r: number;
-  at: Record<FormatKey, Point>;
-};
-
-const WIDE: Venn = {
-  w: 720,
-  h: 500,
-  ell: { cx: 360, cy: 262, rx: 350, ry: 230 },
-  a: { x: 265, y: 276 },
-  b: { x: 455, y: 276 },
-  r: 180,
-  at: { onsite: { x: 180, y: 276 }, online: { x: 540, y: 276 }, hybrid: { x: 360, y: 276 }, custom: { x: 360, y: 76 } },
-};
-
-const TALL: Venn = {
-  w: 340,
-  h: 500,
-  ell: { cx: 170, cy: 252, rx: 168, ry: 246 },
-  a: { x: 170, y: 196 },
-  b: { x: 170, y: 324 },
-  r: 110,
-  at: { onsite: { x: 170, y: 150 }, online: { x: 170, y: 370 }, hybrid: { x: 170, y: 260 }, custom: { x: 170, y: 46 } },
-};
-
-const f = (v: number) => Math.round(v * 100) / 100;
-
-/**
- * The four regions of two equal circles A and B inside an ellipse. P1 and P2 are where the circles cross; each region
- * is bounded by arcs between them (the far side of one circle, the near side of the other). The outer region is the
- * ellipse with the union of both circles cut out (even-odd fill).
- */
-function regionPaths({ a, b, r, ell }: Venn): Record<FormatKey, string> {
-  const d = Math.hypot(b.x - a.x, b.y - a.y);
-  const ux = (b.x - a.x) / d;
-  const uy = (b.y - a.y) / d;
-  const h = Math.sqrt(r * r - (d / 2) ** 2);
-  const mx = (a.x + b.x) / 2;
-  const my = (a.y + b.y) / 2;
-  const p1 = `${f(mx - uy * h)} ${f(my + ux * h)}`;
-  const p2 = `${f(mx + uy * h)} ${f(my - ux * h)}`;
-  const arc = (large: number, sweep: number, to: string) => `A ${r} ${r} 0 ${large} ${sweep} ${to}`;
-  const union = `M ${p1} ${arc(1, 1, p2)} ${arc(1, 1, p1)} Z`;
-  const { cx, cy, rx, ry } = ell;
-  const ellipse = `M ${cx - rx} ${cy} A ${rx} ${ry} 0 1 0 ${cx + rx} ${cy} A ${rx} ${ry} 0 1 0 ${cx - rx} ${cy} Z`;
-  return {
-    onsite: `M ${p1} ${arc(1, 1, p2)} ${arc(0, 0, p1)} Z`,
-    online: `M ${p1} ${arc(1, 0, p2)} ${arc(0, 1, p1)} Z`,
-    hybrid: `M ${p1} ${arc(0, 0, p2)} ${arc(0, 0, p1)} Z`,
-    custom: `${ellipse} ${union}`,
-  };
-}
-
-const WIDE_PATHS = regionPaths(WIDE);
-const TALL_PATHS = regionPaths(TALL);
-// Painted from the back: the outer ring first, the overlap last.
-const ORDER: FormatKey[] = ["custom", "onsite", "online", "hybrid"];
-const pct = (v: number, of: number) => `${f((v / of) * 100)}%`;
-
-function Diagram({
-  geo,
-  paths,
-  on,
-  onPick,
-  onHover,
-  className,
-}: {
-  geo: Venn;
-  paths: Record<FormatKey, string>;
-  on: FormatKey;
-  onPick: (key: FormatKey) => void;
-  onHover: (key: FormatKey, pointerType: string) => void;
-  className: string;
-}) {
-  const { a, b, r, ell } = geo;
-  return (
-    <svg aria-hidden viewBox={`0 0 ${geo.w} ${geo.h}`} className={className}>
-      {ORDER.map((key) => (
-        <path
-          key={key}
-          d={paths[key]}
-          fillRule="evenodd"
-          className="kw-venn-region"
-          data-on={key === on ? "" : undefined}
-          onClick={() => onPick(key)}
-          onPointerEnter={(event) => onHover(key, event.pointerType)}
-        />
-      ))}
-      <ellipse cx={ell.cx} cy={ell.cy} rx={ell.rx} ry={ell.ry} pathLength={1} className="kw-venn-ring kw-venn-ring-outer" style={{ "--d": "0ms" } as CSSProperties} />
-      <circle cx={a.x} cy={a.y} r={r} pathLength={1} className="kw-venn-ring" style={{ "--d": "220ms" } as CSSProperties} />
-      <circle cx={b.x} cy={b.y} r={r} pathLength={1} className="kw-venn-ring" style={{ "--d": "380ms" } as CSSProperties} />
-      <path key={on} d={paths[on]} fillRule="evenodd" pathLength={1} className="kw-venn-edge" />
-      {/* 2026-12-14: the chosen region breathes, and a dashed orbit with a light circles each of the two circles. */}
-      <path key={`p-${on}`} d={paths[on]} fillRule="evenodd" className="kw-venn-pulse" />
-      {[a, b].map((c, i) => (
-        <g key={i} className="kw-venn-orbit" data-rev={i ? "" : undefined} style={{ transformOrigin: `${c.x}px ${c.y}px` } as CSSProperties}>
-          <circle cx={c.x} cy={c.y} r={r + 12} className="kw-venn-orbit-ring" />
-          <circle cx={c.x} cy={c.y - r - 12} r={3.5} className="kw-venn-orbit-dot" />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-/** The photo for a format: one picture each. */
-function FormatPhoto({ item }: { item: Format }) {
-  const { KW_MEDIA } = useCopy().kiWorkshop;
-  const sizes = "(min-width: 1280px) 490px, (min-width: 1024px) 38vw, calc(100vw - 40px)";
-  const src = KW_MEDIA[item.key];
-  return <Image src={src} alt={item.alt} fill quality={85} sizes={sizes} className="object-cover object-[50%_38%]" />;
-}
+const AUTO_MS = 4800;
 
 export function KwFormats() {
-  const { KW_FORMATS } = useCopy().kiWorkshop;
+  const { KW_FORMATS, KW_MEDIA } = useCopy().kiWorkshop;
   const ITEMS: Format[] = KW_FORMATS.items;
-  const box = useRef<HTMLDivElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const hover = useRef<number | undefined>(undefined);
   const [active, setActive] = useState(0);
-  const [drawn, setDrawn] = useState(false);
   const baseId = useId();
-  // 2026-12-14: while on screen and until someone chooses, the formats take turns by themselves.
   const [scope, seen] = useOnScreen<HTMLDivElement>();
   const [touched, setTouched] = useState(false);
-  const tilt = useTilt<HTMLDivElement>(7);
 
   useEffect(() => {
-    if (!seen || touched || !drawn) return undefined;
+    if (!seen || touched) return undefined;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
     const id = window.setInterval(() => setActive((i) => (i + 1) % ITEMS.length), AUTO_MS);
     return () => window.clearInterval(id);
-  }, [seen, touched, drawn, ITEMS.length]);
-
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return undefined;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        io.disconnect();
-        setDrawn(true);
-      },
-      { threshold: 0.3 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+  }, [seen, touched, ITEMS.length]);
 
   useEffect(() => () => window.clearTimeout(hover.current), []);
 
-  const indexOf = (key: FormatKey) => ITEMS.findIndex((item) => item.key === key);
   const select = (index: number) => {
     window.clearTimeout(hover.current);
     setTouched(true);
     setActive(index);
   };
-  const hoverSelect = (key: FormatKey, pointerType: string) => {
+  const hoverSelect = (index: number, pointerType: string) => {
     if (pointerType !== "mouse") return;
     window.clearTimeout(hover.current);
     setTouched(true);
-    hover.current = window.setTimeout(() => setActive(indexOf(key)), HOVER_INTENT_MS);
+    hover.current = window.setTimeout(() => setActive(index), HOVER_INTENT_MS);
   };
   const onKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const last = ITEMS.length - 1;
@@ -215,83 +60,51 @@ export function KwFormats() {
     tabs.current[target]?.focus();
   };
 
-  const on = ITEMS[active].key;
-
   return (
     <Section id="formate">
       <Container>
-        <div ref={scope} data-live={seen ? "" : undefined} className="grid gap-y-10 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-12">
-          <div className="lg:col-span-5 lg:row-start-1">
+        <div ref={scope} data-live={seen ? "" : undefined} className="grid items-center gap-y-10 lg:grid-cols-12 lg:gap-x-12">
+          <div className="lg:col-span-5">
             <Heading title={KW_FORMATS.title} accent={KW_FORMATS.accent} className="kw-break" />
-          </div>
+            <p className="t-lead mt-5 max-w-[460px]">{KW_FORMATS.text}</p>
 
-          <div className="relative lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:self-center">
-            <div aria-hidden className="kw-glow absolute inset-[6%] -z-10" />
-            <svg aria-hidden width="0" height="0" className="absolute">
-              <defs>
-                <radialGradient id="kw-venn-fill" cx="50%" cy="45%" r="70%">
-                  <stop offset="0" stopColor="#69bff8" stopOpacity="0.34" />
-                  <stop offset="1" stopColor="#1a6fe0" stopOpacity="0.12" />
-                </radialGradient>
-              </defs>
-            </svg>
-            <div aria-hidden className="kw-aurora kw-aurora-venn -z-10" />
-            <div {...tilt} className="kw-tilt-plain">
-            <div ref={box} data-drawn={drawn ? "" : undefined} className="kw-venn kw-venn-box">
-              <Diagram geo={TALL} paths={TALL_PATHS} on={on} onPick={(key) => select(indexOf(key))} onHover={hoverSelect} className="absolute inset-0 size-full sm:hidden" />
-              <Diagram
-                geo={WIDE}
-                paths={WIDE_PATHS}
-                on={on}
-                onPick={(key) => select(indexOf(key))}
-                onHover={hoverSelect}
-                className="absolute inset-0 hidden size-full sm:block"
-              />
-              <div role="tablist" aria-label={`${KW_FORMATS.title} ${KW_FORMATS.accent}`}>
-                {ITEMS.map((item, i) => {
-                  const tall = TALL.at[item.key];
-                  const wide = WIDE.at[item.key];
-                  const selected = i === active;
-                  return (
-                    <button
-                      key={item.key}
-                      ref={(el) => {
-                        tabs.current[i] = el;
-                      }}
-                      type="button"
-                      role="tab"
-                      id={`${baseId}-tab-${i}`}
-                      aria-selected={selected}
-                      aria-controls={`${baseId}-panel-${i}`}
-                      tabIndex={selected ? 0 : -1}
-                      onClick={() => select(i)}
-                      onFocus={() => select(i)}
-                      onKeyDown={(event) => onKey(event, i)}
-                      onPointerEnter={(event) => hoverSelect(item.key, event.pointerType)}
-                      onPointerLeave={() => window.clearTimeout(hover.current)}
-                      className="kw-venn-label"
-                      style={
-                        {
-                          "--tx": pct(tall.x, TALL.w),
-                          "--ty": pct(tall.y, TALL.h),
-                          "--wx": pct(wide.x, WIDE.w),
-                          "--wy": pct(wide.y, WIDE.h),
-                          "--d": `${700 + i * 120}ms`,
-                        } as CSSProperties
-                      }
-                    >
-                      <span className="kw-venn-title">{item.title}</span>
-                      <span className="kw-venn-sub">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <div role="tablist" aria-orientation="vertical" aria-label={`${KW_FORMATS.title} ${KW_FORMATS.accent}`} className="mt-8 flex flex-col gap-3">
+              {ITEMS.map((item, i) => {
+                const selected = i === active;
+                return (
+                  <button
+                    key={item.key}
+                    ref={(el) => {
+                      tabs.current[i] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    id={`${baseId}-tab-${i}`}
+                    aria-selected={selected}
+                    aria-controls={`${baseId}-panel-${i}`}
+                    tabIndex={selected ? 0 : -1}
+                    onClick={() => select(i)}
+                    onFocus={() => select(i)}
+                    onKeyDown={(event) => onKey(event, i)}
+                    onPointerEnter={(event) => hoverSelect(i, event.pointerType)}
+                    onPointerLeave={() => window.clearTimeout(hover.current)}
+                    data-on={selected ? "" : undefined}
+                    className="kw-format-row"
+                  >
+                    <span aria-hidden className="kw-format-num">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="flex min-w-0 flex-col items-start text-left">
+                      <span className="text-[16px] leading-tight font-medium text-white md:text-[18px]">{item.title}</span>
+                      <span className="mt-1 text-[13px] leading-snug text-sky md:text-[14px]">{item.label}</span>
+                    </span>
+                    <span aria-hidden className="kw-format-dot" />
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* The chosen format: Roman's photo, his label and his description. */}
-          <div className="kw-stack lg:col-span-5 lg:row-start-2">
+          {/* The chosen format: its photo, its name and its description. */}
+          <div className="kw-stack lg:col-span-7">
             {ITEMS.map((item, i) => (
               <div
                 key={item.key}
@@ -301,20 +114,25 @@ export function KwFormats() {
                 data-on={i === active ? "" : undefined}
                 className="kw-panel"
               >
-                {/* The photo (Roman's own pictures) is unchanged; only its holder tilts and lights. */}
                 <TiltFrame radius={22} className="kw-panel-photo">
                   <div className="frame relative aspect-[16/10] rounded-[22px]">
-                    <FormatPhoto item={item} />
+                    <Image
+                      src={KW_MEDIA[item.key as keyof typeof KW_MEDIA]}
+                      alt={item.alt}
+                      fill
+                      quality={95}
+                      sizes="(min-width: 1280px) 680px, (min-width: 1024px) 55vw, calc(100vw - 40px)"
+                      className="object-cover object-[50%_40%]"
+                    />
                   </div>
                 </TiltFrame>
-                <h3 className="mt-6 text-[24px] leading-[1.2] font-medium tracking-[-0.015em] text-white lg:text-[26px]">{item.title}</h3>
-                <p className="mt-1.5 text-[14px] leading-snug text-sky">{item.label}</p>
-                <p className="t-body mt-3 max-w-[480px]">{item.text}</p>
+                <h3 className="mt-6 text-[22px] leading-[1.2] font-medium tracking-[-0.015em] text-white lg:text-[26px]">{item.title}</h3>
+                <p className="t-body mt-2.5 max-w-[560px]">{item.text}</p>
               </div>
             ))}
           </div>
 
-          <ul role="list" className="flex flex-wrap gap-x-6 gap-y-2.5 text-[14px] leading-snug text-white/60 lg:col-span-7 lg:col-start-6 lg:row-start-3 lg:justify-center">
+          <ul role="list" className="flex flex-wrap gap-x-6 gap-y-2.5 text-[14px] leading-snug text-white/60 lg:col-span-12 lg:justify-center">
             {KW_FORMATS.notes.map((note) => (
               <li key={note} className="flex items-center gap-2.5">
                 <span aria-hidden className="size-1 rounded-full bg-sky/80" />

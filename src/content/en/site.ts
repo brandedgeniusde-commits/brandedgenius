@@ -415,10 +415,10 @@ export const WORKSHOP: Shape<typeof DE.WORKSHOP> = {
   author: "Roman Tränkle",
   formatsLabel: "Our workshop formats",
   formats: [
-    { title: "On-site workshops", text: "Interactive hands-on workshops, held right at your company.", img: "/media/workshop/vor-ort.webp" },
     { title: "Online seminars", text: "Compact live online training with practical exercises and personal exchange.", img: "/media/workshop/r9-roman-online.webp" },
-    { title: "Leadership workshops", text: "Strategic decision skills and future readiness for managers and boards.", img: "/media/workshop/r9-roman-leadership.webp" },
-    { title: "Custom training", text: "Tailored training content for specific departments and concrete use cases.", img: "/media/workshop/r9-roman-individuell.webp" },
+    { title: "Online team training", text: "Closed live online seminars just for your team, with examples from your company.", img: "/media/workshop/online-team.webp" },
+    { title: "Leadership workshops", text: "Live online: strategic decision skills and future readiness for managers and boards.", img: "/media/workshop/r9-roman-leadership.webp" },
+    { title: "Custom training", text: "Tailored online training for specific departments and concrete use cases.", img: "/media/workshop/online-custom.webp" },
   ],
   topicsLabel: "Example topics",
   topics: [

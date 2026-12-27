@@ -28,7 +28,6 @@ const SECTIONS = {
   leistungen: dynamic(() => import("./services").then((m) => m.ServicesSection)),
   "use-cases": dynamic(() => import("./cases").then((m) => m.CasesSection)),
   prozess: dynamic(() => import("./process").then((m) => m.ProcessSection)),
-  "ueber-uns": dynamic(() => import("./why").then((m) => m.WhySection)),
   impact: dynamic(() => import("./impact").then((m) => m.ImpactSection)),
   "ki-workshop": dynamic(() => import("./workshop").then((m) => m.WorkshopSection)),
   kundenstimmen: dynamic(() => import("./voices").then((m) => m.VoicesSection)),

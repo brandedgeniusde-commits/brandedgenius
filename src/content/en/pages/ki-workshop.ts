@@ -20,7 +20,7 @@ export const KW_HERO: Shape<typeof DE.KW_HERO> = {
   title: "Understand AI. Put it into practice.",
   accent: "Work more productively.",
   text: "Book Roman Tränkle as the AI trainer for your company. In hands-on workshops, your team learns to use artificial intelligence safely and sensibly in everyday work.",
-  points: ["Tailored to your business processes", "Remote, on site or hybrid", "For teams and managers", "Clear and ready to use right away"],
+  points: ["Tailored to your business processes", "Live online, from anywhere", "For teams and managers", "Clear and ready to use right away"],
   cta: "Request an AI workshop",
   tag: { name: "Roman Tränkle", role: "AI trainer & implementation partner", note: "Hands-on training" },
   alt: "Roman Tränkle leading a workshop session with a team at the meeting table",
@@ -88,39 +88,33 @@ export const KW_DEPARTMENTS: Shape<typeof DE.KW_DEPARTMENTS> = {
 };
 
 export const KW_FORMATS: Shape<typeof DE.KW_FORMATS> = {
-  title: "Remote, on site,",
-  accent: "hybrid or custom",
+  title: "Live online,",
+  accent: "hands-on and interactive",
+  text: "Every seminar and training runs live online: no travel, for teams in one location or many.",
   items: [
     {
-      key: "onsite",
-      title: "On-site workshop",
-      label: "At your location",
-      text: "Interactive training right at your company. Ideal for teams, departments and managers.",
-      alt: "Roman Tränkle in an on-site workshop",
-    },
-    {
-      key: "online",
-      title: "Online seminar",
+      key: "live",
+      title: "Live online seminar",
       label: "Remote / virtual",
-      text: "Compact, interactive training for distributed teams or a quick start.",
-      alt: "A participant in an online seminar on an AI workflow",
+      text: "Compact, interactive live training by video, ideal for distributed teams or a quick start.",
+      alt: "A participant in a live online seminar, with Roman Tränkle on her screen",
     },
     {
-      key: "hybrid",
-      title: "Hybrid workshop",
-      label: "Online & on site",
-      text: "Online preparation, combined with an intensive on-site session and a follow-up.",
-      alt: "Roman Tränkle in an on-site workshop, and a participant in an online seminar",
+      key: "team",
+      title: "Online team training",
+      label: "Exclusive to your team",
+      text: "A closed online seminar just for your employees, with exercises and examples from your company.",
+      alt: "An employee in an online team training, his colleagues in the video call",
     },
     {
       key: "custom",
-      title: "Custom training",
+      title: "Custom online training",
       label: "100% tailored",
-      text: "Tailored content for your industry, tools, goals and concrete use cases.",
-      alt: "A sales team in a custom training session on its own AI process",
+      text: "Tailored content for your industry, tools, goals and concrete use cases, delivered live online.",
+      alt: "A sales manager in a custom online training on her own AI process",
     },
   ],
-  notes: ["Suits small and large teams", "Flexible length and scope", "Real examples from your company", "Dates based on availability"],
+  notes: ["Suits small and large teams", "No travel, from any location", "Real examples from your company", "Dates based on availability"],
 };
 
 export const KW_STEPS: Shape<typeof DE.KW_STEPS> = {
@@ -130,7 +124,7 @@ export const KW_STEPS: Shape<typeof DE.KW_STEPS> = {
     { title: "Goal setting", text: "We talk through the audience, the current skill level and the results you want." },
     { title: "Topic selection", text: "Together we choose the right modules and practical use cases." },
     { title: "Preparation", text: "We tailor the content, exercises and examples to your company." },
-    { title: "Delivery", text: "The workshop runs remotely, on site or in a hybrid format." },
+    { title: "Delivery", text: "The seminar runs live online, interactive and with exercises." },
     { title: "Transfer to practice", text: "Your team gets concrete recommendations, templates and clear next steps." },
   ],
   quote: "A good AI workshop ends with concrete use cases that your team understands and can use right away.",
@@ -191,7 +185,7 @@ export const KW_FAQ: Shape<typeof DE.KW_FAQ> = {
     { q: "Do we need prior knowledge?", a: "No. We match the content to what the participants already know." },
     { q: "How long does a workshop take?", a: "Depending on the goal, the format can run a few hours, a full day or several sessions." },
     { q: "Can the workshop cover our own business processes?", a: "Yes. We can build your own processes, tools and use cases into the workshop." },
-    { q: "Can the workshops run remotely?", a: "Yes. The workshops can run online, on site or in a hybrid format." },
+    { q: "How do the workshops run?", a: "Every workshop and seminar runs live online, with no travel and from any location." },
     { q: "How many people can take part?", a: "The format works for small groups and for larger teams and departments." },
     {
       q: "What does an AI workshop cost?",
