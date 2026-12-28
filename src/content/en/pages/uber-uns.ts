@@ -66,7 +66,7 @@ export const UU_FOUNDER: Shape<typeof DE.UU_FOUNDER> = {
     "Roman founded Branded Genius with one clear goal: to help businesses put artificial intelligence into practice, so that it adds real value to their daily work.",
     "Together with his team, he builds practical solutions that connect marketing, sales, customer communication and internal processes in a smart way.",
   ],
-  photo: "/media/photos/roman-founder.webp",
+  photo: "/media/photos/roman-founder-v2.webp",
   alt: "Roman Tränkle",
   facts: {
     title: "Roman at a glance",

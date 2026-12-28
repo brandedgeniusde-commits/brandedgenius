@@ -70,7 +70,7 @@ export const UU_FOUNDER = {
     "Gemeinsam mit seinem Team entwickelt er praxisorientierte Lösungen, die Marketing, Vertrieb, Kundenkommunikation und interne Prozesse intelligent miteinander verbinden.",
   ],
   // 2026-12-28: a new portrait made only for this section (no other page uses it).
-  photo: "/media/photos/roman-founder.webp",
+  photo: "/media/photos/roman-founder-v2.webp",
   // The alt text his own page gives his photo.
   alt: "Roman Tränkle",
   // A short fact card under his portrait, so the left column carries on beside the bio. Facts from the bio and imprint.
