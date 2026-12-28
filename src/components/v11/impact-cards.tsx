@@ -96,7 +96,7 @@ function Card({ benefit, wire, photo, wide }: { benefit: Benefit; wire?: WireNam
             <Image src={photo} alt="" fill unoptimized className="object-cover" />
           </span>
         )}
-        <h3 className="text-[18px] leading-[1.15] font-medium tracking-[-0.02em] text-balance text-white sm:text-[22px] lg:text-[24px]">{benefit.title}</h3>
+        <h3 className="text-[18px] leading-[1.15] font-medium tracking-[-0.02em] text-balance text-white max-[359px]:text-[16px] sm:text-[22px] lg:text-[24px]">{benefit.title}</h3>
         <p className="mt-1.5 mb-1 text-[13px] leading-[1.35] text-white/70 sm:text-[14px]">{benefit.line}</p>
         {benefit.text ? <p className="sr-only">{benefit.text}</p> : null}
       </div>
@@ -203,7 +203,7 @@ export function Principles({ principles }: { principles: readonly Principle[] })
                   for one line it breaks inside its own column. Phones: every row has its line under the title. */}
               <div className="flex min-w-0 flex-1 flex-col gap-y-1 sm:flex-row sm:items-center sm:justify-between sm:gap-x-4">
                 <motion.h3
-                  className="text-[24px] leading-tight font-medium tracking-[-0.02em] text-white sm:shrink-0 sm:text-[30px] lg:text-[26px] xl:text-[30px]"
+                  className="text-[24px] leading-tight font-medium tracking-[-0.02em] text-white max-[359px]:text-[20px] sm:shrink-0 sm:text-[30px] lg:text-[26px] xl:text-[30px]"
                   initial={reduced ? false : { opacity: 0, x: -24, filter: "blur(8px)" }}
                   animate={shown || reduced ? { opacity: 1, x: 0, filter: "blur(0px)" } : undefined}
                   transition={{ duration: 0.8, delay: delay + 0.15, ease: EASE }}

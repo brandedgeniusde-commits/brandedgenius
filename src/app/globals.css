@@ -256,6 +256,17 @@
   /* 2026-12-28 (the client: a smooth flow from section to section): the hairline is gone; sections meet with no edge. */
 }
 
+/*
+  2026-12-28 (mobile check): on small phones a long German compound in a heading ("Unternehmensbereiche",
+  "Kundenanfragen", "Geschäftsbedingungen") was wider than its column at the 2rem minimum. Below 430px the section
+  heading scales with the screen instead (8.4vw: 30px on a 360px phone, 27px on 320px), so every word fits whole.
+*/
+@media (max-width: 429px) {
+  .t-h2 {
+    font-size: min(2rem, 8.4vw);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
