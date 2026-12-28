@@ -27,13 +27,16 @@ export async function UberFounder() {
           */}
           {/* 2026-12-14: Roman's photo is unchanged (same image, same crop); only its frame tilts toward the pointer, a light
               runs round its edge and a glow breathes behind it. */}
-          <TiltFrame className="uu-founder-photo lg:col-span-5" strength={4}>
+          {/* 2026-12-28: a new portrait, and under it a short fact card, so the left column runs beside the whole bio
+              instead of leaving an empty gap below the photo. The photo no longer sticks (the column now fills). */}
+          <div className="flex flex-col gap-6 lg:col-span-5 lg:gap-8">
+          <TiltFrame strength={4}>
           <figure data-reveal="photo" className="frame relative aspect-[3/4] w-full shadow-[0_40px_80px_-40px_rgb(1_4_12/0.95)]">
             <Image
               src={UU_FOUNDER.photo}
               alt={UU_FOUNDER.alt}
               fill
-              quality={85}
+              quality={95}
               sizes="(min-width: 1280px) 500px, (min-width: 1024px) 40vw, 92vw"
               className="object-cover object-[50%_30%]"
             />
@@ -41,6 +44,19 @@ export async function UberFounder() {
             <span aria-hidden className="absolute inset-0 bg-[linear-gradient(0deg,rgb(4_12_30/0.55)_0%,rgb(4_12_30/0)_38%)]" />
           </figure>
           </TiltFrame>
+
+          <aside className="uu-founder-facts" aria-label={UU_FOUNDER.facts.title}>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-sky">{UU_FOUNDER.facts.title}</p>
+            <dl className="mt-4 divide-y divide-white/[0.07]">
+              {UU_FOUNDER.facts.items.map((f) => (
+                <div key={f.label} className="grid gap-1 py-3 sm:grid-cols-[130px_1fr] sm:gap-4">
+                  <dt className="text-[14px] text-white/55">{f.label}</dt>
+                  <dd className="text-[15px] leading-snug text-white/90">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
+          </div>
 
           <div className="flex flex-col lg:col-span-7 lg:col-start-6 lg:pt-6 lg:pl-10 xl:pl-14">
             {/* The heading comes first for screen readers; on screen it is the quote's byline. */}

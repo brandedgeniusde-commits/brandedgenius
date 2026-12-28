@@ -66,8 +66,17 @@ export const UU_FOUNDER: Shape<typeof DE.UU_FOUNDER> = {
     "Roman founded Branded Genius with one clear goal: to help businesses put artificial intelligence into practice, so that it adds real value to their daily work.",
     "Together with his team, he builds practical solutions that connect marketing, sales, customer communication and internal processes in a smart way.",
   ],
-  photo: "/media/photos/roman-standing.webp",
+  photo: "/media/photos/roman-founder.webp",
   alt: "Roman Tränkle",
+  facts: {
+    title: "Roman at a glance",
+    items: [
+      { label: "Role", value: "Founder of Branded Genius" },
+      { label: "Focus", value: "AI-powered marketing, business automation, digital growth" },
+      { label: "Background", value: "Marketing and communication" },
+      { label: "Based in", value: "Pforzheim, Germany" },
+    ],
+  },
 };
 
 export const UU_EXPERTISE: Shape<typeof DE.UU_EXPERTISE> = {

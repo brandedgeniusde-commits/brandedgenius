@@ -69,9 +69,20 @@ export const UU_FOUNDER = {
     "Roman gründete Branded Genius mit einem klaren Ziel: Unternehmen dabei zu unterstützen, über die reine Theorie hinauszugehen und künstliche Intelligenz so einzusetzen, dass sie im Arbeitsalltag einen echten Mehrwert schafft.",
     "Gemeinsam mit seinem Team entwickelt er praxisorientierte Lösungen, die Marketing, Vertrieb, Kundenkommunikation und interne Prozesse intelligent miteinander verbinden.",
   ],
-  photo: "/media/photos/roman-standing.webp",
+  // 2026-12-28: a new portrait made only for this section (no other page uses it).
+  photo: "/media/photos/roman-founder.webp",
   // The alt text his own page gives his photo.
   alt: "Roman Tränkle",
+  // A short fact card under his portrait, so the left column carries on beside the bio. Facts from the bio and imprint.
+  facts: {
+    title: "Roman auf einen Blick",
+    items: [
+      { label: "Rolle", value: "Gründer von Branded Genius" },
+      { label: "Schwerpunkte", value: "KI-gestütztes Marketing, Geschäftsautomatisierung, digitales Wachstum" },
+      { label: "Hintergrund", value: "Marketing und Kommunikation" },
+      { label: "Standort", value: "Pforzheim, Deutschland" },
+    ],
+  },
 };
 
 export const UU_EXPERTISE = {
