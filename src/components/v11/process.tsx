@@ -50,7 +50,7 @@ type Step = (typeof Site.PROCESS.steps)[number];
 */
 const V11_IMG: Partial<Record<string, string>> = {
   "/media/process/analyse.webp": "/media/v11/process/r11-analyse.webp",
-  "/media/process/filtern.webp": "/media/v11/process/r11-filtern.webp",
+  "/media/process/filtern.webp": "/media/v11/process/r12-filtern.webp", // 2026-12-30: the client's card-sorting picture, widened to 4:3
   "/media/process/roadmap.webp": "/media/v11/process/r11-roadmap.webp",
   "/media/process/pilot.webp": "/media/v11/process/r11-pilot.webp",
   "/media/process/implementierung.webp": "/media/v11/process/r11-implementierung.webp",
@@ -59,7 +59,6 @@ const V11_IMG: Partial<Record<string, string>> = {
 
 /* Every photo crops well to 4:3 from its centre except two wide ones: "filtern", whose person stands at the right edge, and "analyse", whose left consultant sits at the left edge. */
 const FOCUS: Partial<Record<string, string>> = {
-  "/media/process/filtern.webp": "object-[90%_50%]",
   "/media/process/analyse.webp": "object-[35%_50%]",
 };
 

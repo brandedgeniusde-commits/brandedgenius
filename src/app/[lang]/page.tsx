@@ -53,7 +53,8 @@ export default function HomePage() {
       <Suspense><Deferred id="leistungen" /></Suspense>
       <Suspense><Deferred id="use-cases" /></Suspense>
       <Suspense><Deferred id="prozess" /></Suspense>
-      {/* 2026-12-28 (client): the "Über uns" tiles (WhySection, ueber-uns) came off the page. */}
+      {/* 2026-12-30 (client): the "Über uns" tiles are back. */}
+      <Suspense><Deferred id="ueber-uns" /></Suspense>
       <Suspense><Deferred id="impact" /></Suspense>
       <Suspense><Deferred id="ki-workshop" /></Suspense>
       <Suspense><PartnersSection /></Suspense>
