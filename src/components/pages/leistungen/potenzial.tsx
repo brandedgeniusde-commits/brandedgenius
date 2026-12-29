@@ -58,7 +58,9 @@ export function PotenzialSection() {
         {/* 2026-12-14: the four benefits as the homepage's 3D glass cards (fly-in, tag, title, line); 2026-12-15 a flat wireframe per benefit in place of the 3D icon. */}
         <BenefitCards
           benefits={POTENZIAL.benefits.map((b) => ({ title: b.title, tag: b.tag, line: b.text }))}
-          photos={["/media/pages/leistungen/p1-automation-v6.webp", "/media/pages/leistungen/p2-reaktion-v6.webp", "/media/pages/leistungen/p3-integration-v7.webp", "/media/pages/leistungen/p4-wachstum-v6.webp"]}
+          // 2026-12-26 (the client): four new office photos, one per benefit (invoice workflow, customer chat, system
+          // integration, a capacity dashboard).
+          photos={["/media/pages/leistungen/p1-automation-v7.webp", "/media/pages/leistungen/p2-reaktion-v7.webp", "/media/pages/leistungen/p3-integration-v8.webp", "/media/pages/leistungen/p4-wachstum-v7.webp"]}
           className="mt-16 grid grid-cols-2 gap-3 sm:gap-4 md:mt-24 lg:grid-cols-4 lg:gap-5"
           wide
         />

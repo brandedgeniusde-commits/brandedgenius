@@ -12,16 +12,16 @@ export const KW_META = {
 };
 
 export const KW_MEDIA = {
-  hero: "/media/process/training.webp",
-  onsite: "/media/workshop/vor-ort.webp",
-  // Round 9 (2026-11-26): online and custom are Roman's own pictures from his Drive folder (the homepage uses them too).
-  online: "/media/workshop/r9-roman-online.webp",
-  // Round 9 (the developer, 2026-11-26: the two halves side by side "looks very blurry and doesnt makes sense"): one
-  // picture of a hybrid session, the group in the room and the remote participants on the wall display. No trainer
-  // in it, since every other format shows Roman as the trainer.
-  hybrid: "/media/workshop/r9-hybrid-group.webp",
-  custom: "/media/workshop/r9-roman-individuell.webp",
-  trainer: "/media/photos/roman-standing.webp",
+  // 2026-12-26 (the client: another, better-fitting photo of Roman): Roman leading a team discussion (upright, like
+  // the desktop frame, and not shown anywhere else on this page).
+  hero: "/media/photos/roman-meeting.webp",
+  // 2026-12-28 (the client: "we provide only online seminars, not on site or hybrid"): the three online formats.
+  // live keeps Roman's own picture (a participant with him on her screen); team and custom were made for it
+  // (Nano Banana 3, 2K): a team training as a video call, and a one-to-one session from a home office.
+  live: "/media/workshop/r9-roman-online.webp",
+  team: "/media/workshop/online-team.webp",
+  custom: "/media/workshop/online-custom.webp",
+  trainer: "/media/photos/roman-consult-solo.webp",
   // A square crop of his face from photos/team.webp, for the small round portrait beside the quote.
   face: "/media/pages/ki-workshop/roman-portrait.webp",
 };
@@ -30,10 +30,10 @@ export const KW_HERO = {
   title: "KI verstehen. Praktisch anwenden.",
   accent: "Produktiver arbeiten.",
   text: "Buchen Sie Roman Tränkle als KI-Trainer für Ihr Unternehmen. In praxisnahen Workshops lernt Ihr Team, wie künstliche Intelligenz sicher und sinnvoll im Arbeitsalltag eingesetzt wird.",
-  points: ["Auf Ihre Geschäftsprozesse abgestimmt", "Remote, vor Ort oder hybrid", "Für Teams und Führungskräfte", "Verständlich und direkt anwendbar"],
+  points: ["Auf Ihre Geschäftsprozesse abgestimmt", "Live online, von jedem Standort", "Für Teams und Führungskräfte", "Verständlich und direkt anwendbar"],
   cta: "KI-Workshop anfragen",
   tag: { name: "Roman Tränkle", role: "KI-Trainer & Umsetzungspartner", note: "Praxisnahes Training" },
-  alt: "Roman Tränkle im Workshop mit einem Team",
+  alt: "Roman Tränkle leitet eine Workshop-Runde mit einem Team am Besprechungstisch",
 };
 
 export const KW_CHALLENGES = {
@@ -42,10 +42,10 @@ export const KW_CHALLENGES = {
   text: "KI-Tools sind verfügbar, doch häufig fehlt das Wissen, wie sie sicher, produktiv und einheitlich im Unternehmen eingesetzt werden können.",
   // Round 7 (Roman's Loom of 2026-11-24: "one sentence, small one"): each line is his own, shortened by leaving words out.
   items: [
-    { title: "Unsicherheit im Team", text: "Mitarbeiter wissen nicht, welche KI-Tools sie nutzen dürfen.", img: "/media/pages/ki-workshop/r9-problem-team-orig.jpg" },
-    { title: "Tool-Chaos", text: "Anwendungen werden getestet, aber nicht in Prozesse integriert.", img: "/media/pages/ki-workshop/r9-problem-tools-orig.jpg" },
-    { title: "Fehlende Richtlinien", text: "Datenschutz und interne Regeln sind noch nicht definiert.", img: "/media/pages/ki-workshop/r9-problem-regeln-orig.jpg" },
-    { title: "Zu wenig Praxis", text: "Viele Schulungen erklären nur die Theorie.", img: "/media/pages/ki-workshop/r9-problem-praxis-orig.jpg" },
+    { title: "Unsicherheit im Team", text: "Mitarbeiter wissen nicht, welche KI-Tools sie nutzen dürfen.", img: "/media/pages/ki-workshop/r10-problem-team.webp" },
+    { title: "Tool-Chaos", text: "Anwendungen werden getestet, aber nicht in Prozesse integriert.", img: "/media/pages/ki-workshop/r10-problem-tools.webp" },
+    { title: "Fehlende Richtlinien", text: "Datenschutz und interne Regeln sind noch nicht definiert.", img: "/media/pages/ki-workshop/r10-problem-regeln.webp" },
+    { title: "Zu wenig Praxis", text: "Viele Schulungen erklären nur die Theorie.", img: "/media/pages/ki-workshop/r10-problem-praxis.webp" },
   ],
 };
 
@@ -97,42 +97,36 @@ export const KW_DEPARTMENTS = {
   ],
 };
 
-export type FormatKey = "onsite" | "online" | "hybrid" | "custom";
+export type FormatKey = "live" | "team" | "custom";
 
 export const KW_FORMATS = {
-  title: "Remote, vor Ort,",
-  accent: "hybrid oder individuell",
+  title: "Live online,",
+  accent: "praxisnah und interaktiv",
+  text: "Alle Seminare und Trainings finden live online statt: ohne Anreise, für Teams an einem oder vielen Standorten.",
   items: [
     {
-      key: "onsite",
-      title: "Vor-Ort-Workshop",
-      label: "Direkt vor Ort",
-      text: "Interaktives Training direkt in Ihrem Unternehmen – ideal für Teams, Abteilungen und Führungskräfte.",
-      alt: "Roman Tränkle im Vor-Ort-Workshop",
-    },
-    {
-      key: "online",
-      title: "Online-Seminar",
+      key: "live",
+      title: "Live-Online-Seminar",
       label: "Remote / Virtuell",
-      text: "Kompaktes, interaktives Training für verteilte Teams oder einen schnellen Einstieg.",
-      alt: "Eine Teilnehmerin im Online-Seminar zu einem KI-Workflow",
+      text: "Kompaktes, interaktives Live-Training per Video – ideal für verteilte Teams oder einen schnellen Einstieg.",
+      alt: "Eine Teilnehmerin im Live-Online-Seminar mit Roman Tränkle auf dem Bildschirm",
     },
     {
-      key: "hybrid",
-      title: "Hybrid-Workshop",
-      label: "Online & Vor Ort",
-      text: "Online-Vorbereitung kombiniert mit einer intensiven Vor-Ort-Session und Nachbereitung.",
-      alt: "Roman Tränkle im Vor-Ort-Workshop und eine Teilnehmerin im Online-Seminar",
+      key: "team",
+      title: "Online-Teamtraining",
+      label: "Exklusiv für Ihr Team",
+      text: "Ein geschlossenes Online-Seminar nur für Ihre Mitarbeitenden – mit Übungen und Beispielen aus Ihrem Unternehmen.",
+      alt: "Ein Mitarbeiter im Online-Teamtraining, seine Kolleginnen und Kollegen in der Videokonferenz",
     },
     {
       key: "custom",
-      title: "Individuelles Training",
+      title: "Individuelles Online-Training",
       label: "100% Maßgeschneidert",
-      text: "Maßgeschneiderte Inhalte für Ihre Branche, Tools, Ziele und konkrete Anwendungsfälle.",
-      alt: "Ein Vertriebsteam im individuellen Training an seinem eigenen KI-Prozess",
+      text: "Maßgeschneiderte Inhalte für Ihre Branche, Tools, Ziele und konkrete Anwendungsfälle – live online umgesetzt.",
+      alt: "Eine Vertriebsleiterin im individuellen Online-Training an ihrem eigenen KI-Prozess",
     },
   ] as { key: FormatKey; title: string; label: string; text: string; alt: string }[],
-  notes: ["Für kleine und große Teams geeignet", "Dauer und Umfang flexibel planbar", "Praxisbeispiele aus Ihrem Unternehmen", "Termine nach Verfügbarkeit"],
+  notes: ["Für kleine und große Teams geeignet", "Ohne Anreise, von jedem Standort", "Praxisbeispiele aus Ihrem Unternehmen", "Termine nach Verfügbarkeit"],
 };
 
 export const KW_STEPS = {
@@ -142,7 +136,7 @@ export const KW_STEPS = {
     { title: "Zielklärung", text: "Wir besprechen Zielgruppe, aktuellen Wissensstand und gewünschte Ergebnisse." },
     { title: "Themenauswahl", text: "Gemeinsam wählen wir passende Module und praktische Anwendungsfälle aus." },
     { title: "Vorbereitung", text: "Inhalte, Übungen und Beispiele werden auf Ihr Unternehmen abgestimmt." },
-    { title: "Durchführung", text: "Der Workshop findet remote, vor Ort oder im hybriden Format statt." },
+    { title: "Durchführung", text: "Das Seminar findet live online statt, interaktiv und mit Übungen." },
     { title: "Transfer", text: "Ihr Team erhält konkrete Empfehlungen, Vorlagen und klare nächste Schritte." },
   ],
   quote: "Ein guter KI-Workshop endet nicht mit Theorie, sondern mit konkreten Anwendungsfällen, die Ihr Team sofort versteht und nutzen kann.",
@@ -205,7 +199,7 @@ export const KW_FAQ = {
     { q: "Sind Vorkenntnisse erforderlich?", a: "Nein. Die Inhalte werden an den aktuellen Wissensstand der Teilnehmer angepasst." },
     { q: "Wie lange dauert ein Workshop?", a: "Je nach Ziel kann das Format wenige Stunden, einen ganzen Tag oder mehrere Einheiten umfassen." },
     { q: "Können eigene Geschäftsprozesse behandelt werden?", a: "Ja. Konkrete Prozesse, Tools und Anwendungsfälle können in den Workshop integriert werden." },
-    { q: "Sind die Workshops auch remote möglich?", a: "Ja. Die Workshops können online, vor Ort oder hybrid durchgeführt werden." },
+    { q: "Wie finden die Workshops statt?", a: "Alle Workshops und Seminare finden live online statt – ohne Anreise und von jedem Standort aus." },
     { q: "Wie viele Personen können teilnehmen?", a: "Das Format eignet sich sowohl für kleine Gruppen als auch für größere Teams und Abteilungen." },
     {
       q: "Was kostet ein KI-Workshop?",

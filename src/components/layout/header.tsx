@@ -184,11 +184,11 @@ export function Header() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.8, delay: 0.15, ease: EASE }}
         className={cn(
-          "mx-auto flex max-w-[1280px] items-center justify-between gap-6 rounded-[20px] border pr-2 pl-5 transition-[height,background-color,border-color] duration-500 md:pl-6",
+          "mx-auto flex max-w-[1280px] items-center justify-between gap-6 rounded-[20px] border pr-2 pl-5 max-[359px]:gap-2 max-[359px]:pl-3.5 transition-[height,background-color,border-color] duration-500 md:pl-6",
           scrolled || open ? "glass glass-blur h-[60px] border-transparent" : "h-16 border-white/[0.06] bg-page/40 md:h-[68px]"
         )}
       >
-        <Link href={href("home")} aria-label={words.home} className="block h-8 shrink-0 md:h-9">
+        <Link href={href("home")} aria-label={words.home} className="block h-8 shrink-0 max-[359px]:h-7 md:h-9">
           <BrandLogo className="h-full" />
         </Link>
 
@@ -222,12 +222,13 @@ export function Header() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-[359px]:gap-1.5">
           <LanguageSwitch className="hidden sm:flex" />
-          <SecondaryLink href={LINKS.contact} className="hidden h-11 px-5 text-[14px] sm:inline-flex md:h-12 md:px-6 md:text-[15px]">
+          {/* 2026-12-26 (the client): the button leads to the contact page, not the hosted form. */}
+          <SecondaryLink href={href("kontakt")} className="hidden h-11 px-5 text-[14px] sm:inline-flex md:h-12 md:px-6 md:text-[15px]">
             {HEADER.cta}
           </SecondaryLink>
-          <SecondaryLink href={LINKS.contact} className="h-11 px-4 text-[14px] sm:hidden">
+          <SecondaryLink href={LINKS.contact} className="h-11 px-4 text-[14px] max-[359px]:px-3 max-[359px]:text-[13px] sm:hidden">
             {HEADER.mobileCta}
           </SecondaryLink>
           <button

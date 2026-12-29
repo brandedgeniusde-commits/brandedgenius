@@ -1,93 +1,110 @@
 "use client";
 
-import { motion, useInView } from "motion/react";
-import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Container, Heading, Section } from "@/components/system/primitives";
-import type { Copy } from "@/content/copy";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Container, Heading, PrimaryLink, Section } from "@/components/system/primitives";
 import { useCopy } from "@/i18n/client";
-import { cn } from "@/lib/utils";
-import { useReducedMotion } from "./shared";
 
 /*
-  Unser Vorgehen, renewed 2026-12-14 (the client: "make cards more animated ... infographics ... highly animated").
-  His five phases are glass cards on a rising staircase (each card stands a step higher than the one before), joined
-  by one growth line that draws from the lowest step to the highest, a light running up it from then on. The cards
-  flip up out of the depth one after another; each has its own small live infographic:
-  1. analysis: a scanner sweeping over the process bars; 2. assessment: candidates dropping through a filter, one lit;
-  3. design: the system's nodes linking up; 4. implementation: blocks snapping in while a build bar fills;
-  5. optimisation: a rising curve, a point running along it.
-  The light moves from phase to phase by itself while the section is on screen; hovering a card takes it there.
-  Phones and tablets: the cards stacked (no stair offsets). Reduced motion: everything simply there, no loops.
+  Unser Vorgehen, 2026-12-26 (the client's second mockup): the heading, the line under it and the booking button on
+  the left; on the right the five phases as slanted glass bars that follow a curved line of light bowing out to the
+  left, a glowing point on the line at each bar. The curve is measured from the bars themselves (each point at its
+  bar's middle), so it fits whatever height the text gives them. No entrance or hover effects. Phones: the bars stack
+  straight, the line and points run down their left.
 */
 
-type Phase = Copy["leistungen"]["VORGEHEN"]["phases"][number];
+// How far each bar sits in from the left on wide screens: the curve bows out most at the middle bar.
+const INSET = [52, 22, 8, 22, 56];
+const DOT_GAP = 30; // from a point to its bar's left edge
 
-const EASE = [0.16, 1, 0.3, 1] as const;
-const CYCLE_MS = 2600;
+type Geo = { w: number; h: number; pts: { x: number; y: number }[] };
+
+/** A smooth path through the points (Catmull-Rom as cubic Béziers), stretched a little past the first and last. */
+function curve(pts: { x: number; y: number }[]) {
+  if (pts.length < 2) return "";
+  const first = { x: pts[0].x + (pts[0].x - pts[1].x) * 0.6, y: pts[0].y - (pts[1].y - pts[0].y) * 0.45 };
+  const n = pts.length;
+  const last = { x: pts[n - 1].x + (pts[n - 1].x - pts[n - 2].x) * 0.6, y: pts[n - 1].y + (pts[n - 1].y - pts[n - 2].y) * 0.45 };
+  const p = [first, ...pts, last];
+  let d = `M${p[0].x} ${p[0].y}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const p0 = p[Math.max(0, i - 1)];
+    const p1 = p[i];
+    const p2 = p[i + 1];
+    const p3 = p[Math.min(p.length - 1, i + 2)];
+    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
+    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
+    d += ` C${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${c2.x.toFixed(1)} ${c2.y.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
 
 export function VorgehenSection() {
-  const { VORGEHEN } = useCopy().leistungen;
-  const PHASES = VORGEHEN.phases;
-  const grid = useRef<HTMLOListElement>(null);
-  const shown = useInView(grid, { once: true, margin: "0px 0px -12% 0px" });
-  const live = useInView(grid);
-  const reduced = useReducedMotion();
-  const [active, setActive] = useState(0);
-  const [held, setHeld] = useState(false);
+  const { VORGEHEN, CLOSING } = useCopy().leistungen;
+  const { LINKS } = useCopy().site;
+  const list = useRef<HTMLOListElement>(null);
+  const [geo, setGeo] = useState<Geo | null>(null);
 
-  useEffect(() => {
-    if (!live || !shown || held || reduced) return undefined;
-    const id = window.setInterval(() => setActive((a) => (a + 1) % PHASES.length), CYCLE_MS);
-    return () => window.clearInterval(id);
-  }, [live, shown, held, reduced, PHASES.length]);
-
-  const on = shown || reduced;
+  useLayoutEffect(() => {
+    const el = list.current;
+    if (!el) return undefined;
+    const measure = () => {
+      const box = el.getBoundingClientRect();
+      const pts = [...el.querySelectorAll<HTMLElement>("[data-bar]")].map((bar) => {
+        const r = bar.getBoundingClientRect();
+        return { x: Math.round(r.left - box.left - DOT_GAP), y: Math.round(r.top - box.top + r.height / 2) };
+      });
+      setGeo({ w: box.width, h: box.height, pts });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   return (
     <Section id="vorgehen">
       <Container>
-        <div className="mx-auto max-w-[760px] text-center">
-          <Heading title={VORGEHEN.title} accent={VORGEHEN.accent} className="mx-auto" />
-          <p data-reveal="up" data-rd="2" className="t-lead mx-auto mt-5 max-w-[600px]">
-            {VORGEHEN.text}
-          </p>
-        </div>
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-14">
+          <div>
+            <Heading title={VORGEHEN.title} accent={VORGEHEN.accent} />
+            <p className="t-lead mt-6 max-w-[460px]">{VORGEHEN.text}</p>
+            {/* 2026-12-26: the booking button of the closing panel that came off the page. */}
+            <div className="mt-10">
+              <PrimaryLink href={LINKS.booking} size="lg">
+                {CLOSING.primary}
+              </PrimaryLink>
+            </div>
+          </div>
 
-        <div className="ls-vg relative mt-14 md:mt-20">
-          {/* The growth line through the cards' top nodes (desktop staircase only). 2026-12-19: the svg needs w-full (an
-              svg does not stretch between left and right like a box: it stayed 1000px wide, so the line stopped
-              short of the fifth card); its ends sit on the first and last columns' centres (16px gaps). */}
-          <svg aria-hidden className="ls-vg-line pointer-events-none absolute inset-x-0 top-0 hidden w-full lg:block" viewBox="0 0 1000 160" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="ls-vg-grad" x1="0" x2="1">
-                <stop offset="0" stopColor="#69bff8" stopOpacity="0.15" />
-                <stop offset="1" stopColor="#69bff8" stopOpacity="0.8" />
-              </linearGradient>
-            </defs>
-            <motion.path
-              d="M 94.7 160 L 905.3 0"
-              stroke="url(#ls-vg-grad)"
-              strokeWidth="2"
-              fill="none"
-              initial={reduced ? false : { pathLength: 0 }}
-              animate={on ? { pathLength: 1 } : undefined}
-              transition={{ duration: 1.6, delay: 0.5, ease: EASE }}
-            />
-            {!reduced && <path className="ls-vg-runner" data-run={(shown && live) || undefined} d="M 94.7 160 L 905.3 0" pathLength={1} stroke="#dcecff" strokeWidth="3" fill="none" strokeLinecap="round" />}
-          </svg>
-
-          <ol ref={grid} role="list" className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:gap-4" onPointerLeave={() => setHeld(false)}>
-            {PHASES.map((phase, k) => (
-              <Card
-                key={phase.num}
-                k={k}
-                phase={phase}
-                shown={on}
-                reduced={reduced}
-                active={on && !reduced && k === active}
-                onHover={() => (setActive(k), setHeld(true))}
-              />
+          <ol ref={list} role="list" className="relative flex flex-col gap-4 pr-3 pl-10 md:gap-5 md:pr-3 md:pl-0">
+            {geo && geo.pts.length > 1 && (
+              <svg aria-hidden width={geo.w} height={geo.h} className="pointer-events-none absolute inset-0 overflow-visible" fill="none">
+                <defs>
+                  <linearGradient id="vg-arc" x1="0" y1="0" x2="0" y2={geo.h} gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#69bff8" stopOpacity="0" />
+                    <stop offset="12%" stopColor="#3aa8ff" />
+                    <stop offset="88%" stopColor="#3aa8ff" />
+                    <stop offset="100%" stopColor="#69bff8" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path d={curve(geo.pts)} stroke="rgb(58 168 255 / 0.35)" strokeWidth={8} strokeLinecap="round" style={{ filter: "blur(4px)" }} />
+                <path d={curve(geo.pts)} stroke="url(#vg-arc)" strokeWidth={2.5} strokeLinecap="round" />
+                {geo.pts.map((pt) => (
+                  <g key={`${pt.x}-${pt.y}`}>
+                    <circle cx={pt.x} cy={pt.y} r={13} fill="rgb(58 168 255 / 0.25)" style={{ filter: "blur(5px)" }} />
+                    <circle cx={pt.x} cy={pt.y} r={9} fill="#0a2a5c" stroke="#69bff8" strokeWidth={2.5} />
+                    <circle cx={pt.x} cy={pt.y} r={4.5} fill="#dff3ff" />
+                  </g>
+                ))}
+              </svg>
+            )}
+            {VORGEHEN.phases.map((phase, i) => (
+              <li key={phase.num} className="vg-row" style={{ ["--inset" as string]: `${INSET[i] ?? 0}px` }}>
+                <div data-bar className="ls-arc-bar">
+                  <h3 className="text-[18px] leading-tight font-semibold tracking-[-0.01em] text-white md:text-[22px]">{phase.title}</h3>
+                  <p className="mt-1.5 text-[14px] leading-snug text-white/75 md:text-[15px]">{phase.text}</p>
+                </div>
+              </li>
             ))}
           </ol>
         </div>
@@ -95,54 +112,3 @@ export function VorgehenSection() {
     </Section>
   );
 }
-
-function Card({
-  k,
-  phase,
-  shown,
-  reduced,
-  active,
-  onHover,
-}: {
-  k: number;
-  phase: Phase;
-  shown: boolean;
-  reduced: boolean;
-  active: boolean;
-  onHover: () => void;
-}) {
-  return (
-    <li className="ls-vg-step [perspective:1400px]" style={{ "--k": k } as CSSProperties} onPointerEnter={onHover}>
-      <motion.div
-        className="h-full [transform-style:preserve-3d]"
-        initial={reduced ? false : { opacity: 0, y: 120, rotateX: -70, scale: 0.85, filter: "blur(8px)" }}
-        animate={shown ? { opacity: 1, y: 0, rotateX: 0, scale: 1, filter: "blur(0px)" } : undefined}
-        transition={{ duration: 1.2, delay: 0.15 + k * 0.16, ease: EASE }}
-      >
-        <div className={cn("ls-vg-card group relative h-full", active && "is-on")} tabIndex={0} onFocus={onHover}>
-          <span aria-hidden className="ls-vg-node" />
-          <div aria-hidden className="v11-pc-frame absolute inset-0 rounded-[24px]" />
-          <span aria-hidden className="ls-vg-sheen" />
-          <div className="relative flex h-full flex-col p-5 xl:p-6">
-            <div className="flex items-start justify-between">
-              <span className="ls-vg-num">{phase.num}</span>
-              <span aria-hidden className="ls-vg-live">
-                <span />
-              </span>
-            </div>
-            {/* 2026-12-19 (the client's mockup): an isometric glowing illustration per phase, in place of the small
-                line drawings. */}
-            <div aria-hidden className="relative -mx-3 mt-1 aspect-[6/5]">
-              <Image src={PHASE_ART[k % PHASE_ART.length]} alt="" fill sizes="(min-width: 1024px) 240px, (min-width: 640px) 45vw, 90vw" quality={85} className="object-contain" />
-            </div>
-            <h3 className="mt-4 text-[19px] leading-tight font-medium tracking-[-0.01em] text-balance text-white xl:text-[20px]">{phase.title}</h3>
-            <p className="mt-2 text-[14px] leading-[1.55] text-white/62">{phase.text}</p>
-          </div>
-        </div>
-      </motion.div>
-    </li>
-  );
-}
-
-/** Each phase's illustration: cut from the client's mockup of 2026-12-21 (soft-edged, so it sits on the card's glass). */
-const PHASE_ART = [1, 2, 3, 4, 5].map((n) => `/media/pages/leistungen/vg-${n}-cut.webp`);

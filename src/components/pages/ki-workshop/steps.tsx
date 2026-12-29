@@ -1,34 +1,21 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { type CSSProperties } from "react";
 import { Container, Heading, Section } from "@/components/system/primitives";
 import { useCopy, useWords } from "@/i18n/client";
 import { useCycle } from "./fx";
 
 /*
-  Ablauf: his five steps as a project plan (Gantt). Each step is a row: his number, title and line on the left, its bar
-  on a time line on the right. The bars are staggered and overlap like a real plan (each step starts before the one
-  before it ends, joined by a thin link), on a faint twelve-column grid, and the plan ends in a milestone. When the plan
-  comes into view the bars grow one after another, each link drawing down just before its bar. Hovering a row
-  brightens its bar.
-
-  Phones and tablets: the time runs down. Each step's bar is a thin vertical bar in its own lane at the left, reaching
-  into the next step, so the five lanes form the same staircase; the text sits beside them.
+  Ablauf (2026-12-26, the client: replace the project plan completely): his five steps as one path. On desktop a
+  single rail runs across the five numbered nodes, each with its step in a glass card under it; on phones and tablets
+  the same path runs down, the cards beside the nodes. Once the path is on screen a light walks from step to step: its
+  node and card brighten and the rail fills up to it. Hovering a step holds the light there.
 
   Then his quote, large and calm, centred, with his small round portrait, name and role.
-  Reduced motion: the plan stands complete.
+  Reduced motion: the path stands complete, the first step lit.
   Round 5 (DE/EN): copy by language, and the quote marks of each language.
 */
-
-// Each step's place on the plan as a share of the time line (start, end): staggered and overlapping.
-const PLAN: [number, number][] = [
-  [0, 20],
-  [14, 40],
-  [32, 64],
-  [56, 82],
-  [76, 100],
-];
 
 /* The marks around his quote (round 5, DE/EN): German low-high quotes, English curly ones (a display quote at 36px;
    straight marks look like inch signs at that size). */
@@ -40,26 +27,8 @@ const WORDS = {
 export function KwSteps() {
   const { KW_MEDIA, KW_STEPS } = useCopy().kiWorkshop;
   const words = useWords(WORDS);
-  const chart = useRef<HTMLDivElement>(null);
-  const [on, setOn] = useState(false);
   const last = KW_STEPS.items.length - 1;
-  // 2026-12-14: once the plan stands, a light walks from step to step and a playhead sweeps the time line.
-  const { ref: cyRef, on: cyOn, lit: cyLit, hold: cyHold, release: cyRelease } = useCycle<HTMLDivElement>(KW_STEPS.items.length, 2300);
-
-  useEffect(() => {
-    const el = chart.current;
-    if (!el) return undefined;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        io.disconnect();
-        setOn(true);
-      },
-      { threshold: 0.35 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+  const { ref, on, lit, hold, release } = useCycle<HTMLOListElement>(KW_STEPS.items.length, 2600);
 
   return (
     <Section id="ablauf">
@@ -68,40 +37,37 @@ export function KwSteps() {
           <Heading title={KW_STEPS.title} accent={KW_STEPS.accent} className="kw-break kw-center" />
         </div>
 
-        <div ref={cyRef} data-live={cyOn ? "" : undefined} className="mt-12 md:mt-16 lg:mt-20">
-        <div ref={chart} data-on={on ? "" : undefined} className="kw-gantt">
-          <div aria-hidden className="kw-gantt-lanes">
-            <span className="kw-gantt-play" />
-          </div>
-          <ol role="list" className="relative" onPointerLeave={cyRelease}>
-            {KW_STEPS.items.map((step, i) => (
-              <li
-                key={step.title}
-                data-lit={on && cyLit === i ? "" : undefined}
-                onPointerEnter={() => cyHold(i)}
-                className="kw-gantt-row"
-                style={{ "--i": i, "--from": PLAN[i][0], "--to": PLAN[i][1] } as CSSProperties}
-              >
-                <div className="grid grid-cols-[26px_1fr] gap-x-1.5 lg:grid-cols-[44px_1fr] lg:gap-x-0">
-                  {/* 2026-12-10: plain "1" instead of the padded "01" (client feedback: too robotic); the order stays. */}
-                  <span aria-hidden className="num pt-[2px] text-[15px] leading-[1.3] text-sky lg:text-[16px]">
-                    {i + 1}
-                  </span>
-                  <h3 className="text-[18px] leading-[1.3] font-medium tracking-[-0.01em] text-white lg:text-[20px]">{step.title}</h3>
-                  <p className="col-start-2 mt-1 text-[15px] leading-[1.5] text-pretty text-white/65">{step.text}</p>
-                </div>
-                <div aria-hidden className="kw-gantt-track">
-                  {i > 0 && <span className="kw-gantt-link" />}
-                  <span className="kw-gantt-bar">
-                    <span className="kw-gantt-shine" />
-                    {i === last && <span className="kw-gantt-mile" />}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-        </div>
+        <ol
+          ref={ref}
+          role="list"
+          data-live={on ? "" : undefined}
+          onPointerLeave={release}
+          className="kw-path mt-12 md:mt-16 lg:mt-20"
+          style={{ "--fill": lit / last } as CSSProperties}
+        >
+          <span aria-hidden className="kw-path-rail">
+            <span className="kw-path-fill" />
+          </span>
+          {KW_STEPS.items.map((step, i) => (
+            <li
+              key={step.title}
+              data-reveal="up"
+              data-rd={String(i + 1)}
+              data-lit={lit === i ? "" : undefined}
+              data-past={i < lit ? "" : undefined}
+              onPointerEnter={() => hold(i)}
+              className="kw-path-step"
+            >
+              <span aria-hidden className="kw-path-node">
+                <span className="num">{i + 1}</span>
+              </span>
+              <div className="kw-path-card">
+                <h3 className="text-[18px] leading-[1.3] font-medium tracking-[-0.01em] text-white lg:text-[19px]">{step.title}</h3>
+                <p className="mt-2 text-[15px] leading-[1.55] text-pretty text-white/65">{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
 
         <figure className="mx-auto mt-24 max-w-[960px] text-center md:mt-32 lg:mt-36">
           <blockquote data-reveal="up" className="text-[23px] leading-[1.4] tracking-[-0.015em] text-balance text-white/90 sm:text-[30px] lg:text-[36px] lg:leading-[1.34]">

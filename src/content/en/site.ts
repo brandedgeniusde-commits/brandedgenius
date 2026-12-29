@@ -37,6 +37,8 @@ export const HERO: Shape<typeof DE.HERO> = {
   primary: "Request a potential analysis",
   secondary: "Strategy call",
   claim: ["Strategic.", "Automated.", "Measurable."],
+  lead: "We turn AI into real business impact – with smart workflows, connected systems and scalable automation.",
+  cta: "Get a free consultation",
 };
 
 export const PROBLEM: Shape<typeof DE.PROBLEM> = {
@@ -63,12 +65,12 @@ export const REALITY: Shape<typeof DE.REALITY> = {
   accent: "never go live.",
   text: "Many companies invest in AI tools. Without a clear strategy and structure, the potential goes unused and the results never come.",
   items: [
-    { title: "No plan for AI", heading: { title: "No plan", accent: "for AI." }, text: "Every team tests its own tools. Nobody decides what comes first.", img: "/media/reality/r13-fahrplan.webp" },
-    { title: "Disconnected tools", heading: { title: "Disconnected", accent: "tools." }, text: "Your team copies data by hand between the CRM, email and spreadsheets.", img: "/media/reality/r13-tools.webp" },
-    { title: "Routine work costs time", heading: { title: "Routine work", accent: "costs time." }, text: "Your team still enters quotes, invoices and appointments by hand.", img: "/media/reality/r13-routine.webp" },
-    { title: "The team is unsure", heading: { title: "The team", accent: "is unsure." }, text: "Nobody knows which tools are allowed. So the AI sits unused.", img: "/media/reality/r13-unsicher.webp" },
-    { title: "Data protection comes too late", heading: { title: "Data protection", accent: "comes too late." }, text: "Just before launch, someone checks the rules. Then the project stops.", img: "/media/reality/r13-datenschutz.webp" },
-    { title: "Nobody measures the value", heading: { title: "Nobody measures", accent: "the value." }, text: "The AI is running. Nobody knows how much time and money it saves.", img: "/media/reality/r13-nutzen.webp" },
+    { title: "No plan for AI", heading: { title: "No plan", accent: "for AI." }, text: "Every team tests its own tools. Nobody decides what comes first.", img: "/media/reality/r16-fahrplan.webp" },
+    { title: "Disconnected tools", heading: { title: "Disconnected", accent: "tools." }, text: "Your team copies data by hand between the CRM, email and spreadsheets.", img: "/media/reality/r16-tools.webp" },
+    { title: "Routine work costs time", heading: { title: "Routine work", accent: "costs time." }, text: "Your team still enters quotes, invoices and appointments by hand.", img: "/media/reality/r16-routine.webp" },
+    { title: "The team is unsure", heading: { title: "The team", accent: "is unsure." }, text: "Nobody knows which tools are allowed. So the AI sits unused.", img: "/media/reality/r16-unsicher.webp" },
+    { title: "Data protection comes too late", heading: { title: "Data protection", accent: "comes too late." }, text: "Just before launch, someone checks the rules. Then the project stops.", img: "/media/reality/r17-datenschutz.webp" },
+    { title: "Nobody measures the value", heading: { title: "Nobody measures", accent: "the value." }, text: "The AI is running. Nobody knows how much time and money it saves.", img: "/media/reality/r17-nutzen.webp" },
   ],
 };
 
@@ -383,16 +385,16 @@ export const IMPACT: Shape<typeof DE.IMPACT> = {
     { title: "Measurable", text: "Results you can see" },
   ],
   live: {
-    label: "Example scenario",
-    title: "AI workflow: lead qualification",
-    text: "Automated replies and direct sync to the CRM.",
-    metricLabel: "Process cycle time",
-    metric: "−84%",
+    title: "Automated",
+    accent: "customer inquiries",
+    text: "AI responds to inquiries, identifies potential customers and automatically updates your CRM.",
+    metricLabel: "Less time spent processing inquiries.",
+    metric: "84%",
   },
   benefits: [
     { id: "effizienz", title: "More efficiency", tag: "Time", line: "Routine work runs itself.", text: "Repetitive routine tasks go away. Your team gains valuable time for core work." },
     { id: "reaktionszeit", title: "Faster response time", tag: "Speed", line: "Answers in seconds, not hours.", text: "The system handles customer requests and leads automatically and reliably, in seconds." },
-    { id: "reporting", title: "Clearer reporting", tag: "Clarity", line: "Decisions on live data.", text: "Key performance data and dashboards support sound, transparent business decisions." },
+    { id: "reporting", title: "Data-driven decisions", tag: "Insights", line: "Clear reports and real-time insights for better business results.", text: "Key performance data and dashboards support sound, transparent business decisions." },
     { id: "skalierbarkeit", title: "Easier scaling", tag: "Growth", line: "More volume, same team.", text: "Automated workflows grow with your business volume, with no extra staff costs." },
   ],
   goal: {
@@ -413,10 +415,10 @@ export const WORKSHOP: Shape<typeof DE.WORKSHOP> = {
   author: "Roman Tränkle",
   formatsLabel: "Our workshop formats",
   formats: [
-    { title: "On-site workshops", text: "Interactive hands-on workshops, held right at your company.", img: "/media/workshop/vor-ort.webp" },
     { title: "Online seminars", text: "Compact live online training with practical exercises and personal exchange.", img: "/media/workshop/r9-roman-online.webp" },
-    { title: "Leadership workshops", text: "Strategic decision skills and future readiness for managers and boards.", img: "/media/workshop/r9-roman-leadership.webp" },
-    { title: "Custom training", text: "Tailored training content for specific departments and concrete use cases.", img: "/media/workshop/r9-roman-individuell.webp" },
+    { title: "Online team training", text: "Closed live online seminars just for your team, with examples from your company.", img: "/media/workshop/online-team.webp" },
+    { title: "Leadership workshops", text: "Live online: strategic decision skills and future readiness for managers and boards.", img: "/media/workshop/r9-roman-leadership.webp" },
+    { title: "Custom training", text: "Tailored online training for specific departments and concrete use cases.", img: "/media/workshop/online-custom.webp" },
   ],
   topicsLabel: "Example topics",
   topics: [

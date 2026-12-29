@@ -81,12 +81,12 @@ export function HeroIntoProblem() {
         <section
           ref={hero}
           id="top"
-          className="relative z-[2] flex h-svh flex-col overflow-hidden bg-[linear-gradient(160deg,#082250_0%,#05112c_100%)] lg:bg-[#080d1b] lg:bg-none"
+          className="v11-hero-ground relative z-[2] flex flex-col overflow-hidden md:portrait:h-svh lg:h-svh bg-[linear-gradient(160deg,#082250_0%,#05112c_100%)] lg:bg-[#08111a] lg:bg-none"
         >
           {/*
-            Phones and tablets: the film fills the whole height between the header and the headline, so the screen has
-            no empty foot on a tall phone (the developer: "too much bottom blank space when the page loads on mobile").
-            Desktop: the film over the whole screen, as before.
+            Phones (below 768px, 2026-12-27): the 16:9 film shows in a 4:3 frame, so both robots, heads and hands, stay in
+            view; the section is only as tall as the film and the headline, so nothing empty sits under it. Tablets: the
+            film fills the height between the header and the headline. Desktop: the film over the whole screen.
           */}
           {/*
             2026-11-24: the film's frame settles in (scale) but no longer fades in from nothing: a hidden frame waits
@@ -96,7 +96,7 @@ export function HeroIntoProblem() {
             initial={{ scale: 1.04 }}
             animate={{ scale: 1 }}
             transition={{ duration: 1.6, delay: 0.1, ease: EASE }}
-            className="v11-film-phone relative z-[2] mt-[72px] min-h-[96px] flex-1 lg:absolute lg:inset-x-0 lg:top-[72px] lg:bottom-0 lg:mt-0 lg:min-h-0 lg:[mask-image:linear-gradient(to_bottom,transparent_0,#000_28px)]"
+            className="v11-film-phone relative z-[2] mt-[72px] aspect-[4/3] w-full md:landscape:aspect-video md:portrait:aspect-auto md:portrait:min-h-[96px] md:portrait:flex-1 lg:absolute lg:aspect-auto lg:inset-x-0 lg:top-[72px] lg:bottom-0 lg:mt-0 lg:min-h-0"
           >
             {/*
               The film's first frame, loaded with priority and painted with the page (the page's largest paint).
@@ -129,7 +129,7 @@ export function HeroIntoProblem() {
               <source src={MEDIA.heroVideoPhone} type="video/mp4" media="(max-width: 767px)" />
               <source src={MEDIA.heroVideo} type="video/mp4" />
             </video>
-            <Image src="/media/hero-final.webp" alt="" fill sizes="100vw" className="hidden object-cover object-[50%_28%] motion-reduce:block lg:object-[50%_0%]" />
+            <Image src={MEDIA.heroPoster} alt="" fill sizes="100vw" className="hidden object-cover object-[50%_28%] motion-reduce:block lg:object-[50%_0%]" />
           </motion.div>
           {/* Desktop: a navy ground rises at the foot of the film so the headline reads. */}
           <div
@@ -138,9 +138,9 @@ export function HeroIntoProblem() {
           />
 
           {/* The headline, centred at the foot of the screen; on phones clear of the version pill below it. */}
-          <div className="relative z-10 mx-auto flex w-full max-w-[1280px] shrink-0 flex-col px-5 pt-2 pb-16 md:px-8 lg:h-full lg:justify-end lg:pt-0 lg:pb-14">
+          <div className="relative z-10 mx-auto flex w-full max-w-[1280px] shrink-0 flex-col px-5 -mt-4 pb-12 md:mt-0 md:px-8 md:pt-2 md:pb-16 lg:h-full lg:justify-end lg:pt-0 lg:pb-4">
             {/* "KI-Automatisierung," is 7.8em wide; the display scale keeps it on one line down to a 360px phone. */}
-            <h1 className="t-display text-center">
+            <h1 className="t-display text-center max-md:text-[min(8.8vw,2.6rem)] lg:text-[clamp(2.25rem,6.4vh,4.5rem)]">
               <span className="-mb-[0.12em] block overflow-hidden pb-[0.12em]">
                 <motion.span className="block whitespace-nowrap" {...line(0.25)}>
                   {HERO.title}
@@ -156,7 +156,7 @@ export function HeroIntoProblem() {
         </section>
 
         {/* The second section: the top of v1's Problem section, in the page's normal flow. */}
-        <section ref={panel} id="problem" aria-label="Problem" className="relative">
+        <section ref={panel} id="problem" aria-label="Problem" className="v11-plain-ground relative">
           <ProblemTop active={arrived || reduced} />
         </section>
     </>

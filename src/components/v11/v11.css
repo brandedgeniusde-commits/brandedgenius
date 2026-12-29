@@ -43,6 +43,15 @@ body:has(.v11) {
     radial-gradient(80% 100% at 10% -10%, rgb(0 75 160 / 0.6), rgb(0 75 160 / 0) 70%),
     linear-gradient(160deg, #082250 0%, #05112c 100%);
 }
+/* 2026-12-26 (the client: "remove the background line completely" in the problem section): the same ground, pinned to
+   the window like the fixed background, so the section covers the thin lines without a visible seam. */
+.v11-plain-ground {
+  background:
+    radial-gradient(70% 90% at 85% 110%, rgb(105 191 248 / 0.24), rgb(105 191 248 / 0) 70%),
+    radial-gradient(80% 100% at 10% -10%, rgb(0 75 160 / 0.6), rgb(0 75 160 / 0) 70%),
+    linear-gradient(160deg, #082250 0%, #05112c 100%);
+  background-attachment: fixed;
+}
 .v11-ground-grain {
   position: absolute;
   inset: 0;
@@ -713,7 +722,34 @@ body:has(.v11) {
   }
 }
 
-/* The Problem photos fill the right of the panel and dissolve into its light towards the text (v2's). */
+/*
+  Desktop (2026-12-28, the client: the headline must never overlap the bG logo, on any screen): the film is never
+  wider than 16:9 at the screen's height, so it is never scaled up past it and its logo (which ends 65% of the way
+  down the frame) always stays above the headline. On a wide, short screen the film stands centred, and its sides
+  dissolve into the film's own navy.
+*/
+@media (min-width: 1024px) {
+  .v11-film-phone {
+    width: min(100%, calc((100svh - 72px) * 16 / 9));
+    margin-inline: auto;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 28px), linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 28px), linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}
+
+/* Phones: the hero shares the Problem section's ground, pinned to the screen, so no seam shows where one meets the other. */
+@media (max-width: 767px) {
+  .v11-hero-ground {
+    background:
+      radial-gradient(70% 90% at 85% 110%, rgb(105 191 248 / 0.24), rgb(105 191 248 / 0) 70%),
+      radial-gradient(80% 100% at 10% -10%, rgb(0 75 160 / 0.6), rgb(0 75 160 / 0) 70%),
+      linear-gradient(160deg, #082250 0%, #05112c 100%);
+    background-attachment: fixed;
+  }
+}
+
 /* The Problem photos fill the right of the panel and dissolve into its light towards the text (v2's). */
 .v11-photo-fade {
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
@@ -1061,7 +1097,8 @@ body:has(.v11) {
 }
 /* A slow Ken Burns drift on every picture. */
 .v11-why-drift {
-  animation: v11-why-drift 16s ease-in-out infinite alternate;
+  /* 2026-12-26 (the client): no effect on the pictures, so the drift is off. */
+  animation: none;
 }
 @keyframes v11-why-drift {
   from { scale: 1; translate: 0 0; }
@@ -1071,12 +1108,7 @@ body:has(.v11) {
 .v11-why-tilt {
   transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
 }
-@media (hover: hover) {
-  .v11-why-cell:hover .v11-why-tilt {
-    translate: 0 -6px;
-    filter: drop-shadow(0 26px 40px rgb(1 8 26 / 0.65)) drop-shadow(0 0 22px rgb(26 111 224 / 0.25));
-  }
-}
+/* 2026-12-26 (the client): the tiles no longer lift or glow under the pointer. */
 /* The rocket tile: streaks of light rising past it. */
 .v11-why-streaks > span {
   position: absolute;
@@ -1624,4 +1656,24 @@ html[data-kept] .v11 > footer {
 }
 .v11-wf-lean {
   translate: none;
+}
+
+/*
+  Smooth joins (2026-12-28, the client: "a smooth overlay from section to section"). On desktop the hero's navy foot
+  runs on into the top of the Problem section instead of stopping at a hard edge; the reasons' photo stage fades
+  into the page's ground at its top and foot, so it no longer starts and ends as a dark band.
+*/
+@media (min-width: 1024px) {
+  #problem.v11-plain-ground {
+    background:
+      linear-gradient(180deg, rgb(5 12 28) 0, rgb(5 12 28 / 0) 220px),
+      radial-gradient(70% 90% at 85% 110%, rgb(105 191 248 / 0.24), rgb(105 191 248 / 0) 70%),
+      radial-gradient(80% 100% at 10% -10%, rgb(0 75 160 / 0.6), rgb(0 75 160 / 0) 70%),
+      linear-gradient(160deg, #082250 0%, #05112c 100%);
+    background-attachment: scroll, fixed, fixed, fixed;
+  }
+}
+.v11-reasons-stage {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 140px, #000 calc(100% - 140px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 140px, #000 calc(100% - 140px), transparent 100%);
 }

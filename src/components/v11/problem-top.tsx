@@ -4,7 +4,6 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { Container, Heading } from "@/components/system/primitives";
 import { useCopy } from "@/i18n/client";
-import Image from "next/image";
 
 /*
   v11 Problem: the top of v1's Problem section, exactly as v1 lays it out (the client at 2:11 on it: "This is what I
@@ -17,18 +16,22 @@ import Image from "next/image";
 
   Round 5 (DE/EN): copy by language.
 */
+// 2026-12-26 (the client's mockup "Herausforderung in der Praxis"): text on the left (the headline, the paragraph;
+// the eyebrow above it came off the same day), the three facts on the right as a list along a thin vertical line with a glowing dot
+// per fact, each title followed by a short light stroke, and hairlines between them
+// (the arc of light at the foot was taken out the same day at the client's request).
+// The glass illustration cards are gone. Phones: text first, the list under it.
 export function ProblemTop({ active = true }: { active?: boolean }) {
   const { PROBLEM } = useCopy().site;
   return (
-    <div className="py-16 md:py-24">
+    <div className="relative py-16 md:py-24 lg:py-28">
       <Container>
-        <div className="lg:grid lg:grid-cols-12 lg:items-end lg:gap-x-10">
-          <div className="lg:col-span-7">
+        <div className="relative z-[1] lg:grid lg:grid-cols-12 lg:items-center lg:gap-x-12">
+          <div className="lg:col-span-6">
             <Heading title={PROBLEM.title} accent={PROBLEM.accent} />
+            <p className="t-lead mt-6 max-w-[560px]">{PROBLEM.text}</p>
           </div>
-          <p className="t-lead mt-6 lg:col-span-5 lg:mt-0">{PROBLEM.text}</p>
-          {/* The three facts as one row right under the headline and the text, across the full width. */}
-          <div className="mt-8 md:mt-10 lg:col-span-12 lg:mt-12">
+          <div className="mt-12 lg:col-span-6 lg:mt-0">
             <Facts active={active} />
           </div>
         </div>
@@ -37,18 +40,6 @@ export function ProblemTop({ active = true }: { active?: boolean }) {
   );
 }
 
-/*
-  The three facts (2026-12-14, the client: "without cards, horizontal, with more space between them, under the main
-  text"): one row under the headline and the text, each fact with its label and value beside a flat micro-UI
-  wireframe (2026-12-15, in place of the 3D icons: tools whose links are broken, data in three separate stores, a form
-  typed in by hand). The facts rise in one after another once the panel has arrived. Phones: the three under each other.
-*/
-// 2026-12-19 (the client: the icons "look too childish", replace them with his mockup "totally similar"): each fact
-// is a glass card with an isometric glowing illustration (GPT Image 2.6 from his mockup), a "01 / TOOLS" tag, its title
-// and one short line. Phones: a compact row per card (picture left, text right), so the section still fits one screen.
-// 2026-12-21 (the client's new mockup): the three darker glass illustrations cut from it, each filling the top of its
-// card edge to edge (on phones a small rounded picture left of the text).
-const FACT_ART = ["/media/problem/glass-tools.webp", "/media/problem/glass-data.webp", "/media/problem/glass-tasks.webp"];
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 function Facts({ active }: { active: boolean }) {
@@ -57,33 +48,28 @@ function Facts({ active }: { active: boolean }) {
   const [arrived, setArrived] = useState(active);
   if (active && !arrived) setArrived(true);
   return (
-    <dl className="grid gap-3 sm:grid-cols-3 sm:gap-5 lg:gap-7">
+    <dl className="relative pl-10 md:pl-14">
+      <span aria-hidden className="absolute top-2 bottom-2 left-[5px] w-px bg-gradient-to-b from-[#69bff8]/0 via-[#69bff8]/60 to-[#69bff8]/0" />
       {PROBLEM.reality.map((fact, i) => (
         <motion.div
           key={fact.label}
           initial={false}
-          animate={arrived ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }}
+          animate={arrived ? { opacity: 1, x: 0 } : { opacity: 0, x: 24 }}
           transition={{ duration: 0.9, delay: 0.1 + i * 0.16, ease: EASE }}
+          className="group relative border-white/10 py-7 first:pt-0 last:pb-0 [&:not(:last-child)]:border-b"
         >
-          <Fact art={FACT_ART[i]} label={fact.label} value={fact.value} text={fact.text} />
+          <span
+            aria-hidden
+            className="absolute top-[36px] left-[-35px] group-first:top-[8px] md:top-[40px] md:group-first:top-[12px] size-[11px] rounded-full bg-[#69bff8] shadow-[0_0_0_4px_rgb(105_191_248/0.15),0_0_16px_rgb(105_191_248/0.8)] md:left-[-51px]"
+          />
+          <dt className="sr-only">{fact.label}</dt>
+          <dd className="flex items-center gap-4 text-[20px] leading-snug font-semibold text-white md:text-[24px] lg:text-[26px]">
+            {fact.value}
+            <span aria-hidden className="h-[2px] w-12 shrink-0 rounded-full bg-gradient-to-r from-[#69bff8] to-[#69bff8]/0 md:w-16" />
+          </dd>
+          <dd className="mt-2 max-w-[460px] text-[15px] leading-relaxed text-white/65 md:text-[17px]">{fact.text}</dd>
         </motion.div>
       ))}
     </dl>
-  );
-}
-
-function Fact({ art, label, value, text }: { art: string; label: string; value: string; text: string }) {
-  return (
-    <div className="v11-fact-card flex h-full items-center gap-4 overflow-hidden p-3 sm:flex-col sm:items-stretch sm:gap-0 sm:p-0">
-      <span aria-hidden className="relative block aspect-[3/2] w-[112px] shrink-0 overflow-hidden rounded-[12px] sm:w-full sm:rounded-none">
-        <Image src={art} alt="" fill sizes="(min-width: 640px) 420px, 112px" quality={85} className="object-cover" />
-      </span>
-      <div className="min-w-0 sm:p-5 lg:p-6">
-        {/* 2026-12-21 (the client: "remove 01 02 counting"): the "01 / TOOLS" tag is off the card; the label stays for screen readers. */}
-        <dt className="sr-only">{label}</dt>
-        <dd className="text-[16px] leading-snug font-medium text-white sm:text-[19px] lg:text-[21px]">{value}</dd>
-        <dd className="mt-1.5 hidden text-[14px] leading-snug text-white/60 sm:block lg:text-[15px]">{text}</dd>
-      </div>
-    </div>
   );
 }

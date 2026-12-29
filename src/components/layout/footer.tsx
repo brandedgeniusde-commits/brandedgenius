@@ -30,7 +30,7 @@ function Column({ title, links, align = "left" }: { title: string; links: { labe
 // v5: a full-width hairline above it, like the sections, and the page's one texture (FooterStipple) at its foot.
 export function Footer() {
   return (
-    <footer className="relative isolate border-t border-white/[0.07] pt-16 pb-8 md:pt-24">
+    <footer className="relative isolate pt-16 pb-8 md:pt-24">
       <FooterStipple />
       <Container>
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">

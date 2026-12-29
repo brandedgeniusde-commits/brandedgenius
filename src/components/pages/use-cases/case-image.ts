@@ -10,6 +10,6 @@ import type { ProjectSlug } from "@/content/pages/use-cases";
   project's field (GPT Image 2), 1440 × 960; still captioned "Symbolbild". The stock photos are kept outside the app in
   _backup-3d-icons/old-case-photos.
 */
-export const CASE_IMAGE = { width: 1440, height: 960 } as const;
+export const CASE_IMAGE = { width: 2496, height: 1664 } as const;
 // "-v2" (2026-12-16): a new name for the new photos, so no image cache serves the old ones.
-export const caseImage = (slug: ProjectSlug) => `/media/cases/${slug}-v3.webp`;
+export const caseImage = (slug: ProjectSlug) => `/media/cases/${slug}-v4.webp`;

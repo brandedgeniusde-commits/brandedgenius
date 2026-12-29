@@ -211,15 +211,15 @@ export const UC_BENEFITS = {
 export const UC_CLOSING = {
   /** His label above the block; here the name of the drawing (never shown above the headline). */
   label: "Ihr Projekt könnte das nächste sein",
-  /** 2026-12-19: the seven topics on the arc above the headline (one or two lines each), from left to right. */
+  /** 2026-12-26: the seven topics on the arc above the headline, from left to right: a bold first line, a lighter second. */
   topics: [
-    ["Digitale Präsenz"],
-    ["Automatisierung /", "Prozesse"],
-    ["Wachstum /", "Kunden gewinnen"],
-    ["Lösungen /", "Beratung"],
+    ["Digitale", "Präsenz"],
+    ["Automatisierung", "& Prozesse"],
+    ["Wachstum &", "Kundengewinnung"],
+    ["Lösungen", "& Beratung"],
     ["Automatisierung", "& Technik"],
-    ["Daten &", "Strategie"],
-    ["Business /", "Unternehmen"],
+    ["Daten", "& Strategie"],
+    ["Business", "& Unternehmen"],
   ] as readonly (readonly string[])[],
   title: "Lassen Sie uns aus Ihrer Herausforderung",
   accent: "eine funktionierende Lösung entwickeln.",

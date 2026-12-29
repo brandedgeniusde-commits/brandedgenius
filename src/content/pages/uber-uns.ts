@@ -40,6 +40,24 @@ export const UU_MISSION = {
   ],
 };
 
+/*
+  2026-12-28 (the client): the team, in place of the mission's three goals. Six people from different parts of the
+  company, each a card with a portrait, name and role (AI-generated portraits, team-*.webp).
+*/
+export const UU_TEAM = {
+  title: "Das Team hinter",
+  accent: "Ihren KI-Lösungen.",
+  lead: "Design, Entwicklung, Daten und Projektleitung: Unsere Spezialistinnen und Spezialisten bringen KI gemeinsam in Ihr Unternehmen.",
+  members: [
+    { name: "Lena Hoffmann", role: "UI/UX Designerin", img: "/media/pages/uber-uns/team-lena.webp" },
+    { name: "Jonas Becker", role: "KI-Entwickler", img: "/media/pages/uber-uns/team-jonas.webp" },
+    { name: "Sarah Klein", role: "Automation Engineer", img: "/media/pages/uber-uns/team-sarah.webp" },
+    { name: "Felix Schneider", role: "Data Scientist", img: "/media/pages/uber-uns/team-felix.webp" },
+    { name: "Julia Wagner", role: "Projektmanagerin", img: "/media/pages/uber-uns/team-julia.webp" },
+    { name: "Markus Richter", role: "Full-Stack-Entwickler", img: "/media/pages/uber-uns/team-markus.webp" },
+  ],
+};
+
 export const UU_FOUNDER = {
   name: "Roman Tränkle –",
   role: "Gründer von Branded Genius",
@@ -51,9 +69,20 @@ export const UU_FOUNDER = {
     "Roman gründete Branded Genius mit einem klaren Ziel: Unternehmen dabei zu unterstützen, über die reine Theorie hinauszugehen und künstliche Intelligenz so einzusetzen, dass sie im Arbeitsalltag einen echten Mehrwert schafft.",
     "Gemeinsam mit seinem Team entwickelt er praxisorientierte Lösungen, die Marketing, Vertrieb, Kundenkommunikation und interne Prozesse intelligent miteinander verbinden.",
   ],
-  photo: "/media/photos/roman-standing.webp",
+  // 2026-12-28: a new portrait made only for this section (no other page uses it).
+  photo: "/media/photos/roman-founder-v2.webp",
   // The alt text his own page gives his photo.
   alt: "Roman Tränkle",
+  // A short fact card under his portrait, so the left column carries on beside the bio. Facts from the bio and imprint.
+  facts: {
+    title: "Roman auf einen Blick",
+    items: [
+      { label: "Rolle", value: "Gründer von Branded Genius" },
+      { label: "Schwerpunkte", value: "KI-gestütztes Marketing, Geschäftsautomatisierung, digitales Wachstum" },
+      { label: "Hintergrund", value: "Marketing und Kommunikation" },
+      { label: "Standort", value: "Pforzheim, Deutschland" },
+    ],
+  },
 };
 
 export const UU_EXPERTISE = {
@@ -65,7 +94,7 @@ export const UU_EXPERTISE = {
       title: "KI-Strategie und Beratung",
       tag: "Klarheit & ROI-Fokus",
       text: "Wir analysieren Ihr Unternehmen, identifizieren sinnvolle Einsatzmöglichkeiten für KI und entwickeln einen klaren Umsetzungsplan.",
-      img: "/media/pages/uber-uns/r8-strategie-orig.jpg",
+      img: "/media/pages/uber-uns/r8-strategie-de.webp", // 2026-12-26: the same photo with the whiteboard in German
     },
     {
       title: "KI-Agenten und Automatisierung",
@@ -77,7 +106,7 @@ export const UU_EXPERTISE = {
       title: "Marketing und Leadgenerierung",
       tag: "Mehr qualifizierte Anfragen",
       text: "Wir entwickeln datenbasierte Kampagnen und digitale Strategien, mit denen Unternehmen ihre Zielgruppen erreichen und qualifizierte Anfragen gewinnen.",
-      img: "/media/pages/uber-uns/r8-marketing-orig.jpg",
+      img: "/media/pages/uber-uns/r8-marketing-de.webp", // 2026-12-26: the same photo with the screen in German
     },
     {
       title: "CRM- und Vertriebsautomatisierung",

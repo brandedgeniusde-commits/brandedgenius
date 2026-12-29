@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { Container, Heading, keepCompounds, Section } from "@/components/system/primitives";
 import Image from "next/image";
 import { useCopy } from "@/i18n/client";
-import { useCycle } from "./fx";
 
 // 2026-12-16: the wireframes came off the workshop page (client); each tile's back carries its photo again.
 
@@ -27,51 +25,10 @@ import { useCycle } from "./fx";
   sentence of his (the copy file), in body size (ki-workshop.css).
 */
 
-const STEP_MS = 260; // between two tiles
-const BEAT_MS = 220; // after a tile is in view, before it turns
-
+// 2026-12-26 (the client: "remove the effect when we scroll and reach these grids"): the tiles no longer fly up, turn
+// over or pass a light along; each stands showing its photo side, as a turned tile did.
 export function KwChallenges() {
   const { KW_CHALLENGES } = useCopy().kiWorkshop;
-  const list = useRef<HTMLOListElement>(null);
-  const [turned, setTurned] = useState<boolean[]>(() => KW_CHALLENGES.items.map(() => false));
-  // 2026-12-14: the tiles fly up in 3D, tilt under the pointer, and a light walks from tile to tile.
-  // 2026-12-19 (the client: no hover effect on these pictures): no tilt, glare or hold under the pointer; the lit tile
-  // no longer lifts or zooms its photo (ki-workshop.css, .kw-flip-still).
-  const { ref: cyRef, on: cyOn, lit: cyLit } = useCycle<HTMLDivElement>(KW_CHALLENGES.items.length, 2600);
-
-  useEffect(() => {
-    const el = list.current;
-    if (!el) return undefined;
-    const tiles = Array.from(el.querySelectorAll<HTMLElement>("[data-tile]"));
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const turn = (index: number) => setTurned((prev) => (prev[index] ? prev : prev.map((v, i) => v || i === index)));
-    const timers: number[] = [];
-    let next = 0;
-    const io = new IntersectionObserver(
-      (entries) => {
-        // Entries of one pass arrive in page order; each tile waits for the one before it.
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          io.unobserve(entry.target);
-          const index = Number((entry.target as HTMLElement).dataset.tile);
-          if (calm) {
-            turn(index);
-            continue;
-          }
-          const now = performance.now();
-          const at = Math.max(now + BEAT_MS, next);
-          next = at + STEP_MS;
-          timers.push(window.setTimeout(() => turn(index), at - now));
-        }
-      },
-      { threshold: 0.6 }
-    );
-    tiles.forEach((tile) => io.observe(tile));
-    return () => {
-      io.disconnect();
-      timers.forEach((timer) => window.clearTimeout(timer));
-    };
-  }, []);
 
   return (
     <Section id="herausforderungen">
@@ -83,17 +40,14 @@ export function KwChallenges() {
           </p>
         </div>
 
-        <div ref={cyRef} data-live={cyOn ? "" : undefined} className="kw-lit-scope">
-        <ol ref={list} role="list" data-reveal-group className="kw-fly-group mt-12 grid gap-4 sm:grid-cols-2 md:mt-16 lg:mt-20 lg:gap-5 xl:grid-cols-4">
-          {KW_CHALLENGES.items.map((item, i) => (
+        <div>
+        <ol role="list" className="mt-12 grid gap-4 sm:grid-cols-2 md:mt-16 lg:mt-20 lg:gap-5 xl:grid-cols-4">
+          {KW_CHALLENGES.items.map((item) => (
             <li
               key={item.title}
-              data-tile={i}
-              data-turned={turned[i] ? "" : undefined}
-              data-lit={cyLit === i ? "" : undefined}
-              className="kw-flip kw-flip-still"
+              data-turned=""
+              className="kw-flip kw-flip-still kw-flip-static"
             >
-              <span aria-hidden className="kw-beam" />
               <div className="kw-flip-card">
                 <div className="kw-face kw-face-front">
                   {/* 2026-12-10: the "01" corner number came off (client feedback: too robotic). */}

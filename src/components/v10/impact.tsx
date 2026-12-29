@@ -56,7 +56,7 @@ export function ImpactSection({ id = "impact" }: { id?: string }) {
 
           {/* The one glass surface. On desktop it stretches to the left column's height and pins the result to its foot. */}
           <article
-            aria-label={IMPACT.live.label}
+            aria-label={IMPACT.live.title}
             data-reveal="up"
             data-rd="2"
             className="glass glass-lit flex flex-col justify-between gap-12 rounded-panel p-8 md:p-10 lg:col-span-7 lg:gap-16"

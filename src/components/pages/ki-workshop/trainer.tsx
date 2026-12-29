@@ -89,7 +89,7 @@ export function KwTrainer() {
               <div className="absolute top-1/2 left-1/2 z-[1] aspect-[3/4] w-[60%] -translate-1/2 lg:w-[54%]">
                 <TiltFrame radius={26} max={8} className="size-full">
                   <div data-reveal="photo" className="frame relative size-full rounded-[24px] lg:rounded-[28px]">
-                    <Image src={KW_MEDIA.trainer} alt={KW_TRAINER.alt} fill quality={85} sizes="(min-width: 1024px) 320px, 60vw" className="object-cover object-[50%_20%]" />
+                    <Image src={KW_MEDIA.trainer} alt={KW_TRAINER.alt} fill quality={85} sizes="(min-width: 1024px) 320px, 60vw" className="object-cover object-[34%_30%] lg:object-[54%_30%]" />
                   </div>
                 </TiltFrame>
               </div>

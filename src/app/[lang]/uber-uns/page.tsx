@@ -3,9 +3,8 @@ import { UberClosing } from "@/components/pages/uber-uns/closing";
 import { UberExpertise } from "@/components/pages/uber-uns/expertise";
 import { UberFounder } from "@/components/pages/uber-uns/founder";
 import { UberHero } from "@/components/pages/uber-uns/hero";
-import { UberMission } from "@/components/pages/uber-uns/mission";
 import { UberProcess } from "@/components/pages/uber-uns/process-dial";
-import { UberTrust } from "@/components/pages/uber-uns/trust";
+import { UberTeam } from "@/components/pages/uber-uns/team";
 import { SiteShell } from "@/components/site/site-shell";
 import { getCopy, getLocale } from "@/i18n/server";
 import { pageMetadata } from "@/lib/seo";
@@ -31,10 +30,9 @@ export default function UeberUnsPage() {
   return (
     <SiteShell>
       <UberHero />
-      <UberMission />
+      <UberTeam />
       <UberFounder />
       <UberExpertise />
-      <UberTrust />
       <UberProcess />
       <UberClosing />
     </SiteShell>

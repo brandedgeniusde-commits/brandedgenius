@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useInView, useReducedMotion, useSpring, useTransform, type MotionStyle, type TargetAndTransition } from "motion/react";
+import { motion, useInView, useSpring, useTransform, type MotionStyle, type TargetAndTransition } from "motion/react";
 import Image from "next/image";
 import { type PointerEvent, type ReactNode } from "react";
 import type * as Site from "@/content/site";
@@ -25,7 +25,7 @@ import type { IconName } from "./icons";
 */
 
 type ReasonMedia =
-  | { kind: "photo"; src: string; position?: string }
+  | { kind: "photo"; src: string; position?: string; sizes?: string; quality?: number }
   | { kind: "clip"; src: string; poster: string }
   | { kind: "icon"; icon: IconName }
   | { kind: "text" };
@@ -179,13 +179,15 @@ export function WhyTiles({
 }) {
   const { area: list, well: iconWell, trigger: iconTrigger } = useIconTurns<HTMLUListElement>(1);
   const shown = useInView(list, { once: true, margin: "0px 0px -15% 0px" });
-  const reduce = useReducedMotion() ?? false;
+  // 2026-12-26 (the client: the cards have "a very bad effect" when the section is reached): every tile is simply
+  // there, as with reduced motion: no 3D arrival, curtain, light streak, word reveal or pointer tilt.
+  const reduce = true;
 
   return (
     <ul
       ref={list}
       role="list"
-      className="v11-why-grid mt-12 grid grid-cols-2 gap-3 sm:gap-4 md:mt-14 lg:grid-cols-4 lg:grid-rows-[repeat(2,minmax(232px,auto))]"
+      className="v11-why-grid mt-12 grid grid-cols-2 gap-3 sm:gap-4 md:mt-14 lg:grid-cols-4 lg:grid-rows-[minmax(300px,auto)_minmax(232px,auto)]"
     >
       {reasons.map((reason) => {
         const media = MEDIA[reason.id] ?? { kind: "text" };
@@ -253,7 +255,8 @@ export function WhyTiles({
                       src={media.src}
                       alt=""
                       fill
-                      sizes="(min-width: 1024px) 28vw, 55vw"
+                      sizes={media.sizes ?? "(min-width: 1024px) 28vw, 55vw"}
+                      quality={media.quality ?? 85}
                       className="object-cover"
                       style={{ objectPosition: media.position ?? "50% 50%" }}
                     />

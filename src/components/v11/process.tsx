@@ -46,19 +46,19 @@ type Step = (typeof Site.PROCESS.steps)[number];
   Roman liked, keep their scenes (the consultant showing the tablet; the developer with the project lead).
   Round 10 (2026-12-14): the client's own six pictures for steps 1 to 5 and 7 (r10-*); step 6 (training) keeps its
   photo. The r8-* files stay in the folder as the previous set.
+  2026-12-26: new pictures for steps 1 to 5 (r11-*, sent in reverse order) and step 7, full size and served at quality 95.
 */
 const V11_IMG: Partial<Record<string, string>> = {
-  "/media/process/analyse.webp": "/media/v11/process/r10-analyse.webp",
-  "/media/process/filtern.webp": "/media/v11/process/r10-filtern.webp",
-  "/media/process/roadmap.webp": "/media/v11/process/r10-roadmap.webp",
-  "/media/process/pilot.webp": "/media/v11/process/r10-pilot.webp",
-  "/media/process/implementierung.webp": "/media/v11/process/r10-implementierung.webp",
-  "/media/process/skalierung.webp": "/media/v11/process/r10-skalierung.webp",
+  "/media/process/analyse.webp": "/media/v11/process/r11-analyse.webp",
+  "/media/process/filtern.webp": "/media/v11/process/r12-filtern.webp", // 2026-12-30: the client's card-sorting picture, widened to 4:3
+  "/media/process/roadmap.webp": "/media/v11/process/r11-roadmap.webp",
+  "/media/process/pilot.webp": "/media/v11/process/r11-pilot.webp",
+  "/media/process/implementierung.webp": "/media/v11/process/r11-implementierung.webp",
+  "/media/process/skalierung.webp": "/media/v11/process/r11-skalierung.webp",
 };
 
 /* Every photo crops well to 4:3 from its centre except two wide ones: "filtern", whose person stands at the right edge, and "analyse", whose left consultant sits at the left edge. */
 const FOCUS: Partial<Record<string, string>> = {
-  "/media/process/filtern.webp": "object-[90%_50%]",
   "/media/process/analyse.webp": "object-[35%_50%]",
 };
 
@@ -274,7 +274,7 @@ const ProcessStep = memo(function ProcessStep({
           src={step.img}
           alt=""
           fill
-          quality={85}
+          quality={95}
           sizes="(min-width:1024px) 520px, 100vw"
           className={cn("object-cover transition-opacity duration-300 ease-out", FOCUS[step.img], active ? "opacity-100" : "opacity-70")}
         />

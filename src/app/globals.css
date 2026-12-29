@@ -253,18 +253,17 @@
     background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.1), transparent);
   }
 
-  /*
-    v5: a full-width hairline between page sections, as in the reference. Not under the hero (the reference has none
-    there either, and the hero's last row sits close to its foot): the first line is above the third block.
-  */
-  main > * + * + * {
-    /* Painted as a 1px background in the (transparent) border, so it can draw out from the centre (motion block). */
-    border-top: 1px solid transparent;
-    background-image: linear-gradient(rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.07));
-    background-position: 50% 0;
-    background-size: 100% 1px;
-    background-repeat: no-repeat;
-    background-origin: border-box;
+  /* 2026-12-28 (the client: a smooth flow from section to section): the hairline is gone; sections meet with no edge. */
+}
+
+/*
+  2026-12-28 (mobile check): on small phones a long German compound in a heading ("Unternehmensbereiche",
+  "Kundenanfragen", "Geschäftsbedingungen") was wider than its column at the 2rem minimum. Below 430px the section
+  heading scales with the screen instead (8.4vw: 30px on a 360px phone, 27px on 320px), so every word fits whole.
+*/
+@media (max-width: 429px) {
+  .t-h2 {
+    font-size: min(2rem, 8.4vw);
   }
 }
 
@@ -659,13 +658,6 @@
       animation: bg-tick 500ms ease-out calc(var(--rd, 120ms) + 180ms) backwards;
     }
 
-    /* The hairline between sections draws out from the centre. */
-    main > * + * + * {
-      transition: background-size 1500ms var(--ease-out-expo) 80ms;
-    }
-    main > * + * + *:not([data-shown]) {
-      background-size: 0% 1px;
-    }
 
     /* The hero's blue phrase (.accent-sweep) now takes the shared light of every .accent (bg-accent-glint). */
 
